@@ -96,9 +96,11 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
+            # The request stays at the 4Gi that has always scheduled: the Deployment recreates
+            # its pod, so a request no node can fit would take the demo down.
             requests:
               cpu: "1"
-              memory: 6Gi
+              memory: 4Gi
             limits:
               # 3D detection and segmentation run sliding windows of ResNet-50 and DynUNet over
               # a whole CT; with two CPUs a chest CT cannot finish in the 90 s Cloudflare allows.
