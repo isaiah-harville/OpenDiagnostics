@@ -12,6 +12,7 @@ from opendiagnostics.data.boxes import BoxManifestDataModule
 from opendiagnostics.data.camelyon import Camelyon16DataModule, Camelyon17DataModule
 from opendiagnostics.data.manifest import CSVImageDataModule
 from opendiagnostics.data.medmnist import MedMNISTDataModule
+from opendiagnostics.data.npy_volumes import NpyVolumeDataModule
 from opendiagnostics.data.pcam import PCamDataModule
 from opendiagnostics.data.segmentation import NiftiSegmentationDataModule, SegmentationDataModule
 from opendiagnostics.data.slides import SlideFeatureDataModule
@@ -35,6 +36,7 @@ __all__ = [
     "MedMNISTDataModule",
     "MedicalDataModule",
     "NiftiSegmentationDataModule",
+    "NpyVolumeDataModule",
     "PCamDataModule",
     "SegmentationDataModule",
     "SlideFeatureDataModule",

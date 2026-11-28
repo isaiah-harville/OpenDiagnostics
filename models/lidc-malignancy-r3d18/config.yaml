@@ -1,0 +1,79 @@
+# LIDC-IDRI nodule malignancy from 64 mm crops at 1 mm, Kinetics-pretrained R3D-18.
+#   uv run scripts/datasets/luna16.py
+#   uv run scripts/datasets/lidc_malignancy.py build
+#   uv run opendiagnostics fit -c models/lidc-malignancy-r3d18/config.yaml
+# The synapsemnist3d-r3d18 recipe on a patient-level 70/15/15 split stratified by label.
+# EMA decay 1 - 10/steps for about 33 steps an epoch over 100 epochs.
+name: lidc-malignancy-r3d18
+notes: LIDC-IDRI nodules marked by at least three readers, median malignancy below 3 benign
+  and above 3 malignant, cropped from the LUNA16 scans at 64³ and 1 mm. Patient-level split.
+seed_everything: 0
+trainer:
+  accelerator: auto
+  precision: bf16-mixed
+  deterministic: warn
+  max_epochs: 100
+  log_every_n_steps: 10
+  callbacks:
+  - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
+    init_args:
+      decay: 0.997
+  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+    init_args:
+      logging_interval: epoch
+model:
+  class_path: opendiagnostics.modules.ImageClassifier
+  init_args:
+    network:
+      class_path: opendiagnostics.networks.KineticsVideoResNet
+      init_args:
+        architecture: r3d_18
+        num_classes: 1
+        pretrained: true
+    tta: true
+data:
+  class_path: opendiagnostics.data.NpyVolumeDataModule
+  init_args:
+    manifest: data/lidc-malignancy/manifest.csv
+    class_names: [benign, malignant]
+    size: 64
+    license: CC BY 3.0
+    citation: "Armato SG III et al. The Lung Image Database Consortium (LIDC) and Image Database
+      Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans.
+      Medical Physics 38(2), 2011. doi:10.1118/1.3528204. Data: doi:10.7937/K9/TCIA.2015.LO9QL9SX"
+    split: patient
+    batch_size: 16
+    eval_batch_size: 64
+    num_workers: 8
+    train_transforms:
+      class_path: monai.transforms.Compose
+      init_args:
+        transforms:
+        - class_path: monai.transforms.RandAffine
+          init_args:
+            prob: 0.8
+            rotate_range: [0.17, 0.17, 0.17]
+            scale_range: [0.1, 0.1, 0.1]
+            translate_range: [4, 4, 4]
+            padding_mode: border
+        - class_path: monai.transforms.RandFlip
+          init_args: {prob: 0.5, spatial_axis: 0}
+        - class_path: monai.transforms.RandFlip
+          init_args: {prob: 0.5, spatial_axis: 1}
+        - class_path: monai.transforms.RandFlip
+          init_args: {prob: 0.5, spatial_axis: 2}
+optimizer:
+  class_path: torch.optim.AdamW
+  init_args:
+    lr: 0.001
+    weight_decay: 0.05
+lr_scheduler:
+  class_path: torch.optim.lr_scheduler.CosineAnnealingLR
+  init_args:
+    T_max: 100
+    eta_min: 1.0e-06
+checkpoint:
+  monitor: val/auroc
+  mode: max
+eval:
+  bootstrap_samples: 1000

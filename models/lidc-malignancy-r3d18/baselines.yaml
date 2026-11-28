@@ -1,0 +1,68 @@
+benchmark: LIDC-IDRI nodule malignancy, benign against malignant, from readers' ratings
+protocol: 'No published result uses our protocol, so none of these is a like-for-like comparison.
+  Ours: nodules marked by at least three readers, median malignancy rating below 3 benign and above 3
+  malignant, median 3 dropped, cropped from the 888 LUNA16 scans (slice thickness up to 2.5 mm) at 64³
+  and 1 mm, and tested once on a patient-level 15% split. The Al-Shabi rows use the same label rule on
+  all 1,018 LIDC-IDRI scans (848 nodules, 442 benign, 406 malignant), 32³ crops at 1 mm and 10-fold
+  cross-validation that does not say it keeps a patient''s nodules in one fold; the rows other than
+  their own are copied from earlier papers into their Table 2, and those papers'' cohorts differ.
+  The Zhang rows use the ACS split of 1,633 nodules (ratings 1-2 benign, 4-5 malignant, 3 dropped) and
+  are means of 5 runs. Cross-validation means and our single split differ in variance, and no source
+  publishes intervals or predictions, so a claim to beat one needs its value outside our 95% interval
+  and is still only indicative.'
+baselines:
+- method: 3D Axial-Attention (32³, 1 mm), 10-fold CV
+  metrics:
+    auroc: 0.9617
+    accuracy: 0.9281
+  source: Al-Shabi, Shak and Tan, 3D Axial-Attention for Lung Nodule Classification, arXiv 2012.14117v1 (2020), Table 2
+  url: https://arxiv.org/abs/2012.14117
+- method: Local-Global network, as quoted by Al-Shabi et al.
+  metrics:
+    auroc: 0.9562
+    accuracy: 0.8846
+  source: Al-Shabi, Shak and Tan, arXiv 2012.14117, Table 2 (their reference 8)
+  url: https://arxiv.org/abs/2012.14117
+  notes: Copied from the original paper; its cohort is not restated.
+- method: Gated-Dilated network, as quoted by Al-Shabi et al.
+  metrics:
+    auroc: 0.9514
+    accuracy: 0.9257
+  source: Al-Shabi, Shak and Tan, arXiv 2012.14117, Table 2 (their reference 6)
+  url: https://arxiv.org/abs/2012.14117
+- method: Multi-crop CNN (Shen et al. 2017), as quoted by Al-Shabi et al.
+  metrics:
+    auroc: 0.93
+    accuracy: 0.8714
+  source: Al-Shabi, Shak and Tan, arXiv 2012.14117, Table 2 (their reference 3)
+  url: https://arxiv.org/abs/2012.14117
+- method: Perturbated DNN, as quoted by Al-Shabi et al.
+  metrics:
+    auroc: 0.91
+    accuracy: 0.83
+  source: Al-Shabi, Shak and Tan, arXiv 2012.14117, Table 2 (their reference 5)
+  url: https://arxiv.org/abs/2012.14117
+- method: HSCNN, as quoted by Al-Shabi et al.
+  metrics:
+    auroc: 0.856
+    accuracy: 0.842
+  source: Al-Shabi, Shak and Tan, arXiv 2012.14117, Table 2 (their reference 19)
+  url: https://arxiv.org/abs/2012.14117
+- method: Variable Dimension Transform pretraining, 3D ResNet (48³ crops), mean of 5 runs
+  metrics:
+    auroc: 0.9484
+  source: Zhang et al., Advancing 3D Medical Image Analysis with Variable Dimension Transform based Supervised 3D Pre-training, arXiv 2201.01426, Table IV
+  url: https://arxiv.org/html/2201.01426v1
+  notes: ACS split, 1,633 nodules (1,156 benign, 556 malignant as stated, which do not sum). SD 0.0022.
+- method: Kinetics-pretrained 3D ResNet, mean of 5 runs
+  metrics:
+    auroc: 0.9404
+  source: Zhang et al., arXiv 2201.01426, Table IV
+  url: https://arxiv.org/html/2201.01426v1
+  notes: The closest published analogue of our network. ACS split. SD 0.0032.
+- method: 3D ResNet from scratch, mean of 5 runs
+  metrics:
+    auroc: 0.9275
+  source: Zhang et al., arXiv 2201.01426, Table IV
+  url: https://arxiv.org/html/2201.01426v1
+  notes: ACS split. SD 0.0058.

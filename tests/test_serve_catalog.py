@@ -7,6 +7,7 @@ def test_every_described_dataset_has_a_category():
 
 def test_a_project_is_described_by_its_dataset():
     assert describe("kermany-oct-convnext").category == "Eye"
+    assert describe("lidc-malignancy-r3d18").scan_type == "Chest CT, lung nodule crop"
     assert describe("pneumoniamnist-cnn") == describe("pneumoniamnist-convnext")
     assert describe("new-dataset-convnext").category == "Other"
 

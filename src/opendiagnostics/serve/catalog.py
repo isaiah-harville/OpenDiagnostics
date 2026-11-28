@@ -41,6 +41,9 @@ DATASETS = {
     "nodulemnist3d": ScanType(
         "Chest CT, lung nodule volume", "CT", "Is the nodule malignant or benign?"
     ),
+    "lidc-malignancy": ScanType(
+        "Chest CT, lung nodule crop", "CT", "Is the nodule malignant or benign?"
+    ),
     "adrenalmnist3d": ScanType(
         "Adrenal gland shape mask, from CT", "CT", "Adrenal hyperplasia or normal?"
     ),

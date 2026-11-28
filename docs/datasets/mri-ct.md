@@ -255,6 +255,7 @@ Access classes: **open** (direct download, at most a click-through license), **r
     - Reader identities and ordering vary between files.
     - Malignancy ratings are subjective; pathology is sparse.
     - Group the 8 patients with two scans by patient.
+    - pylidc 0.2.3 bundles every reader's outlines and ratings with slice z positions, so nodules can be cut from the LUNA16 scans without the DICOM files (`scripts/datasets/lidc_malignancy.py`). It is unmaintained and needs NumPy < 1.24 and setuptools < 81, so Python 3.11.
 
 ### LUNA16
 

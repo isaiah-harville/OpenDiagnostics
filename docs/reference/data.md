@@ -8,6 +8,8 @@
 
 ::: opendiagnostics.data.manifest
 
+::: opendiagnostics.data.npy_volumes
+
 ::: opendiagnostics.data.boxes
 
 ::: opendiagnostics.data.synthetic
