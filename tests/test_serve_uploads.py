@@ -1,6 +1,7 @@
 import gzip
 import io
 import zipfile
+import zlib
 
 import nibabel as nib
 import numpy as np
@@ -161,3 +162,70 @@ def test_a_nifti_with_a_channel_axis_keeps_its_channels():
     upload = read_upload(image.to_bytes())
     assert isinstance(upload, Volume)
     assert upload.image.shape[0] == 2
+
+
+def _metaimage_members(volume, raw, **fields):
+    header = {
+        "NDims": "3",
+        "DimSize": " ".join(str(s) for s in volume.shape),
+        "ElementType": "MET_SHORT",
+    } | fields
+    header["ElementDataFile"] = header.pop("ElementDataFile", "scan.raw")
+    text = "".join(f"{k} = {v}\n" for k, v in header.items()).encode()
+    return uploads.zipped({"scan.mhd": text, "scan.raw": raw})
+
+
+def test_metaimage_reads_compressed_and_big_endian_voxels():
+    raw = VOLUME.astype(">i2").transpose(2, 1, 0).tobytes()
+    data = _metaimage_members(
+        VOLUME, zlib.compress(raw), CompressedData="True", ElementByteOrderMSB="True"
+    )
+    upload = read_upload(data)
+    assert isinstance(upload, Volume)
+    assert np.array_equal(upload.image[0].numpy(), VOLUME)
+
+
+@pytest.mark.parametrize(
+    ("fields", "raw", "message"),
+    [
+        ({"ElementDataFile": "LIST"}, b"", "one file next to the header"),
+        ({"ElementDataFile": "../scan.raw"}, b"", "one file next to the header"),
+        ({"ElementDataFile": "other.raw"}, b"", "no other.raw"),
+        ({"HeaderSize": "-1"}, b"\0" * 240, "HeaderSize"),
+        ({"ElementSpacing": "1 0 1"}, b"\0" * 240, "positive"),
+        ({"ElementNumberOfChannels": "3"}, b"", "single-channel"),
+        ({"CompressedData": "True"}, b"not zlib", "corrupt"),
+    ],
+    ids=["list", "traversal", "missing", "auto-header", "zero-spacing", "channels", "bad-zlib"],
+)
+def test_metaimage_headers_it_cannot_honour_are_refused(fields, raw, message):
+    with pytest.raises(UploadError, match=message):
+        read_upload(_metaimage_members(VOLUME, raw, **fields))
+
+
+def test_corrupt_compressed_and_header_data_is_refused():
+    with pytest.raises(UploadError, match="corrupt"):
+        read_upload(b"\x1f\x8b\x08\x00" + b"\xff" * 40)
+    broken = bytearray(uploads.nifti(VOLUME))
+    broken[40:56] = b"\xff" * 16
+    with pytest.raises(UploadError, match="NIfTI"):
+        read_upload(bytes(broken))
+
+
+def test_a_symbolic_link_in_a_zip_is_refused():
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        link = zipfile.ZipInfo("scan/link.dcm")
+        link.external_attr = 0o120777 << 16
+        archive.writestr(link, "/etc/passwd")
+    with pytest.raises(UploadError, match="symbolic link"):
+        read_upload(buffer.getvalue())
+
+
+@pytest.mark.parametrize(
+    ("tags", "message"),
+    [({"NumberOfFrames": 2}, "multi-frame"), ({"Rows": 9000}, "8192 pixels")],
+)
+def test_dicom_files_the_service_cannot_show_are_refused(tags, message):
+    with pytest.raises(UploadError, match=message):
+        read_upload(uploads.dicom(np.zeros((4, 4)), **tags))
