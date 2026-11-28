@@ -1,0 +1,5 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 197924111
+  sha256: 58f00d67b5a311c13c4d2c1477694d16a932f1cae84ea5f643ea9702985df2d9
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/kermany-cxr-convnext/20261128-122835-17da9b57/checkpoint.ckpt

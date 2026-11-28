@@ -1,0 +1,82 @@
+[
+  {
+    "id": "test/NORMAL/NORMAL-2298727-0001.jpeg",
+    "input": "01-input.png",
+    "overlay": "01-attribution.png",
+    "kind": "attribution",
+    "truth": "NORMAL",
+    "prediction": "NORMAL",
+    "confidence": 0.9207896813750267,
+    "correct": true
+  },
+  {
+    "id": "test/PNEUMONIA/BACTERIA-8983865-0005.jpeg",
+    "input": "02-input.png",
+    "overlay": "02-attribution.png",
+    "kind": "attribution",
+    "truth": "PNEUMONIA",
+    "prediction": "PNEUMONIA",
+    "confidence": 0.9999898672103882,
+    "correct": true
+  },
+  {
+    "id": "test/NORMAL/NORMAL-6544436-0001.jpeg",
+    "input": "03-input.png",
+    "overlay": "03-attribution.png",
+    "kind": "attribution",
+    "truth": "NORMAL",
+    "prediction": "NORMAL",
+    "confidence": 0.9992206339375116,
+    "correct": true
+  },
+  {
+    "id": "test/PNEUMONIA/BACTERIA-7720431-0001.jpeg",
+    "input": "04-input.png",
+    "overlay": "04-attribution.png",
+    "kind": "attribution",
+    "truth": "PNEUMONIA",
+    "prediction": "PNEUMONIA",
+    "confidence": 0.9999960660934448,
+    "correct": true
+  },
+  {
+    "id": "test/NORMAL/NORMAL-5148117-0001.jpeg",
+    "input": "05-input.png",
+    "overlay": "05-attribution.png",
+    "kind": "attribution",
+    "truth": "NORMAL",
+    "prediction": "NORMAL",
+    "confidence": 0.9997694932972081,
+    "correct": true
+  },
+  {
+    "id": "test/PNEUMONIA/VIRUS-3225323-0001.jpeg",
+    "input": "06-input.png",
+    "overlay": "06-attribution.png",
+    "kind": "attribution",
+    "truth": "PNEUMONIA",
+    "prediction": "PNEUMONIA",
+    "confidence": 0.9999885559082031,
+    "correct": true
+  },
+  {
+    "id": "test/NORMAL/NORMAL-667173-0001.jpeg",
+    "input": "07-input.png",
+    "overlay": "07-attribution.png",
+    "kind": "attribution",
+    "truth": "NORMAL",
+    "prediction": "PNEUMONIA",
+    "confidence": 0.9995272159576416,
+    "correct": false
+  },
+  {
+    "id": "test/PNEUMONIA/BACTERIA-5754167-0002.jpeg",
+    "input": "08-input.png",
+    "overlay": "08-attribution.png",
+    "kind": "attribution",
+    "truth": "PNEUMONIA",
+    "prediction": "PNEUMONIA",
+    "confidence": 0.9998977184295654,
+    "correct": true
+  }
+]
