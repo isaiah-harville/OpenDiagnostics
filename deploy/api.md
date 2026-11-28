@@ -26,7 +26,7 @@ One entry per servable model, in display order:
     "label_mode": "binary",
     "classes": ["normal", "pneumonia"],
     "input": {"channels": 1, "size": 224, "dims": 2},
-    "accepts": {"formats": ["PNG", "JPEG", "TIFF", "DICOM"], "max_bytes": 209715200, "note": null},
+    "accepts": {"formats": ["PNG", "JPEG", "TIFF", "DICOM"], "max_bytes": 99614720, "note": null},
     "dataset": "PneumoniaMNIST (MedMNIST v2)",
     "license": "CC BY 4.0",
     "citation": "Yang, J. et al. ...",
@@ -80,7 +80,8 @@ Formats: PNG, JPEG, TIFF, one DICOM file, a DICOM series as a `.zip`, NIfTI-1 or
 (`.nii`, `.nii.gz`), a MetaImage `.mhd` with its `.raw` as a `.zip`, and `.npy` (optionally
 gzipped). Each model takes the subset in its `accepts.formats`.
 
-Limits: the body is at most 200 MB (plus 64 KB for the form). 2D images are at most 8192
+Limits: the file is at most 95 MB (the form adds up to 64 KB), because Cloudflare refuses
+bodies over 100 MB. 2D images are at most 8192
 pixels a side and 64 megapixels. Volumes are at most 1024 voxels a side and 201,326,592
 voxels (512 x 512 x 768), before and after the model's resampling. Gzip and zip contents
 may unpack to at most 512 MB, and a zip holds at most 2048 files, none with an absolute
@@ -95,7 +96,7 @@ Errors:
 | 413 | a body, file, image, volume, zip or region over its limit |
 | 415 | not one of the formats above |
 | 422 | missing, extra or unknown fields; a file the model does not read (a volume for a 2D model, a `.npy` for a model that resamples to millimetres, the wrong channel count); a file that could not be decoded. The detail says which. |
-| 504 | the request waited or ran longer than 300 s |
+| 504 | the request waited or ran longer than 90 s |
 
 ## `Prediction`
 

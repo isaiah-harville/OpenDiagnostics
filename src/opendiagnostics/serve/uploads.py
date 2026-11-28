@@ -33,7 +33,8 @@ from pydicom.dataset import Dataset
 from opendiagnostics.serve.metaimage import MetaImageError, read_metaimage
 
 MB = 1024 * 1024
-MAX_UPLOAD_BYTES = 200 * MB
+# Cloudflare, in front of the site, refuses request bodies over 100 MB.
+MAX_UPLOAD_BYTES = 95 * MB
 MAX_INFLATED_BYTES = 512 * MB
 MAX_SIDE = 8192
 MAX_PIXELS = 8192 * 8192

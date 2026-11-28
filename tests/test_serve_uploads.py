@@ -94,7 +94,7 @@ def test_metaimage_matches_the_same_volume_saved_as_nifti_by_itk_convention():
         (b"GIF89a" + b"0" * 200, 415, "upload one of"),
         (b"not a scan at all, just text" * 10, 415, "upload one of"),
         (uploads.raster("PNG", size=(8193, 4)), 413, "8192 pixels"),
-        (b"0" * (MAX_UPLOAD_BYTES + 1), 413, "200 MB"),
+        (b"0" * (MAX_UPLOAD_BYTES + 1), 413, "95 MB"),
         (gzip.compress(b"\0" * (MAX_INFLATED_BYTES + 1)), 413, "unpacks to more than"),
         (uploads.npy(np.zeros((4, 4))), 422, "expected a 3D volume"),
         (uploads.npy(np.full((2, 2, 2), np.nan)), 422, "NaN"),

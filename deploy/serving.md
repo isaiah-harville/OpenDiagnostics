@@ -66,7 +66,7 @@ Every upload is hostile until parsed. These caps apply before any large allocati
 
 | Limit | Value | Why |
 |---|---|---|
-| Request body | 200 MB | a thin-slice chest CT as int16 DICOM is about 150 MB |
+| Request body | 95 MB | Cloudflare refuses bodies over 100 MB; a zipped DICOM series or a `.nii.gz` of a CT is usually 30 to 90 MB |
 | 2D image | 8192 px a side and 64 megapixels | mammograms reach about 5000 x 3000; a slide region of 8192 x 8192 is 1024 tiles of 256 px |
 | Volume | 1024 voxels a side and 512 x 512 x 768 voxels in all | a CT of 768 slices; about 800 MB as float32 |
 | Volume after the run's resampling | the same voxel count | resampling a 5 mm MRI to 1 mm can grow it five times |
@@ -78,17 +78,18 @@ so a hostile member name can never reach the file system.
 
 ### Transport
 
-The frontend sends `multipart/form-data` with the model id and one file. A 200 MB CT is
-sent as 200 MB, not as 267 MB of base64. LitServe parses the form with Starlette, whose
+The frontend sends `multipart/form-data` with the model id and one file. A 90 MB CT is
+sent as 90 MB, not as 120 MB of base64. LitServe parses the form with Starlette, whose
 file parts roll over to a temporary file past `spool_max_size` (1 MB by default); the
 server raises that to the body cap so a file part always stays in memory, and a test fails
 if any upload is spooled to disk.
 
 ## Per task
 
-Times are the CPU budget on the demo pod (4 CPUs). They are budgets the response must stay
-within, checked with tiny test models; the published models' real times are measured on the
-pod after deploy, not here.
+Times are the CPU budget on the demo pod (4 CPUs). Cloudflare drops any request after
+100 s, so no budget can exceed 90 s; the LitServe timeout and the frontend wait are both
+90 s. The budgets are checked here with tiny test models only; the published models' real
+times must be measured on the pod after deploy.
 
 ### ImageClassifier, 2D
 
@@ -134,8 +135,12 @@ pod after deploy, not here.
   millimetres, plus axial slices for the slice scrubber. A volume of more than 160 slices
   is shown at every n-th slice so the response stays small; boxes are mapped to the shown
   slices.
-- **Budget** 240 s. A CT through a sliding window of a ResNet-50 RetinaNet is the slowest
-  thing the demo runs. The LitServe timeout and the frontend wait are raised to 300 s.
+- **Budget** 90 s. A CT through a sliding window of a ResNet-50 RetinaNet is the slowest
+  thing the demo runs, and a whole chest CT may not finish in 90 s on 4 CPUs; it then
+  fails with a 504 that says so. A smaller field of view (a cropped NIfTI) finishes sooner.
+  Running longer jobs would need an asynchronous submit-and-poll API, which holds each
+  result in memory until it is fetched. That changes how long results are kept, so it
+  needs the owner's approval under invariant 9 and is not part of this design.
 
 ### SegmentationModule (DynUNet on NIfTI: ACDC, MSD, KiTS23, TotalSegmentator, PI-CAI)
 
@@ -146,7 +151,7 @@ pod after deploy, not here.
   sliding-window inferer with the run's patch size and overlap.
 - **Output.** Axial slices of the resampled image with a transparent overlay of the
   predicted classes, a legend, and each class's voxel count and volume in millilitres.
-- **Budget** 240 s, for the same reason as 3D detection.
+- **Budget** 90 s, with the same limit as 3D detection.
 
 ### SlideClassifier (CAMELYON16 and CAMELYON17, attention MIL)
 
@@ -183,7 +188,8 @@ Each published run's `examples/` is what its page offers as demo images.
 ## Memory
 
 One LitServe worker holds every model and handles one request at a time. The largest
-request is a 200 MB CT: the upload (200 MB), its float32 volume (up to 800 MB), the
+request is a 95 MB upload that unpacks to the voxel cap: the upload, its float32 volume
+(up to 800 MB), the
 resampled volume (up to 800 MB), and the network's activations. The pod's memory limit
 covers the models plus about 4 GB for that request; see `k8s/serve.yaml`. A long 3D
 request delays requests queued behind it.

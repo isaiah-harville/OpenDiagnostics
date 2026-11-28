@@ -40,8 +40,8 @@ log = logging.getLogger("opendiagnostics.serve")
 
 # The multipart boundary and the model field add a few hundred bytes to the file.
 MAX_BODY_BYTES = MAX_UPLOAD_BYTES + 64 * 1024
-# The slowest request, a CT through a 3D detector or segmenter, is budgeted at 240 s.
-TIMEOUT_SECONDS = 300
+# Cloudflare drops a request after 100 s, and the frontend gives up after 90 s.
+TIMEOUT_SECONDS = 90
 MultiPartParser.spool_max_size = MAX_BODY_BYTES
 
 Input = Upload | np.ndarray | DemoImage

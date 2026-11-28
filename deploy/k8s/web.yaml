@@ -49,9 +49,10 @@ spec:
               value: host
             - name: ALLOW_UPLOADS
               value: "true"
-            # Uploads are capped at 10 MB by the app; leave room for the form encoding.
+            # Uploads are capped at 95 MB (Cloudflare refuses bodies over 100 MB); leave room
+            # for the form encoding.
             - name: BODY_SIZE_LIMIT
-              value: "11M"
+              value: "96M"
           readinessProbe:
             httpGet:
               path: /healthz
@@ -65,10 +66,12 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 64Mi
+              memory: 128Mi
+            # An upload is held in memory while it is forwarded: the parsed form (up to 95 MB),
+            # the copy sent to the API, and a response of up to about 15 MB for a volume.
             limits:
               cpu: 500m
-              memory: 256Mi
+              memory: 768Mi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
