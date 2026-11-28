@@ -155,24 +155,12 @@ class NiftiSegmentationDataModule(SegmentationDataModule):
         super().__init__(**kwargs)
         self.manifest = Path(manifest)
         self.image_columns = image_columns or ["image"]
-        if not self.manifest.is_file():
-            raise FileNotFoundError(
-                f"{manifest} does not exist; run the dataset's script in scripts/datasets/ "
-                "to download the data and write it"
-            )
-        with self.manifest.open(newline="") as handle:
-            self.rows = list(csv.DictReader(handle))
-        if not self.rows:
-            raise ValueError(f"{manifest} has no rows")
-        wanted = {*self.image_columns, label_column, id_column, patient_column}
-        if split_column:
-            wanted.add(split_column)
-        missing = wanted - set(self.rows[0])
-        if missing:
-            raise ValueError(f"{manifest} lacks columns {sorted(missing)}")
         if len(class_names) < 2:
             raise ValueError("class_names needs the background and at least one class")
         self.columns = (label_column, id_column, patient_column, split_column)
+        self._rows: list[dict[str, str]] | None = None
+        if self.manifest.is_file():
+            self._check()
         self.info = DatasetInfo(
             label_mode="segmentation",
             class_names=tuple(class_names),
@@ -183,7 +171,33 @@ class NiftiSegmentationDataModule(SegmentationDataModule):
             citation=citation,
         )
 
+    @property
+    def rows(self) -> list[dict[str, str]]:
+        """The manifest's rows, read on first use, so the module can be built without its
+        data, as the inference service does."""
+        if self._rows is None:
+            if not self.manifest.is_file():
+                raise FileNotFoundError(
+                    f"{self.manifest} does not exist; run the dataset's script in "
+                    "scripts/datasets/ to download the data and write it"
+                )
+            with self.manifest.open(newline="") as handle:
+                self._rows = list(csv.DictReader(handle))
+        return self._rows
+
+    def _check(self) -> None:
+        if not self.rows:
+            raise ValueError(f"{self.manifest} has no rows")
+        label_column, id_column, patient_column, split_column = self.columns
+        wanted = {*self.image_columns, label_column, id_column, patient_column}
+        if split_column:
+            wanted.add(split_column)
+        missing = wanted - set(self.rows[0])
+        if missing:
+            raise ValueError(f"{self.manifest} lacks columns {sorted(missing)}")
+
     def load(self) -> Source:
+        self._check()
         label, sample, patient, split = self.columns
         base = self.manifest.parent
 

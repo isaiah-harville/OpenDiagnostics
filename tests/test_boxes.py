@@ -154,3 +154,10 @@ def test_detection_project_trains_and_reports_patient_level_intervals(root, tmp_
     assert headline["replicates"] == 20
     assert headline["lower"] <= headline["value"] <= headline["upper"]
     assert metrics["test"]["n_patients"] == (3 if project.startswith("rsna") else 5)
+
+
+def test_a_module_with_named_classes_is_built_without_its_manifest(tmp_path):
+    data = BoxManifestDataModule(manifest=str(tmp_path / "missing.csv"), class_names=["mass"])
+    assert data.info.class_names == ("mass",)
+    with pytest.raises(FileNotFoundError):
+        data.setup()

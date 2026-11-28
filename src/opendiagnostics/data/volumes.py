@@ -329,15 +329,27 @@ class VolumeManifestDataModule(VolumeDetectionDataModule):
     ) -> None:
         super().__init__(**kwargs)
         self.manifest = Path(manifest)
-        if not self.manifest.is_file():
-            raise FileNotFoundError(
-                f"{manifest} does not exist; the dataset's script in scripts/datasets/ "
-                "downloads the data and writes it"
-            )
-        self.spec = VolumeManifest.model_validate(json.loads(self.manifest.read_text()))
         self.test_fold = test_fold
         self.val_fold = val_fold
-        self.info = DatasetInfo(
+        self._spec: VolumeManifest | None = None
+        if self.manifest.is_file():
+            self.info = self._info()
+
+    @property
+    def spec(self) -> VolumeManifest:
+        """The manifest, read on first use, so the module can be built without its data, as
+        the inference service does; it takes the classes from the run's ``run.json``."""
+        if self._spec is None:
+            if not self.manifest.is_file():
+                raise FileNotFoundError(
+                    f"{self.manifest} does not exist; the dataset's script in scripts/datasets/ "
+                    "downloads the data and writes it"
+                )
+            self._spec = VolumeManifest.model_validate(json.loads(self.manifest.read_text()))
+        return self._spec
+
+    def _info(self) -> DatasetInfo:
+        return DatasetInfo(
             label_mode="detection",
             class_names=tuple(self.spec.class_names),
             in_channels=len(self.spec.volumes[0].images),

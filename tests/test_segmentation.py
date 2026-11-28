@@ -245,9 +245,11 @@ def test_cache_dir_serves_the_same_cases_as_loading_from_disk(tmp_path):
     assert any((tmp_path / "cache").iterdir())
 
 
-def test_missing_manifest_points_at_the_download_scripts(tmp_path):
+def test_a_missing_manifest_is_needed_only_once_the_data_is_used(tmp_path):
+    data = _nifti_module(tmp_path / "missing.csv")
+    assert data.info.class_names == tuple(NAMES)
     with pytest.raises(FileNotFoundError, match="scripts/datasets"):
-        _nifti_module(tmp_path / "missing.csv")
+        data.setup()
 
 
 def test_choose_segmentation_alternates_best_and_worst_cases():
