@@ -1,0 +1,82 @@
+[
+  {
+    "id": "images/PX7D7BB0905E4A02/0.png",
+    "input": "01-input.png",
+    "overlay": "01-attribution.png",
+    "kind": "attribution",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.45317256450653076,
+    "correct": true
+  },
+  {
+    "id": "images/PXFE551A128A37CB/0.png",
+    "input": "02-input.png",
+    "overlay": "02-attribution.png",
+    "kind": "attribution",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.8674643039703369,
+    "correct": true
+  },
+  {
+    "id": "images/PX05D36DFDC835FF/1.png",
+    "input": "03-input.png",
+    "overlay": "03-attribution.png",
+    "kind": "attribution",
+    "truth": "benign",
+    "prediction": "malignant",
+    "confidence": 0.8884989619255066,
+    "correct": false
+  },
+  {
+    "id": "images/PX06FACD2305BA3A/0.png",
+    "input": "04-input.png",
+    "overlay": "04-attribution.png",
+    "kind": "attribution",
+    "truth": "malignant",
+    "prediction": "benign",
+    "confidence": 0.3425676226615906,
+    "correct": false
+  },
+  {
+    "id": "images/PXC8DE525C95F8E0/0.png",
+    "input": "05-input.png",
+    "overlay": "05-attribution.png",
+    "kind": "attribution",
+    "truth": "benign",
+    "prediction": "malignant",
+    "confidence": 0.7352700233459473,
+    "correct": false
+  },
+  {
+    "id": "images/PX0A3F0399F75A8B/0.png",
+    "input": "06-input.png",
+    "overlay": "06-attribution.png",
+    "kind": "attribution",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.919538140296936,
+    "correct": true
+  },
+  {
+    "id": "images/PX678F81C8F9D7CA/4.png",
+    "input": "07-input.png",
+    "overlay": "07-attribution.png",
+    "kind": "attribution",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.8936433047056198,
+    "correct": true
+  },
+  {
+    "id": "images/PX110B3CBC65E323/1.png",
+    "input": "08-input.png",
+    "overlay": "08-attribution.png",
+    "kind": "attribution",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.8740671873092651,
+    "correct": true
+  }
+]

@@ -1,0 +1,52 @@
+{
+  "name": "pu2756-convnext-fold3",
+  "seed": 0,
+  "deterministic": "warn",
+  "git": {
+    "commit": "4747fe88a5854b3bac4a3ace9a45dbc127f455d1",
+    "branch": "main",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "opendiagnostics": "0.1.0",
+      "torch": "2.15.0+cu132",
+      "torchvision": "0.29.2+cu132",
+      "lightning": "2.6.6",
+      "torchmetrics": "1.9.0",
+      "timm": "1.0.31",
+      "monai": "1.6.2",
+      "medmnist": "3.0.2",
+      "numpy": "2.5.5"
+    },
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "mps_available": false
+  },
+  "device": "cuda:0",
+  "command": [
+    "opendiagnostics",
+    "fit",
+    "-c",
+    "models/pu2756-convnext/config.yaml",
+    "--name=pu2756-convnext-fold3",
+    "--data.init_args.split_column=fold3"
+  ],
+  "dataset": {
+    "name": "CSVImageDataModule",
+    "license": "CC BY 4.0",
+    "citation": "Jiang T, Wang Q, Liang G, et al. A Pulmonary Ultrasound Dataset for Tumor Segmentation and Classification. Scientific Data 13:1711, 2026. doi:10.1038/s41597-026-07715-0. Data: figshare, doi:10.6084/m9.figshare.32672274.v1.",
+    "patient_ids_available": true,
+    "fingerprint": {
+      "manifest": "data\\pu2756\\manifest.csv",
+      "rows": 2756
+    }
+  },
+  "parameters": 49452385,
+  "started": "2026-11-28T19:30:33+00:00",
+  "finished": "2026-11-28T19:40:26+00:00"
+}
