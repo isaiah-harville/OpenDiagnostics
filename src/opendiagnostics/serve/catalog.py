@@ -58,6 +58,7 @@ DATASETS = {
     "pneumoniamnist": ScanType("Pediatric chest X-ray", "X-ray", "Pneumonia or normal?"),
     "kermany-cxr": ScanType("Pediatric chest X-ray", "X-ray", "Pneumonia or normal?"),
     "cmmd": ScanType("Mammogram", "Mammography", "Malignant or benign?"),
+    "pu2756": ScanType("Lung ultrasound, tumor", "Ultrasound", "Malignant or benign?"),
     "breastmnist": ScanType("Breast ultrasound", "Ultrasound", "Malignant, or normal or benign?"),
     "pathmnist": ScanType(
         "Colon pathology slide", "Histology (H&E)", "Which tissue type is this patch?"
