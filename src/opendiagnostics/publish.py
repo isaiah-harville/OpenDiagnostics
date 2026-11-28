@@ -51,7 +51,16 @@ RETRIES = {"max_attempts": 10, "mode": "standard"}
 # figures and checkpoints may be published. Anything else, including credentialed data and
 # unknown licenses, publishes neither.
 OPEN_LICENSES = frozenset(
-    {"CC0 1.0", "CC BY 3.0", "CC BY 4.0", "CC BY-NC 4.0", "CC BY-NC-SA", "generated"}
+    {
+        "CC0 1.0",
+        "CC BY 3.0",
+        "CC BY 4.0",
+        "CC BY-SA 4.0",
+        "CC BY-NC 4.0",
+        "CC BY-NC-SA",
+        "CC BY-NC-SA 4.0",
+        "generated",
+    }
 )
 CATALOG = "catalog.json"
 DEMO_BUNDLE = "demo.tar"

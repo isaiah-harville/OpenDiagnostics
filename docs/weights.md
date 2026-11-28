@@ -47,7 +47,7 @@ model.eval()
 ## License
 
 The training data's license covers the weights. Weights are published only for datasets
-whose license allows redistribution: CC0, CC BY, CC BY-NC, or generated data
+whose license allows redistribution: CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA, or generated data
 (`OPEN_LICENSES` in `publish.py`). DermaMNIST is CC BY-NC 4.0, so its weights may be used
 only non-commercially. Credentialed and unknown-license data never get public weights.
 

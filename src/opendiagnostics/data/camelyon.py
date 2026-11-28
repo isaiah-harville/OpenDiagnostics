@@ -123,7 +123,7 @@ class Camelyon16DataModule(CamelyonDataModule):
             class_names=("normal", "tumor"),
             in_channels=3,
             patient_ids_available=False,
-            license="CC0-1.0",
+            license="CC0 1.0",
             citation="Ehteshami Bejnordi B. et al. JAMA 318(22):2199-2210 (2017). "
             "https://doi.org/10.1001/jama.2017.14585. " + DATASET_CITATION,
         )
@@ -147,7 +147,7 @@ class Camelyon17DataModule(CamelyonDataModule):
             label_mode="multiclass",
             class_names=CAMELYON17_CLASSES,
             in_channels=3,
-            license="CC0-1.0",
+            license="CC0 1.0",
             citation="Bandi P. et al. IEEE TMI 38(2):550-560 (2019). "
             "https://doi.org/10.1109/TMI.2018.2867350. " + DATASET_CITATION,
         )

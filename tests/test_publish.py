@@ -220,3 +220,16 @@ def test_retiring_a_project_the_demo_does_not_serve_is_an_error(bucket):
     with pytest.raises(PublishError, match="the demo serves: other-project"):
         retire("missing-project", bucket=bucket)
     assert json.loads(bucket.objects["catalog.json"]) == {"models": {"other-project": "r1"}}
+
+
+def test_every_creative_commons_license_is_spelled_as_publish_expects(root):
+    import re
+
+    pattern = re.compile(r"""license[=:]\s*["']?(CC[^"'\n]*?)["']?\s*$""", re.MULTILINE)
+    sources = [
+        *(root / "src/opendiagnostics/data").glob("*.py"),
+        *root.glob("models/*/config.yaml"),
+    ]
+    found = {m.strip() for p in sources for m in pattern.findall(p.read_text())}
+    assert found
+    assert found <= publish.OPEN_LICENSES
