@@ -2,7 +2,7 @@
 import type { Prediction } from '#lib/contract.ts';
 import { formatLabel, formatPercent } from '#lib/format.ts';
 
-let { prediction }: { prediction: Prediction } = $props();
+let { classification }: { classification: NonNullable<Prediction['classification']> } = $props();
 </script>
 
 <table class="w-full text-[13px]">
@@ -15,8 +15,8 @@ let { prediction }: { prediction: Prediction } = $props();
     </tr>
   </thead>
   <tbody class="divide-y divide-border">
-    {#each prediction.probabilities as item (item.label)}
-      {@const chosen = prediction.predicted.includes(item.label)}
+    {#each classification.probabilities as item (item.label)}
+      {@const chosen = classification.predicted.includes(item.label)}
       <tr>
         <th scope="row" class={['py-2 text-left', chosen ? 'font-semibold' : 'font-normal text-foreground-muted']}>
           {formatLabel(item.label)}

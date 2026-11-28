@@ -10,7 +10,7 @@ let { data }: { data: PageData } = $props();
   <title>Model catalog | OpenDiagnostics</title>
   <meta
     name="description"
-    content="Open research models for medical image classification, with test AUROC and 95% confidence intervals."
+    content="Open research models for medical image classification, detection and segmentation, with test metrics and 95% confidence intervals."
   />
 </svelte:head>
 
@@ -18,10 +18,10 @@ let { data }: { data: PageData } = $props();
   <div>
     <h1 class="text-[28px] leading-tight font-semibold tracking-[-0.02em]">Model catalog</h1>
     <p class="mt-2 max-w-2xl text-[14px] leading-relaxed text-foreground-muted">
-      Image classifiers trained on public medical imaging benchmarks. Each model reports its test
-      AUROC with a 95% bootstrap interval, and its weights, predictions, and training run are
-      public. Open a model to run it on a test image or your own, with an attribution map of the
-      pixels that drove its prediction.
+      Classifiers, detectors and segmentation models trained on public medical imaging
+      benchmarks. Each model reports its headline test metric with a 95% bootstrap interval, and
+      its weights, predictions, and training run are public. Open a model to run it on a test case
+      or your own scan, as an image, DICOM, NIfTI or MetaImage file.
     </p>
   </div>
   <dl class="grid grid-cols-2 gap-6 text-[12px] md:justify-self-end">
@@ -54,8 +54,9 @@ let { data }: { data: PageData } = $props();
   {:else}
     <ModelCatalog models={data.catalog.models} />
     <p class="mt-3 text-[12px] text-foreground-muted">
-      AUROC is measured on each benchmark's held-out test split. For multiclass and multilabel
-      tasks it is the mean over classes.
+      Metrics are measured on each benchmark's held-out test split: AUROC for classifiers (the mean
+      over classes for multiclass and multilabel tasks), mAP at IoU 0.5 or the LUNA16 CPM for
+      detectors, and Dice for segmentation.
     </p>
   {/if}
 </section>

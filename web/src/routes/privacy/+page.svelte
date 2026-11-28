@@ -9,7 +9,7 @@ import PolicySection from '#lib/components/PolicySection.svelte';
 
 <article class="max-w-2xl">
   <h1 class="text-3xl font-semibold tracking-tight">Privacy</h1>
-  <p class="mt-2 text-sm text-foreground-muted">Last updated <time datetime="2026-11-27">2026-11-27</time></p>
+  <p class="mt-2 text-sm text-foreground-muted">Last updated <time datetime="2026-11-28">2026-11-28</time></p>
   <p class="mt-4 text-lg">
     This site runs research models on medical images. Here is what happens to an image you upload
     and what we keep.
@@ -22,24 +22,28 @@ import PolicySection from '#lib/components/PolicySection.svelte';
       models</strong>, and they are gone when the response is sent.
     </p>
     <p>
-      The result (the probabilities and the attribution image) goes back to your browser and is not
-      kept on the server.
+      The result (the probabilities, boxes or outlines, and the images shown with them) goes back to
+      your browser and is not kept on the server. A file is never unpacked to disk: a zip or gzip
+      upload is read in memory too.
     </p>
   </PolicySection>
 
   <PolicySection title="What you may upload">
     <p>
-      We accept PNG and JPEG images, and for 3D models NumPy (.npy) and NIfTI (.nii, .nii.gz)
-      volumes.
+      We accept PNG, JPEG and TIFF images, single DICOM files, DICOM series as a .zip, NIfTI
+      (.nii, .nii.gz) volumes, MetaImage (.mhd with its .raw) as a .zip, and NumPy (.npy) arrays,
+      up to 95 MB each. Each model page lists what that model reads.
     </p>
     <p>
       Do not upload images with names, dates of birth, record numbers, or other identifiers, or
       images you do not have the right to share.
     </p>
     <p>
-      The model reads only pixels or voxels. We do not store metadata (EXIF or NIfTI headers),
-      and the images we send back are re-encoded without metadata. Remove names and dates from a
-      NIfTI header before you upload it.
+      The model reads only pixels or voxels, and from a file's header only what places them in
+      space: the voxel size, position and orientation. DICOM and NIfTI headers often hold names,
+      dates and record numbers; we do not store, log or return any header field, and the images we
+      send back are re-encoded without metadata. Still, remove identifiers from DICOM and NIfTI
+      headers before you upload, because the file passes through Cloudflare on its way to us.
     </p>
   </PolicySection>
 
@@ -80,8 +84,8 @@ import PolicySection from '#lib/components/PolicySection.svelte';
 
   <PolicySection title="Demo images">
     <p>
-      Demo images come from open research datasets (MedMNIST). Each dataset's license is shown on
-      its model page.
+      Demo images come from open research datasets, such as MedMNIST. Each dataset's license is
+      shown on its model page.
     </p>
   </PolicySection>
 

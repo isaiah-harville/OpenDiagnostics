@@ -1,6 +1,12 @@
 <script lang="ts">
 import { Button } from '@sivir-ui/svelte/components/button';
-import { checkUpload, UPLOAD_FORMATS, type UploadKind } from '#lib/upload.ts';
+import {
+  type Accepts,
+  acceptAttribute,
+  checkUpload,
+  formatList,
+  formatMegabytes,
+} from '#lib/upload.ts';
 
 export type QueuedScan = {
   id: number;
@@ -11,13 +17,13 @@ export type QueuedScan = {
 
 let {
   scanType,
-  kind,
+  accepts,
   busy,
   queue,
   onrun,
 }: {
   scanType: string;
-  kind: UploadKind;
+  accepts: Accepts;
   busy: boolean;
   queue: QueuedScan[];
   onrun: (files: File[]) => void;
@@ -31,7 +37,7 @@ let input = $state<HTMLInputElement>();
 
 const problems = $derived(
   files.flatMap((file) => {
-    const check = checkUpload(file, kind);
+    const check = checkUpload(file, accepts);
     return check.ok ? [] : [`${file.name}: ${check.message}`];
   }),
 );
@@ -66,8 +72,9 @@ const STATUS: Record<QueuedScan['status'], string> = {
 >
   <h2 id="upload-heading" class="text-[14px] font-semibold">Run your scans</h2>
   <p class="mt-0.5 text-[12px] text-foreground-muted">
-    {scanType}: {UPLOAD_FORMATS[kind].label}, up to {MAX_FILES} at a time and 10 MB each. They run one
-    after another, in server memory only, and are never stored.
+    {scanType}: {formatList(accepts)}, up to {MAX_FILES} at a time and {formatMegabytes(accepts.maxBytes)}
+    each. Zip a DICOM series, or a MetaImage .mhd with its .raw. Files run one after another, in server
+    memory only, and are never stored.
     <a href="/privacy" class="text-primary underline-offset-4 hover:underline">How we handle images</a>
   </p>
 
@@ -96,9 +103,7 @@ const STATUS: Record<QueuedScan['status'], string> = {
     <span class="mt-1 text-[12px] text-foreground-muted">
       {files.length > 0
         ? files.map((f) => f.name).join(', ')
-        : kind === 'volume'
-          ? 'Remove names and dates from NIfTI headers first.'
-          : 'No names, dates, or record numbers in the pixels.'}
+        : 'No names, dates, or record numbers in the pixels. DICOM and NIfTI headers are read for geometry only and never kept.'}
     </span>
     <input
       bind:this={input}
@@ -107,12 +112,16 @@ const STATUS: Record<QueuedScan['status'], string> = {
       type="file"
       multiple
       required
-      accept={UPLOAD_FORMATS[kind].accept}
+      accept={acceptAttribute(accepts)}
       aria-describedby="scan-errors"
       onchange={(event) => choose(event.currentTarget.files)}
       class="sr-only"
     />
   </label>
+
+  {#if accepts.note}
+    <p class="mt-2 text-[12px] text-foreground-muted">{accepts.note}</p>
+  {/if}
 
   <div id="scan-errors" aria-live="polite" class="mt-2 space-y-0.5 text-[12px] text-error">
     {#if tooMany}<p>Choose at most {MAX_FILES} scans at a time.</p>{/if}

@@ -5,7 +5,8 @@ and see the prediction with an attribution map. These are research models, not a
 and every page says so.
 
 The public site (diagnostics.harville.dev) shows demo scans from each model's open test set and lets
-anyone upload their own PNG or JPEG, after ticking a consent box. Uploads are processed in memory
+anyone upload their own scans in the formats each model reads (images, DICOM, NIfTI, MetaImage, .npy;
+see `../deploy/serving.md`), after ticking a consent box. Uploads are processed in memory
 and never stored; see `/privacy`.
 
 `ALLOW_UPLOADS=false` is an off switch for uploads, for example during an incident: the upload form
@@ -55,7 +56,7 @@ that says what to fix.
 | `PORT`                           | no                                          | `3000`                                  | Port the server listens on (adapter-node).                                                                                    |
 | `ORIGIN`                         | in production, unless the two below are set |                                         | Public URL of the site, for example `https://demo.example.org`. SvelteKit rejects form posts whose origin does not match.     |
 | `PROTOCOL_HEADER`, `HOST_HEADER` | instead of `ORIGIN`                         |                                         | Take the origin from each request, for a site served on several hosts behind a trusted proxy: `x-forwarded-proto` and `host`. |
-| `BODY_SIZE_LIMIT`                | no                                          | `11M` in the image                      | Largest request body. Keep it above the 10 MB upload limit.                                                                   |
+| `BODY_SIZE_LIMIT`                | no                                          | `96M` in the image                      | Largest request body. Keep it above the 95 MB upload limit.                                                                   |
 | `PAPERS_DIR`                     | no                                          | `../papers`; `/app/papers` in the image | Folder of papers shown on `/papers`: one subfolder each with `paper.yaml`, the PDF, and `preview.png`.                        |
 
 ## Run locally

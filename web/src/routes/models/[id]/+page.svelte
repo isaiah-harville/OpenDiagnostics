@@ -6,7 +6,6 @@ import ResultView from '#lib/components/ResultView.svelte';
 import ScanUpload, { type QueuedScan } from '#lib/components/ScanUpload.svelte';
 import WeightsDownload from '#lib/components/WeightsDownload.svelte';
 import type { Prediction } from '#lib/contract.ts';
-import { uploadKind } from '#lib/upload.ts';
 import type { SubmitFunction } from '$app/forms';
 import { deserialize } from '$app/forms';
 import type { ActionData, PageData } from './$types';
@@ -155,7 +154,7 @@ const selected = $derived(results.find((r) => r.sampleId !== null)?.sampleId ?? 
       <section aria-labelledby="upload-heading">
         <ScanUpload
           scanType={data.model.scanType}
-          kind={uploadKind(data.model.inputDims)}
+          accepts={data.model.accepts}
           {busy}
           {queue}
           onrun={runScans}
@@ -171,7 +170,9 @@ const selected = $derived(results.find((r) => r.sampleId !== null)?.sampleId ?? 
           <p class="text-[14px] font-medium">{busy ? 'Running the model' : 'No results yet'}</p>
           <p class="mt-1 text-[12px] opacity-75">
             {busy
-              ? 'Computing the prediction and its attribution map. Each scan takes up to a minute.'
+              ? data.model.inputDims === 3
+                ? 'Running the model on the volume. A 3D scan can take up to 90 seconds on our CPUs.'
+                : 'Running the model. Each scan takes up to half a minute.'
               : 'Results appear here, newest first, as each scan or test case finishes.'}
           </p>
         </div>

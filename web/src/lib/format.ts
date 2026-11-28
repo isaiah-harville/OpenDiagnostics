@@ -4,15 +4,6 @@ export function formatPercent(probability: number): string {
   return `${(probability * 100).toFixed(1)}%`;
 }
 
-export function formatAuroc(auroc: ModelSummary['testAuroc']): string {
-  if (auroc === null) return 'Not measured';
-  return auroc.value.toFixed(3);
-}
-
-export function formatInterval(auroc: NonNullable<ModelSummary['testAuroc']>): string {
-  return `95% CI ${auroc.lower.toFixed(3)} to ${auroc.upper.toFixed(3)}`;
-}
-
 export function formatLatency(ms: number): string {
   return ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(2)} s`;
 }
@@ -28,11 +19,14 @@ export function formatLabel(label: string): string {
 
 export type Verdict = 'correct' | 'wrong' | 'unknown';
 
+type Classification = NonNullable<Prediction['classification']>;
+
 export function verdict(
-  prediction: Pick<Prediction, 'labelMode' | 'predicted' | 'truth'>,
+  classification: Pick<Classification, 'labelMode' | 'predicted'>,
+  truth: string | null,
 ): Verdict {
-  if (prediction.truth === null) return 'unknown';
-  const { labelMode, predicted, truth } = prediction;
+  if (truth === null) return 'unknown';
+  const { labelMode, predicted } = classification;
   if (labelMode !== 'multilabel') {
     return predicted.length === 1 && predicted[0] === truth ? 'correct' : 'wrong';
   }
@@ -40,6 +34,51 @@ export function verdict(
   const expected = new Set(truth.split(', ').filter(Boolean));
   const same = predicted.length === expected.size && predicted.every((p) => expected.has(p));
   return same ? 'correct' : 'wrong';
+}
+
+export const OVERLAY: Record<
+  Prediction['task'],
+  { name: string; alt: string; explanation: string }
+> = {
+  classification: {
+    name: 'attribution',
+    alt: 'an attribution map; brighter regions influenced the top prediction more',
+    explanation:
+      'The attribution map shows the pixels or voxels that most influenced the top prediction, by Integrated Gradients. It is not evidence that the model uses clinically relevant features.',
+  },
+  detection: {
+    name: 'boxes',
+    alt: "the detector's boxes and scores",
+    explanation:
+      'Each box is a region the detector scored as a finding; the score is not a calibrated probability.',
+  },
+  segmentation: {
+    name: 'segmentation',
+    alt: 'the predicted structures in colour',
+    explanation:
+      'Colours mark the structure the model assigned to each voxel, after resampling to its voxel size. Volumes are measured on that grid.',
+  },
+  slide: {
+    name: 'attention',
+    alt: "each tile's attention weight; brighter tiles weighed more in the score",
+    explanation:
+      'The heat map shows how much each tissue tile weighed in the score (attention-based multiple-instance learning). It is not a tumour outline.',
+  },
+};
+
+const METRIC_NAMES: Record<string, string> = {
+  auroc: 'Test AUROC',
+  map_50: 'Test mAP@0.5',
+  cpm: 'Test CPM',
+  dice: 'Test Dice',
+};
+
+export function formatMetric(metric: ModelSummary['testMetric']): { name: string; value: string } {
+  if (metric === null) return { name: 'Test metric', value: 'Not measured' };
+  return {
+    name: METRIC_NAMES[metric.name] ?? `Test ${metric.name}`,
+    value: metric.value.toFixed(3),
+  };
 }
 
 export type DatasetCredit = Pick<ModelSummary, 'dataset' | 'license' | 'citation'>;

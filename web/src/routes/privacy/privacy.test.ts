@@ -13,7 +13,8 @@ describe('/privacy', () => {
     expect(body).toMatch(/kept\s+for 14 days/);
     expect(body).toContain('passes through Cloudflare');
     expect(body).toContain('No accounts, no cookies, no analytics');
-    expect(body).toContain('datetime="2026-11-27"');
+    expect(body).toContain('datetime="2026-11-28"');
+    expect(body).toContain('we do not store, log or return any header field');
     expect(body).toContain('href="https://github.com/isaiah-harville/opendiagnostics/issues"');
   });
 
