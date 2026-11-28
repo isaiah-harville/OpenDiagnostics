@@ -84,13 +84,11 @@ class BoxManifestDataModule(MedicalDataModule):
         super().__init__(**kwargs)
         self.manifest = Path(manifest)
         self.split_column = split_column
-        self.images = read_box_manifest(self.manifest, split_column)
-        found = sorted({label for image in self.images.values() for label in image.labels})
-        names = class_names or found
-        unknown = set(found) - set(names)
-        if unknown:
-            raise ValueError(f"{manifest} has labels {sorted(unknown)} not in class_names {names}")
+        self._images: dict[str, Annotated] | None = None
+        names = class_names or self._found()
         self.class_names = list(names)
+        if self.manifest.is_file():
+            self._check()
         self.info = DatasetInfo(
             label_mode="detection",
             class_names=tuple(names),
@@ -99,7 +97,27 @@ class BoxManifestDataModule(MedicalDataModule):
             citation=citation,
         )
 
+    @property
+    def images(self) -> dict[str, Annotated]:
+        """The manifest, read on first use, so the module can be built without its data (as
+        the inference service does) when the config names its classes."""
+        if self._images is None:
+            self._images = read_box_manifest(self.manifest, self.split_column)
+        return self._images
+
+    def _found(self) -> list[str]:
+        return sorted({label for image in self.images.values() for label in image.labels})
+
+    def _check(self) -> None:
+        unknown = set(self._found()) - set(self.class_names)
+        if unknown:
+            raise ValueError(
+                f"{self.manifest} has labels {sorted(unknown)} not in class_names "
+                f"{self.class_names}"
+            )
+
     def load(self) -> Source:
+        self._check()
         paths = list(self.images)
         targets = [
             {

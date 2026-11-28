@@ -1,6 +1,6 @@
 import { isHttpError } from '@sveltejs/kit';
 import { describe, expect, it } from 'vitest';
-import { PNG_DATA_URL_STUB, predictionJson } from '../../../tests/fixtures.ts';
+import { predictionJson } from '../../../tests/fixtures.ts';
 import { createApiClient } from './api.ts';
 import { CONSENT_REQUIRED, predictUpload } from './predict.ts';
 
@@ -10,6 +10,12 @@ function uploadRequest(file: File, { consent = true } = {}): Request {
   if (consent) body.set('consent', 'yes');
   return new Request('http://web/models/pneumoniamnist-convnext?/upload', { method: 'POST', body });
 }
+
+const IMAGES = {
+  formats: ['PNG' as const, 'JPEG' as const],
+  maxBytes: 95 * 1024 * 1024,
+  note: null,
+};
 
 const png = () => new File([new Uint8Array([137, 80, 78, 71])], 'scan.png', { type: 'image/png' });
 
@@ -33,7 +39,7 @@ describe('upload action', () => {
       allowUploads: false,
       api,
       modelId: 'pneumoniamnist-convnext',
-      kind: 'image',
+      accepts: IMAGES,
       request: uploadRequest(png()),
     }).catch((e: unknown) => e);
 
@@ -48,7 +54,7 @@ describe('upload action', () => {
       allowUploads: true,
       api,
       modelId: 'pneumoniamnist-convnext',
-      kind: 'image',
+      accepts: IMAGES,
       request: uploadRequest(png(), { consent: false }),
     });
 
@@ -60,20 +66,13 @@ describe('upload action', () => {
   });
 
   it('returns the prediction when uploads are enabled', async () => {
-    const { api, calls } = apiReturning(
-      200,
-      predictionJson({
-        truth: null,
-        inputPng: PNG_DATA_URL_STUB,
-        attributionPng: PNG_DATA_URL_STUB,
-      }),
-    );
+    const { api, calls } = apiReturning(200, predictionJson({ truth: null }));
 
     const result = await predictUpload({
       allowUploads: true,
       api,
       modelId: 'pneumoniamnist-convnext',
-      kind: 'image',
+      accepts: IMAGES,
       request: uploadRequest(png()),
     });
 
@@ -89,7 +88,7 @@ describe('upload action', () => {
       allowUploads: true,
       api,
       modelId: 'pneumoniamnist-convnext',
-      kind: 'image',
+      accepts: IMAGES,
       request: uploadRequest(gif),
     });
 
@@ -97,22 +96,40 @@ describe('upload action', () => {
     expect(calls).toEqual([]);
   });
 
-  it('turns an API 422 into a message the user can act on', async () => {
-    const { api } = apiReturning(422, { detail: 'cannot decode' });
+  it('passes on the reason for a 422, with the formats the model reads', async () => {
+    const { api } = apiReturning(422, { detail: 'the DICOM file holds no image' });
 
     const result = await predictUpload({
       allowUploads: true,
       api,
       modelId: 'pneumoniamnist-convnext',
-      kind: 'image',
+      accepts: IMAGES,
       request: uploadRequest(png()),
     });
 
     expect(result).toMatchObject({
       status: 422,
       data: {
-        message: 'The file could not be read as an image. Check that it opens in an image viewer.',
+        message:
+          'The file could not be read. The DICOM file holds no image. This model reads PNG or JPEG.',
       },
+    });
+  });
+
+  it('explains a timeout instead of blaming the service', async () => {
+    const { api } = apiReturning(504, { detail: 'Request timed out' });
+
+    const result = await predictUpload({
+      allowUploads: true,
+      api,
+      modelId: 'pneumoniamnist-convnext',
+      accepts: IMAGES,
+      request: uploadRequest(png()),
+    });
+
+    expect(result).toMatchObject({
+      status: 504,
+      data: { message: expect.stringContaining('90 seconds') },
     });
   });
 });

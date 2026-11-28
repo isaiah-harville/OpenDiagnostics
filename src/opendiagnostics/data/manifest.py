@@ -33,7 +33,13 @@ def read_image(path: str | Path, mode: str | None = None) -> np.ndarray:
     """A float32 image min-max scaled to ``[0, 1]``, shaped ``(C, H, W)`` for 2D files, so
     pixel ``x`` is the column and ``y`` the row. ``mode`` reads the file with Pillow and
     converts it to that mode, such as ``L``."""
-    image = np.asarray(_reader_for(mode)(str(path)), dtype=np.float32)
+    return unit_image(_reader_for(mode)(str(path)))
+
+
+def unit_image(loaded: Any) -> np.ndarray:
+    """What :func:`read_image` makes of an image ``LoadImage`` read: channel first, min-max
+    scaled to ``[0, 1]``, with 2D axes swapped to ``(C, H, W)``."""
+    image = np.asarray(loaded, dtype=np.float32)
     span = image.max() - image.min()
     image = (image - image.min()) / span if span else image * 0
     if image.ndim == 3:
@@ -91,26 +97,14 @@ class CSVImageDataModule(MedicalDataModule):
     ) -> None:
         super().__init__(**kwargs)
         self.manifest = Path(manifest)
-        with self.manifest.open(newline="") as handle:
-            self.rows = list(csv.DictReader(handle))
-        if not self.rows:
-            raise ValueError(f"{manifest} has no rows")
-        missing = {image_column, label_column, patient_column} - set(self.rows[0])
-        if missing:
-            raise ValueError(f"{manifest} lacks columns {sorted(missing)}")
         self.columns = (image_column, label_column, patient_column, split_column)
         self.label_separator = label_separator
         self.image_mode = image_mode
-        if label_separator is not None:
-            if not class_names:
-                raise ValueError("label_separator needs class_names, listed in output order")
-            found = {t for r in self.rows for t in _tokens(r[label_column], label_separator)}
-            unknown = sorted(found - set(class_names))
-            if unknown:
-                raise ValueError(
-                    f"{manifest} has labels that are not in class_names: {unknown[:10]}. Add "
-                    "them to class_names, or leave a row's label empty when it has none."
-                )
+        if label_separator is not None and not class_names:
+            raise ValueError("label_separator needs class_names, listed in output order")
+        self._rows: list[dict[str, str]] | None = None
+        if self.manifest.is_file() or not class_names:
+            self._check(class_names)
         names = class_names or sorted({r[label_column] for r in self.rows})
         self.class_names = list(names)
         mode = "binary" if len(names) == 2 else "multiclass"
@@ -121,6 +115,31 @@ class CSVImageDataModule(MedicalDataModule):
             license=license,
             citation=citation,
         )
+
+    @property
+    def rows(self) -> list[dict[str, str]]:
+        """The manifest's rows, read on first use, so the module can be built without its data
+        (as the inference service does) when the config names its classes."""
+        if self._rows is None:
+            with self.manifest.open(newline="") as handle:
+                self._rows = list(csv.DictReader(handle))
+        return self._rows
+
+    def _check(self, class_names: list[str] | None) -> None:
+        image_column, label_column, patient_column, _ = self.columns
+        if not self.rows:
+            raise ValueError(f"{self.manifest} has no rows")
+        missing = {image_column, label_column, patient_column} - set(self.rows[0])
+        if missing:
+            raise ValueError(f"{self.manifest} lacks columns {sorted(missing)}")
+        if self.label_separator is not None and class_names:
+            found = {t for r in self.rows for t in _tokens(r[label_column], self.label_separator)}
+            unknown = sorted(found - set(class_names))
+            if unknown:
+                raise ValueError(
+                    f"{self.manifest} has labels that are not in class_names: {unknown[:10]}. "
+                    "Add them to class_names, or leave a row's label empty when it has none."
+                )
 
     def _targets(self) -> tuple[Sequence[Any] | np.ndarray, list[Any] | None]:
         """Per-row targets, and the strata to split on (none for multilabel)."""
@@ -136,6 +155,8 @@ class CSVImageDataModule(MedicalDataModule):
         return hot, None
 
     def load(self) -> Source:
+        if self._rows is None:
+            self._check(self.class_names)
         image, _, patient, split = self.columns
         base = self.manifest.parent
         labels, strata = self._targets()

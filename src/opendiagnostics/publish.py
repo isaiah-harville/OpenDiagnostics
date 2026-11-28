@@ -33,7 +33,8 @@ from botocore.exceptions import BotoCoreError, ClientError
 from pydantic import BaseModel, ConfigDict
 
 SMALL_FILES = ("config.yaml", "run.json", "metrics.json", "metrics.csv", "splits.json")
-LARGE_FILES = ("checkpoint.ckpt",)
+ENCODER = "encoder.ckpt"
+LARGE_FILES = ("checkpoint.ckpt", ENCODER)
 MAX_SMALL_FILE_BYTES = 20 * 1024 * 1024
 EXAMPLES = "examples"
 EXAMPLES_MANIFEST = "examples.json"
@@ -54,7 +55,7 @@ OPEN_LICENSES = frozenset(
 )
 CATALOG = "catalog.json"
 DEMO_BUNDLE = "demo.tar"
-DEMO_FILES = ("config.yaml", "metrics.json", "artifacts.yaml")
+DEMO_FILES = ("config.yaml", "run.json", "metrics.json", "artifacts.yaml")
 
 
 class PublishError(RuntimeError):

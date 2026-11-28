@@ -1,7 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { ApiError } from '#lib/server/api.ts';
 import { predictDemo, predictUpload } from '#lib/server/predict.ts';
-import { uploadKind } from '#lib/upload.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params, parent }) => {
@@ -32,7 +31,7 @@ export const actions = {
       api: locals.api,
       modelId: params.id,
       request,
-      kind: uploadKind(model.inputDims),
+      accepts: model.accepts,
     });
   },
 } satisfies Actions;

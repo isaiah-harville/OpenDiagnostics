@@ -83,7 +83,7 @@ def watch(settings: Settings, served: Catalog, stop: threading.Event) -> None:
 
 
 def main() -> None:
-    from opendiagnostics.serve.app import ClassifierAPI, create_server, describe
+    from opendiagnostics.serve.app import InferenceAPI, create_server, describe
     from opendiagnostics.serve.weights import prune
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -100,7 +100,7 @@ def main() -> None:
     prune(cache, folders)
     listings = describe(folders)
     log.info("serving %d models", len(listings))
-    api = ClassifierAPI(folders, cache, settings.attribution_steps)
+    api = InferenceAPI(folders, cache, settings.attribution_steps)
     server = create_server(listings, api, settings.workers)
     stop = threading.Event()
     if settings.refresh_seconds:

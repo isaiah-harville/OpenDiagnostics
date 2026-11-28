@@ -64,15 +64,15 @@ spec:
               value: http://seaweedfs-s3.seaweedfs.svc.cluster.local:8333/opendiagnostics-weights
             - name: REFRESH_SECONDS
               value: "600"
-            # Integrated Gradients is most of a prediction's cost. On two CPUs, 8 steps keep a
-            # prediction well under the frontend's 90 s wait.
+            # Integrated Gradients is most of a 2D prediction's cost; 8 steps keep it well under
+            # the 90 s that Cloudflare and the frontend allow.
             - name: ATTRIBUTION_STEPS
               value: "8"
             - name: WORKERS
               value: "1"
             # One BLAS thread per CPU in the limit.
             - name: OMP_NUM_THREADS
-              value: "2"
+              value: "4"
             # glibc gives each thread its own arena; with torch's threads that keeps freed
             # memory resident. Two arenas keep the worker near its measured working set.
             - name: MALLOC_ARENA_MAX
@@ -96,14 +96,21 @@ spec:
             periodSeconds: 20
             timeoutSeconds: 5
           resources:
+            # The request stays at the 4Gi that has always scheduled: the Deployment recreates
+            # its pod, so a request no node can fit would take the demo down.
             requests:
-              cpu: 500m
+              cpu: "1"
               memory: 4Gi
             limits:
-              cpu: "2"
-              # Measured: 12 models in the worker use about 3 GB, a prediction peaks near
-              # 4.4 GB, and the API process adds about 0.6 GB.
-              memory: 8Gi
+              # 3D detection and segmentation run sliding windows of ResNet-50 and DynUNet over
+              # a whole CT; with two CPUs a chest CT cannot finish in the 90 s Cloudflare allows.
+              cpu: "4"
+              # Measured before 3D tasks: 12 models use about 3 GB in the worker, a 2D prediction
+              # peaks near 4.4 GB, and the API process adds about 0.6 GB. Estimated, not yet
+              # measured: the largest upload (201M voxels) is 0.8 GB as float32, each MONAI
+              # transform keeps a copy of up to that size, and a DynUNet window of 128^3 needs
+              # 2 to 3 GB of activations, so a 3D request adds up to about 6 GB.
+              memory: 16Gi
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

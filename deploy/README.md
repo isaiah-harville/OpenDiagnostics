@@ -6,7 +6,10 @@ Every page says plainly that these are research models, not medical devices.
 
 It runs at `diagnostics.harville.dev` and `diagnostics.harville.ai`. Anyone can try the demo images,
 which are license-cleared test images from each published run's `examples/`, or upload a
-PNG or JPEG of at most 10 MB, or, for a 3D model, a `.npy` or NIfTI volume of at most 10 MB.
+scan of at most 95 MB: PNG, JPEG, TIFF, DICOM, a zipped DICOM series, NIfTI, a zipped
+MetaImage, or `.npy`, whichever the model reads. It serves classifiers, 2D and 3D
+detectors, 3D segmentation, and slide regions; [serving.md](serving.md) says how each is
+served, and the limits.
 
 ## Data handling
 
@@ -15,17 +18,22 @@ site's privacy page (`web/src/routes/privacy`) states it to users. Request metad
 logged; uploaded content never is.
 
 - **In memory only.** The frontend reads the upload with `request.formData()` and
-  forwards it from memory as base64 in a JSON body. LitServe's size limit refuses a body
-  over the cap before it is all read; the API parses the JSON in memory and hands the image
-  to its worker over an in-memory queue. A test fails if an upload is spooled to a
-  temporary file. Both pods' `/tmp` is a RAM-backed `emptyDir`, so even a library that
-  spooled could not reach a node's disk.
+  forwards it from memory as `multipart/form-data`. LitServe's size limit refuses a body
+  over the cap before it is all read; Starlette keeps the file part in memory (its spool
+  size is raised to the cap) and the API hands it to its worker over an in-memory queue.
+  The worker reads every format from bytes: zip and gzip members are inflated in memory
+  and never extracted, and MetaImage headers are parsed in code because ITK reads only
+  from paths. A test fails if an upload is spooled to a temporary file. Both pods' `/tmp`
+  is a RAM-backed `emptyDir`, so even a library that spooled could not reach a node's disk.
+- **Headers are read for geometry only.** DICOM and NIfTI headers can hold names and
+  dates. The readers keep only voxel size, position and orientation; no header field is
+  returned, logged, or put in an error message.
 - **Gone after the response.** Nothing keeps the image or the result once the response
   is sent. Nothing stores uploads or results: the only volume holds published models
   downloaded from the weights bucket. Responses carry `Cache-Control: no-store`.
 - **Request logs carry metadata only.** Logging a request's time, path, status, client IP,
   and user agent is allowed. Logging the uploaded image, its file name, the result, or any
-  request body is not. Today the API runs with access logs off, the frontend logs nothing
+  request body is not. The frontend does not forward the file name to the API at all. Today the API runs with access logs off, the frontend logs nothing
   per request, and Traefik writes no access logs. Pod logs go to Loki and are kept for 14
   days.
 - **Cloudflare** proxies all traffic to both hosts, uploads included, and

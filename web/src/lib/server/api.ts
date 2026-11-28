@@ -8,8 +8,21 @@ import {
   predictionSchema,
 } from '#lib/contract.ts';
 
-// A prediction runs on two CPUs. Cloudflare drops a request after 100 s, so give up before.
-const API_TIMEOUT_MS = 90_000;
+// Cloudflare drops a request after 100 s, so give up before; the service stops at 90 s too.
+const API_TIMEOUT_MS = 95_000;
+
+const errorBody = z.object({ detail: z.string().max(500) });
+
+// The service's error detail is its own text about the request (never upload contents), so
+// it can be shown to the person who sent the file.
+async function detailOf(response: Response): Promise<string | null> {
+  try {
+    const parsed = errorBody.safeParse(await response.json());
+    return parsed.success ? parsed.data.detail : null;
+  } catch {
+    return null;
+  }
+}
 
 export class ApiError extends Error {
   override name = 'ApiError';
@@ -17,6 +30,7 @@ export class ApiError extends Error {
     message: string,
     readonly status: number | null,
     options?: ErrorOptions,
+    readonly detail: string | null = null,
   ) {
     super(message, options);
   }
@@ -44,10 +58,11 @@ export function createApiClient({
       });
     }
     if (!response.ok) {
-      await response.body?.cancel();
       throw new ApiError(
         `The inference service answered ${path} with ${response.status}.`,
         response.status,
+        undefined,
+        await detailOf(response),
       );
     }
     return response;
@@ -85,13 +100,11 @@ export function createApiClient({
         body: JSON.stringify({ model: id, sample_id: sampleId }),
       }),
 
-    predictUpload: async (id: string, file: File): Promise<Prediction> => {
-      const image = Buffer.from(await file.arrayBuffer()).toString('base64');
-      return json(predictionSchema, '/predict', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model: id, image }),
-      });
+    predictUpload: (id: string, file: File): Promise<Prediction> => {
+      const body = new FormData();
+      body.set('model', id);
+      body.set('file', file, 'upload');
+      return json(predictionSchema, '/predict', { method: 'POST', body });
     },
   };
 }

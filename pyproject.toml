@@ -49,6 +49,7 @@ cu132 = ["torch>=2.6", "torchvision>=0.21"]
 serve = [
     "fastapi>=0.115",
     "litserve>=0.2.19",
+    "python-multipart>=0.0.20",
 ]
 
 [project.scripts]

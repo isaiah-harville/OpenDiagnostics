@@ -1,5 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
-import { checkUpload, type UploadKind } from '#lib/upload.ts';
+import { type Accepts, checkUpload, formatList } from '#lib/upload.ts';
 import { type ApiClient, ApiError } from './api.ts';
 
 type Deps = { api: ApiClient; modelId: string; request: Request };
@@ -28,8 +28,8 @@ export async function predictUpload({
   api,
   modelId,
   request,
-  kind,
-}: Deps & { allowUploads: boolean; kind: UploadKind }) {
+  accepts,
+}: Deps & { allowUploads: boolean; accepts: Accepts }) {
   if (!allowUploads) error(404, 'Uploads are not available on this site.');
   const form = await request.formData();
   if (form.get('consent') !== 'yes') {
@@ -45,7 +45,7 @@ export async function predictUpload({
       message: 'Choose a file to upload.',
     } satisfies PredictFailure);
   }
-  const check = checkUpload(file, kind);
+  const check = checkUpload(file, accepts);
   if (!check.ok) {
     return fail(check.status, {
       source: 'upload',
@@ -59,27 +59,14 @@ export async function predictUpload({
       prediction: await api.predictUpload(modelId, file),
     };
   } catch (cause) {
-    return failure('upload', cause, kind);
+    return failure('upload', cause, accepts);
   }
 }
 
 export const CONSENT_REQUIRED =
   'Confirm that the image has no identifiers, that you have the right to share it, and that the result is not medical advice.';
 
-const UPLOAD_ERRORS = {
-  image: {
-    413: 'The image is too large. The limit is 10 MB and 4096 x 4096 pixels.',
-    415: 'Only PNG and JPEG images are accepted.',
-    422: 'The file could not be read as an image. Check that it opens in an image viewer.',
-  },
-  volume: {
-    413: 'The volume is too large. The limit is 10 MB.',
-    415: 'Only .npy arrays and NIfTI (.nii, .nii.gz) volumes are accepted.',
-    422: 'The file could not be read as a 3D volume. Upload a .npy array or a NIfTI (.nii, .nii.gz) file.',
-  },
-} as const;
-
-function failure(source: PredictFailure['source'], cause: unknown, kind: UploadKind = 'image') {
+function failure(source: PredictFailure['source'], cause: unknown, accepts?: Accepts) {
   if (!(cause instanceof ApiError)) throw cause;
   switch (cause.status) {
     case 404:
@@ -90,7 +77,13 @@ function failure(source: PredictFailure['source'], cause: unknown, kind: UploadK
     case 422:
       return fail(cause.status, {
         source,
-        message: UPLOAD_ERRORS[kind][cause.status],
+        message: uploadMessage(cause, accepts),
+      } satisfies PredictFailure);
+    case 504:
+      return fail(504, {
+        source,
+        message:
+          'The model took longer than 90 seconds and was stopped. Large 3D scans can take that long on our CPUs; try a smaller or cropped volume.',
       } satisfies PredictFailure);
   }
   console.error(`${cause.name}: ${cause.message}`);
@@ -98,4 +91,14 @@ function failure(source: PredictFailure['source'], cause: unknown, kind: UploadK
     source,
     message: 'The model service is not responding. Try again in a minute.',
   } satisfies PredictFailure);
+}
+
+function uploadMessage(cause: ApiError, accepts?: Accepts): string {
+  const detail = cause.detail
+    ? `${cause.detail.charAt(0).toUpperCase()}${cause.detail.slice(1)}.`
+    : '';
+  const formats = accepts ? ` This model reads ${formatList(accepts)}.` : '';
+  if (cause.status === 413) return `The file is too large. ${detail}`.trim();
+  if (cause.status === 415) return `The file is not a format we read.${formats}`;
+  return `The file could not be read. ${detail}${formats}`.trim();
 }

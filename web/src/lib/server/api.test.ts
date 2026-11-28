@@ -22,11 +22,7 @@ function fakeFetch(respond: (call: Call) => Response) {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const prediction = predictionJson({
-  truth: 'pneumonia',
-  inputPng: PNG_DATA_URL_STUB,
-  attributionPng: PNG_DATA_URL_STUB,
-});
+const prediction = predictionJson({ truth: 'pneumonia' });
 
 describe('createApiClient', () => {
   it('maps GET /models to camelCase summaries, keeping a null AUROC', async () => {
@@ -38,6 +34,7 @@ describe('createApiClient', () => {
     expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET http://api/models']);
     expect(models[0]).toEqual({
       id: 'pneumoniamnist-convnext',
+      task: 'classification',
       scanType: 'Pediatric chest X-ray',
       modality: 'X-ray',
       category: 'X-ray and mammography',
@@ -46,11 +43,17 @@ describe('createApiClient', () => {
       classes: ['normal', 'pneumonia'],
       inputSize: 224,
       inputDims: 2,
+      accepts: {
+        formats: ['PNG', 'JPEG', 'TIFF', 'DICOM'],
+        maxBytes: 95 * 1024 * 1024,
+        note: null,
+      },
       dataset: 'PneumoniaMNIST (MedMNIST v2)',
       license: 'CC BY 4.0',
       citation: modelsJson[0]?.citation,
       runId: '20261127-031500-abcd1234',
       testAuroc: { value: 0.97, lower: 0.96, upper: 0.98 },
+      testMetric: { name: 'auroc', value: 0.97, lower: 0.96, upper: 0.98 },
       demoCount: 4,
       weights: modelsJson[0]?.weights,
     });
@@ -65,7 +68,7 @@ describe('createApiClient', () => {
     const demos = await api.listDemos('pneumoniamnist-convnext');
 
     expect(calls[0]?.url).toBe('http://api/models/pneumoniamnist-convnext/demo');
-    expect(demos[0]).toEqual({ sampleId: 'test-12', truth: 'pneumonia' });
+    expect(demos[0]).toEqual({ sampleId: '01', truth: 'pneumonia', precomputed: false });
     expect(demos).toHaveLength(4);
   });
 
@@ -82,23 +85,61 @@ describe('createApiClient', () => {
     });
     expect(result).toEqual({
       model: 'pneumoniamnist-convnext',
-      labelMode: 'binary',
-      probabilities: [
-        { label: 'pneumonia', probability: 0.92 },
-        { label: 'normal', probability: 0.08 },
-      ],
-      predicted: ['pneumonia'],
-      threshold: 0.41,
-      inputPng: PNG_DATA_URL_STUB,
-      attributionPng: PNG_DATA_URL_STUB,
+      task: 'classification',
+      image: {
+        inputPng: PNG_DATA_URL_STUB,
+        overlayPng: PNG_DATA_URL_STUB,
+        width: 224,
+        height: 224,
+      },
       slices: null,
+      classification: {
+        labelMode: 'binary',
+        probabilities: [
+          { label: 'pneumonia', probability: 0.92 },
+          { label: 'normal', probability: 0.08 },
+        ],
+        predicted: ['pneumonia'],
+        threshold: 0.41,
+      },
+      boxes: null,
+      segments: null,
+      precomputed: false,
+      notes: [],
       truth: 'pneumonia',
       disclaimer: 'Research model, not a medical device. Not for diagnosis or treatment.',
       latencyMs: 840,
     });
   });
 
-  it('posts an upload as base64 in a JSON body', async () => {
+  it('maps 3D boxes to the slices they span', async () => {
+    const box = { label: 'nodule', score: 0.9, x1: 1, y1: 2, x2: 5, y2: 6 };
+    const { fetch } = fakeFetch(() =>
+      json(
+        predictionJson({
+          truth: null,
+          task: 'detection',
+          classification: null,
+          slices: { input: [PNG_DATA_URL_STUB, PNG_DATA_URL_STUB], overlay: null },
+          boxes: [{ ...box, first_slice: 0, last_slice: 1, world_mm: [0, 0, 0, 1, 1, 1] }],
+        }),
+      ),
+    );
+    const api = createApiClient({ baseUrl: 'http://api', fetch });
+
+    const result = await api.predictDemo('luna16-retinanet', '01');
+
+    expect(result.boxes).toEqual([
+      { ...box, slices: { first: 0, last: 1 }, worldMm: [0, 0, 0, 1, 1, 1] },
+    ]);
+    expect(result.slices).toEqual({
+      input: [PNG_DATA_URL_STUB, PNG_DATA_URL_STUB],
+      overlay: null,
+      start: 1,
+    });
+  });
+
+  it('posts an upload as multipart form data without the file name', async () => {
     const { fetch, calls } = fakeFetch(() => json({ ...prediction, truth: null }));
     const api = createApiClient({ baseUrl: 'http://api', fetch });
     const file = new File([new Uint8Array([1, 2, 3])], 'scan.png', { type: 'image/png' });
@@ -106,10 +147,13 @@ describe('createApiClient', () => {
     const result = await api.predictUpload('pneumoniamnist-convnext', file);
 
     expect(calls[0]?.url).toBe('http://api/predict');
-    expect(JSON.parse(String(calls[0]?.body))).toEqual({
-      model: 'pneumoniamnist-convnext',
-      image: 'AQID',
-    });
+    const body = calls[0]?.body;
+    expect(body).toBeInstanceOf(FormData);
+    const form = body as FormData;
+    expect(form.get('model')).toBe('pneumoniamnist-convnext');
+    const sent = form.get('file') as File;
+    expect(sent.name).toBe('upload');
+    expect([...new Uint8Array(await sent.arrayBuffer())]).toEqual([1, 2, 3]);
     expect(result.truth).toBeNull();
   });
 
@@ -122,16 +166,20 @@ describe('createApiClient', () => {
 
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(413);
+    expect(error.detail).toBe('too large');
   });
 
   it('rejects a Prediction whose images are not PNG data URLs', async () => {
     const { fetch } = fakeFetch(() =>
-      json({ ...prediction, attribution_png: 'https://evil.test/x.png' }),
+      json({
+        ...prediction,
+        image: { ...prediction.image, overlay_png: 'https://evil.test/x.png' },
+      }),
     );
     const api = createApiClient({ baseUrl: 'http://api', fetch });
 
     await expect(api.predictDemo('pneumoniamnist-convnext', 'test-12')).rejects.toThrow(
-      /attribution_png/,
+      /overlay_png/,
     );
   });
 

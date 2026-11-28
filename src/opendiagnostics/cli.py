@@ -21,6 +21,8 @@ A run directory holds everything needed to audit or repeat an experiment::
 from __future__ import annotations
 
 import argparse
+import copy
+import dataclasses
 import inspect
 import json
 import logging
@@ -32,6 +34,7 @@ from collections.abc import Hashable
 from pathlib import Path
 from typing import Any
 
+import torch
 import yaml
 from jsonargparse import ArgumentParser
 from jsonargparse.typing import register_type
@@ -41,10 +44,11 @@ from lightning.pytorch.cli import LightningArgumentParser, LightningCLI
 from lightning.pytorch.loggers import CSVLogger
 
 from opendiagnostics import provenance
-from opendiagnostics.data import MedicalDataModule, summarize
+from opendiagnostics.data import DatasetInfo, MedicalDataModule, SlideFeatureDataModule, summarize
 from opendiagnostics.evaluation import EvalSettings, evaluate, write_json
 from opendiagnostics.examples import write_examples
 from opendiagnostics.modules import DiagnosticModule
+from opendiagnostics.publish import ENCODER
 
 log = logging.getLogger("opendiagnostics")
 
@@ -168,6 +172,7 @@ class OpenDiagnosticsCLI(LightningCLI):
             "command": [Path(sys.argv[0]).name, *sys.argv[1:]],
             "dataset": {
                 "name": type(data).__name__,
+                "info": dataclasses.asdict(info),
                 "license": info.license,
                 "citation": info.citation,
                 "patient_ids_available": info.patient_ids_available,
@@ -211,6 +216,8 @@ class OpenDiagnosticsCLI(LightningCLI):
                 "best_epoch": results["checkpoint_epoch"],
             }
             write_json(self.run_dir / "metrics.json", results)
+            if isinstance(self.datamodule, SlideFeatureDataModule):
+                torch.save(self.datamodule.encoder.state_dict(), self.run_dir / ENCODER)
             write_examples(
                 self.model,
                 self.datamodule,
@@ -250,14 +257,41 @@ def load_run(
     if splits:
         config["eval"]["splits"] = splits
     if not with_data:
-        network = config["model"]["init_args"]["network"]
-        if "pretrained" in (network.get("init_args") or {}):
-            network["init_args"]["pretrained"] = False
+        config = without_downloads(config)
     cli = OpenDiagnosticsCLI(args=config, run=False, save_config_callback=None)
     if with_data:
         cli.datamodule.prepare_data()
         cli.datamodule.setup("fit")
     return cli
+
+
+DOWNLOADED_WEIGHTS = {"pretrained": False, "weights": None, "weights_backbone": None}
+
+
+def without_downloads(config: dict[str, Any]) -> dict[str, Any]:
+    """A copy of a run's config whose networks download no pretrained weights: the
+    checkpoint replaces them, and a slide run's encoder comes from its ``encoder.ckpt``."""
+    config = copy.deepcopy(config)
+    networks = [config["model"]["init_args"]["network"]]
+    encoder = (config["data"].get("init_args") or {}).get("encoder")
+    if isinstance(encoder, dict):
+        networks.append(encoder)
+    for network in networks:
+        arguments = network.get("init_args") or {}
+        for name, value in DOWNLOADED_WEIGHTS.items():
+            if name in arguments:
+                arguments[name] = value
+    return config
+
+
+def load_module(config: dict[str, Any], info: DatasetInfo) -> DiagnosticModule:
+    """The config's Lightning module alone, given the dataset's ``info`` instead of a data
+    module, so a run builds without its data."""
+    model = copy.deepcopy(config["model"])
+    model["init_args"] = (model.get("init_args") or {}) | {"info": dataclasses.asdict(info)}
+    parser = ArgumentParser()
+    parser.add_subclass_arguments(DiagnosticModule, "model")
+    return parser.instantiate_classes(parser.parse_object({"model": model})).model
 
 
 def load_data_module(config: dict[str, Any]) -> MedicalDataModule:

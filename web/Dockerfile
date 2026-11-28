@@ -13,7 +13,7 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
     PAPERS_DIR=/app/papers \
-    BODY_SIZE_LIMIT=11M
+    BODY_SIZE_LIMIT=96M
 RUN addgroup -g 10001 -S app && adduser -u 10001 -S -G app -H app
 COPY --from=build --chown=10001:10001 /app/build ./build
 COPY --from=build --chown=10001:10001 /app/node_modules ./node_modules

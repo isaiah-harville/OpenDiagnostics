@@ -9,21 +9,53 @@ function seedOf(sampleId: string): number {
   return [...sampleId].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
 }
 
-function prediction(model: string, truth: string | null, seed: number) {
-  const volumetric = modelsJson.find((m) => m.id === model)?.input.dims === 3;
-  const slice = (depth: number, heat: boolean) =>
-    dataUrl(syntheticPng({ size: 64, seed: seed + depth, heat }));
-  const depths = [...Array(volumetric ? 64 : 0).keys()];
-  return predictionJson({
-    truth,
-    inputPng: dataUrl(syntheticPng({ size: 224, seed, heat: false })),
-    attributionPng: dataUrl(syntheticPng({ size: 224, seed, heat: true })),
+function prediction(modelId: string, truth: string | null, seed: number) {
+  const model = modelsJson.find((m) => m.id === modelId);
+  const volumetric = model?.input.dims === 3;
+  const image = (size: number, heat: boolean, offset = 0) =>
+    dataUrl(syntheticPng({ size, seed: seed + offset, heat }));
+  const depths = [...Array(volumetric ? 48 : 0).keys()];
+  const base = {
+    model: modelId,
+    task: model?.task,
     slices: volumetric
       ? {
-          input: depths.map((d) => slice(d, false)),
-          attribution: depths.map((d) => slice(d, true)),
+          input: depths.map((d) => image(128, false, d)),
+          overlay: depths.map((d) => image(128, true, d)),
         }
       : null,
+  };
+  if (model?.task === 'detection') {
+    const box = { label: model.classes[0], score: 0.81, x1: 60, y1: 70, x2: 120, y2: 130 };
+    return predictionJson({
+      truth,
+      ...base,
+      overlayPng: null,
+      classification: null,
+      slices: base.slices && { input: base.slices.input, overlay: null },
+      boxes: [
+        volumetric
+          ? { ...box, first_slice: 20, last_slice: 26, world_mm: [1, 2, 3, 9, 9, 9] }
+          : box,
+        { ...box, score: 0.2, x1: 10, y1: 10, x2: 40, y2: 40 },
+      ],
+    });
+  }
+  if (model?.task === 'segmentation') {
+    return predictionJson({
+      truth,
+      ...base,
+      classification: null,
+      segments: [{ class: 'spleen', color: '#e6194b', voxels: 151_234, volume_ml: 151.2 }],
+    });
+  }
+  return predictionJson({
+    truth,
+    ...base,
+    inputPng: image(224, false),
+    overlayPng: image(224, true),
+    notes:
+      model?.task === 'slide' ? ['Region-level score from a model trained on whole slides.'] : [],
   });
 }
 
@@ -37,15 +69,21 @@ const server = createServer((req, res) => {
   if (req.method === 'GET' && url.pathname === '/health') return res.end('ok');
   if (req.method === 'GET' && url.pathname === '/models') return json(200, modelsJson);
   if (req.method === 'POST' && url.pathname === '/predict') {
-    const chunks: Buffer[] = [];
-    req.on('data', (chunk: Buffer) => chunks.push(chunk));
-    req.on('end', () => {
-      const body = JSON.parse(Buffer.concat(chunks).toString());
-      if (!modelsJson.some((m) => m.id === body.model)) return json(404, { detail: 'no model' });
-      if (body.image) return json(200, prediction(body.model, null, 1));
-      const demo = demosJson(body.model).find((d) => d.sample_id === body.sample_id);
+    const request = new Request('http://mock/predict', {
+      method: 'POST',
+      headers: req.headers as Record<string, string>,
+      body: req as unknown as ReadableStream,
+      duplex: 'half',
+    } as RequestInit);
+    const multipart = (req.headers['content-type'] ?? '').startsWith('multipart/');
+    (multipart ? request.formData() : request.json()).then((body) => {
+      const field = (name: string) => (body instanceof FormData ? body.get(name) : body[name]);
+      const modelId = String(field('model'));
+      if (!modelsJson.some((m) => m.id === modelId)) return json(404, { detail: 'no model' });
+      if (multipart) return json(200, prediction(modelId, null, 1));
+      const demo = demosJson(modelId).find((d) => d.sample_id === field('sample_id'));
       if (!demo) return json(404, { detail: 'no demo image' });
-      setTimeout(() => json(200, prediction(body.model, demo.truth, seedOf(demo.sample_id))), 300);
+      setTimeout(() => json(200, prediction(modelId, demo.truth, seedOf(demo.sample_id))), 300);
     });
     return;
   }

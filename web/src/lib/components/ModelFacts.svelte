@@ -1,8 +1,10 @@
 <script lang="ts">
 import type { ModelSummary } from '#lib/contract.ts';
-import { formatAuroc, formatLabel } from '#lib/format.ts';
+import { formatLabel, formatMetric } from '#lib/format.ts';
 
 let { model }: { model: ModelSummary } = $props();
+
+const metric = $derived(formatMetric(model.testMetric));
 </script>
 
 <dl
@@ -13,17 +15,17 @@ let { model }: { model: ModelSummary } = $props();
     <dd class="mt-0.5 font-medium">Research only</dd>
   </div>
   <div>
-    <dt class="text-[12px] text-foreground-muted">Test AUROC</dt>
-    <dd class="mt-0.5 font-mono font-medium tabular-nums">{formatAuroc(model.testAuroc)}</dd>
-    {#if model.testAuroc}
+    <dt class="text-[12px] text-foreground-muted">{metric.name}</dt>
+    <dd class="mt-0.5 font-mono font-medium tabular-nums">{metric.value}</dd>
+    {#if model.testMetric}
       <dd class="font-mono text-[11px] text-foreground-muted tabular-nums">
-        95% CI {model.testAuroc.lower.toFixed(3)} to {model.testAuroc.upper.toFixed(3)}
+        95% CI {model.testMetric.lower.toFixed(3)} to {model.testMetric.upper.toFixed(3)}
       </dd>
     {/if}
   </div>
   <div>
     <dt class="text-[12px] text-foreground-muted">Training data</dt>
-    <dd class="mt-0.5 font-medium">{model.dataset}</dd>
+    <dd class="mt-0.5 font-medium [overflow-wrap:anywhere]">{model.dataset}</dd>
   </div>
   <div>
     <dt class="text-[12px] text-foreground-muted">License</dt>

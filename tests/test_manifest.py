@@ -149,3 +149,10 @@ def test_image_mode_reads_colour_files_as_one_channel(tmp_path, mode):
     assert tuple(batch["image"].shape) == (1, 1, 10, 12)
     loaded = pickle.loads(pickle.dumps(data.source.dataset))
     assert tuple(loaded[1][0].shape) == (1, 10, 12)
+
+
+def test_a_module_with_named_classes_is_built_without_its_manifest(tmp_path):
+    data = CSVImageDataModule(str(tmp_path / "missing.csv"), class_names=["a", "b"])
+    assert data.info.class_names == ("a", "b")
+    with pytest.raises(FileNotFoundError):
+        data.setup()

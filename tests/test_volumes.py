@@ -182,9 +182,11 @@ def test_manifest_errors_name_the_problem(tmp_path, change, message):
         VolumeManifestDataModule(str(path))
 
 
-def test_a_missing_manifest_points_to_the_download_script(tmp_path):
+def test_a_missing_manifest_is_needed_only_once_the_data_is_used(tmp_path):
+    data = VolumeManifestDataModule(str(tmp_path / "manifest.json"), spacing=(1.0, 1.0, 2.0))
+    assert len(data.transform(train=False).transforms) == 3
     with pytest.raises(FileNotFoundError, match="scripts/datasets"):
-        VolumeManifestDataModule(str(tmp_path / "manifest.json"))
+        data.setup()
 
 
 def test_eval_transforms_are_refused(volumes):
