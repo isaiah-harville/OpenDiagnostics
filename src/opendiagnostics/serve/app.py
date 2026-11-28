@@ -3,28 +3,26 @@
 One ``LitAPI`` at ``POST /predict`` runs every model, in a LitServe worker process that loads
 them once. The API process answers the model listing and demo images from each run's files.
 
-Uploads (a PNG or JPEG image, or for a 3D model a ``.npy`` or NIfTI volume) arrive as base64
-inside a JSON body, which LitServe's size limit caps before it is
-all read. They are decoded in memory, handed to the worker over an in-memory queue, and never
-written to disk, stored, or logged. Every response carries ``Cache-Control: no-store``.
+An upload arrives as ``multipart/form-data``. LitServe's size limit refuses a body over the
+cap while it streams in, and Starlette keeps file parts in memory up to ``spool_max_size``,
+which is raised to the cap so no part rolls over to a temporary file. The worker reads the
+upload from memory (``uploads.read_upload``), and nothing writes, stores or logs it. Every
+response carries ``Cache-Control: no-store``.
 """
 
 # No `from __future__ import annotations` here: LitServe builds the /predict endpoint from
 # decode_request's type hint at runtime, and FastAPI cannot resolve a string annotation.
-import base64
-import binascii
-import io
 import logging
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Self
+from typing import Any
 
 import litserve as ls
 import numpy as np
 from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
-from PIL import Image, UnidentifiedImageError
-from pydantic import BaseModel, ConfigDict, model_validator
+from PIL import Image
+from starlette.formparsers import MultiPartParser
 
 from opendiagnostics.serve.catalog import rank
 from opendiagnostics.serve.models import (
@@ -32,35 +30,21 @@ from opendiagnostics.serve.models import (
     Listing,
     NotServableError,
     ServedModel,
-    Upload,
     load_listing,
     load_models,
-    predict,
 )
-from opendiagnostics.serve.volumes import VolumeError, read_volume
+from opendiagnostics.serve.predict import predict
+from opendiagnostics.serve.uploads import MAX_UPLOAD_BYTES, Raster, Upload, UploadError, read_upload
 
 log = logging.getLogger("opendiagnostics.serve")
 
-MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-# Base64 grows the image by a third; the JSON around it adds a little.
-MAX_BODY_BYTES = MAX_UPLOAD_BYTES * 4 // 3 + 64 * 1024
-MAX_SIDE = 4096
-FORMATS = {"PNG", "JPEG"}
-Image.MAX_IMAGE_PIXELS = MAX_SIDE * MAX_SIDE
+# The multipart boundary and the model field add a few hundred bytes to the file.
+MAX_BODY_BYTES = MAX_UPLOAD_BYTES + 64 * 1024
+# The slowest request, a CT through a 3D detector or segmenter, is budgeted at 240 s.
+TIMEOUT_SECONDS = 300
+MultiPartParser.spool_max_size = MAX_BODY_BYTES
 
-
-class PredictRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    model: str
-    sample_id: str | None = None
-    image: str | None = None
-
-    @model_validator(mode="after")
-    def _one_input(self) -> Self:
-        if (self.sample_id is None) == (self.image is None):
-            raise ValueError("send exactly one of sample_id (a demo image) or image (base64)")
-        return self
+Input = Upload | np.ndarray | DemoImage
 
 
 def describe(folders: list[Path]) -> dict[str, Listing]:
@@ -79,41 +63,27 @@ def describe(folders: list[Path]) -> dict[str, Listing]:
     return {model_id: by_id[model_id] for model_id in ids}
 
 
-def _decode(data: bytes) -> Image.Image:
-    try:
-        image = Image.open(io.BytesIO(data))
-    except UnidentifiedImageError as error:
-        raise HTTPException(415, "upload a PNG or JPEG image") from error
-    if image.format not in FORMATS:
-        raise HTTPException(415, f"upload a PNG or JPEG image, not {image.format}")
-    if max(image.size) > MAX_SIDE:
-        raise HTTPException(413, f"images may be at most {MAX_SIDE} x {MAX_SIDE} pixels")
-    try:
+def _bytes(file: Any) -> bytes:
+    if isinstance(file, str) or not hasattr(file, "file"):
+        raise HTTPException(422, "file must be an uploaded file")
+    return file.file.read(MAX_UPLOAD_BYTES + 1)
+
+
+def _demo(model: ServedModel, sample_id: str) -> tuple[Input, str]:
+    demo = model.demos.get(sample_id)
+    if demo is None:
+        raise HTTPException(404, f"no demo image {sample_id!r} for {model.id}")
+    if demo.figure is not None:
+        return demo, demo.truth
+    if demo.volume is not None:
+        return np.load(demo.volume, allow_pickle=False)[0], demo.truth
+    with Image.open(demo.path) as image:
         image.load()
-    except (OSError, Image.DecompressionBombError) as error:
-        raise HTTPException(422, "the file could not be decoded as an image") from error
-    return image
+        return Raster(image.copy()), demo.truth
 
 
-def _volume(data: bytes) -> np.ndarray:
-    try:
-        return read_volume(data)
-    except VolumeError as error:
-        raise HTTPException(422, str(error)) from error
-
-
-def _upload(encoded: str, dims: int) -> Upload:
-    try:
-        data = base64.b64decode(encoded, validate=True)
-    except (binascii.Error, ValueError) as error:
-        raise HTTPException(422, "image must be base64") from error
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(413, "files may be at most 10 MB")
-    return _volume(data) if dims == 3 else _decode(data)
-
-
-class ClassifierAPI(ls.LitAPI):
-    """Every published classifier behind one endpoint; the request names the model."""
+class InferenceAPI(ls.LitAPI):
+    """Every published model behind one endpoint; the request names the model."""
 
     def __init__(self, folders: list[Path], cache: Path, attribution_steps: int) -> None:
         super().__init__(api_path="/predict")
@@ -124,38 +94,46 @@ class ClassifierAPI(ls.LitAPI):
         self.models = load_models(self.folders, self.cache)
 
     def decode_request(
-        self, request: PredictRequest, **kwargs: Any
-    ) -> tuple[ServedModel, Upload, str | None]:
-        model = self.models.get(request.model)
+        self, request: Request, **kwargs: Any
+    ) -> tuple[ServedModel, Input, str | None]:
+        fields: Mapping[str, Any] = request
+        unknown = set(fields) - {"model", "sample_id", "file"}
+        if unknown:
+            raise HTTPException(422, f"unknown fields {sorted(unknown)}")
+        model_id, sample_id, file = (fields.get(k) for k in ("model", "sample_id", "file"))
+        if not isinstance(model_id, str):
+            raise HTTPException(422, "name the model in the model field")
+        if (sample_id is None) == (file is None):
+            raise HTTPException(422, "send exactly one of sample_id (a demo image) or file")
+        model = self.models.get(model_id)
         if model is None:
-            raise HTTPException(404, f"no model {request.model!r}")
-        if request.image is not None:
-            return model, _upload(request.image, model.info.spatial_dims), None
-        demo = model.demos.get(request.sample_id or "")
-        if demo is None:
-            raise HTTPException(404, f"no demo image {request.sample_id!r} for {model.id}")
-        if demo.volume is not None:
-            return model, np.load(demo.volume, allow_pickle=False)[0], demo.truth
-        with Image.open(demo.path) as image:
-            image.load()
-            return model, image.copy(), demo.truth
+            raise HTTPException(404, f"no model {model_id!r}")
+        if sample_id is not None:
+            return (model, *_demo(model, str(sample_id)))
+        try:
+            return model, read_upload(_bytes(file)), None
+        except UploadError as error:
+            raise HTTPException(error.status, str(error)) from None
 
-    def predict(self, x: tuple[ServedModel, Upload, str | None], **kwargs: Any) -> dict[str, Any]:
-        model, image, truth = x
-        return predict(model, image, truth, self.attribution_steps)
+    def predict(self, x: tuple[ServedModel, Input, str | None], **kwargs: Any) -> dict[str, Any]:
+        model, upload, truth = x
+        try:
+            return predict(model, upload, truth, self.attribution_steps)
+        except UploadError as error:
+            raise HTTPException(error.status, str(error)) from None
 
     def encode_response(self, output: dict[str, Any], **kwargs: Any) -> dict[str, Any]:
         return output
 
 
 def create_server(
-    listings: Mapping[str, Listing], api: ClassifierAPI, workers: int = 1
+    listings: Mapping[str, Listing], api: InferenceAPI, workers: int = 1
 ) -> ls.LitServer:
     server = ls.LitServer(
         api,
         accelerator="cpu",
         workers_per_device=workers,
-        timeout=120,
+        timeout=TIMEOUT_SECONDS,
         max_payload_size=MAX_BODY_BYTES,
         disable_openapi_url=True,
     )
@@ -184,6 +162,7 @@ def create_server(
                 "sample_id": d.sample_id,
                 "truth": d.truth,
                 "image_url": f"/models/{model_id}/demo/{d.sample_id}.png",
+                "precomputed": d.figure is not None,
             }
             for d in listing_for(model_id).demos.values()
         ]

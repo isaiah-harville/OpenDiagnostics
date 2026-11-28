@@ -68,11 +68,20 @@ def _retrying(open_url: Open, sleep: Callable[[float], None], tries: int = 6) ->
     return opened
 
 
-def checkpoint_of(folder: Path) -> Artifact | None:
+def artifact_named(folder: Path, name: str) -> Artifact | None:
     for artifact in load_artifacts(folder / "artifacts.yaml").files:
-        if artifact.file == CHECKPOINT and artifact.url:
+        if artifact.file == name and artifact.url:
             return artifact
     return None
+
+
+def checkpoint_of(folder: Path) -> Artifact | None:
+    return artifact_named(folder, CHECKPOINT)
+
+
+def _published(folder: Path) -> list[Artifact]:
+    """The checkpoint and, for a slide run, its encoder: every large file with a URL."""
+    return [a for a in load_artifacts(folder / "artifacts.yaml").files if a.url]
 
 
 def cached(cache: Path, artifact: Artifact) -> Path:
@@ -127,12 +136,16 @@ def _download_run(url: str, folder: Path, open_url: Open, bundle_sha: str) -> No
     os.replace(partial, folder)
 
 
-def _checkpoint_url(folder: Path, base_url: str) -> tuple[Artifact, str]:
-    artifact = checkpoint_of(folder)
-    url = artifact.url if artifact else None
-    if artifact is None or url is None or not url.startswith(f"{WEIGHTS_URL}/"):
+def _urls(folder: Path, base_url: str) -> list[tuple[Artifact, str]]:
+    if checkpoint_of(folder) is None:
         raise ValueError(f"{folder}/artifacts.yaml has no checkpoint URL in {WEIGHTS_URL}")
-    return artifact, f"{base_url}/{url.removeprefix(f'{WEIGHTS_URL}/')}"
+    found = []
+    for artifact in _published(folder):
+        url = artifact.url or ""
+        if not url.startswith(f"{WEIGHTS_URL}/"):
+            raise ValueError(f"{folder}/artifacts.yaml names {artifact.file} outside {WEIGHTS_URL}")
+        found.append((artifact, f"{base_url}/{url.removeprefix(f'{WEIGHTS_URL}/')}"))
+    return found
 
 
 def sync(
@@ -159,11 +172,11 @@ def sync(
                 log.info("downloading %s/%s", project, run)
                 url = f"{base_url}/{project}/{run}/{DEMO_BUNDLE}"
                 _download_run(url, folder, opened, bundle_sha)
-            artifact, url = _checkpoint_url(folder, base_url)
-            target = cached(cache, artifact)
-            if not target.is_file():
-                log.info("downloading %s", url)
-                _download_checkpoint(url, target, artifact, opened)
+            for artifact, url in _urls(folder, base_url):
+                target = cached(cache, artifact)
+                if not target.is_file():
+                    log.info("downloading %s", url)
+                    _download_checkpoint(url, target, artifact, opened)
         except (OSError, ValueError, tarfile.TarError) as error:
             log.error("skipping %s/%s: %s", project, run, error)
             continue
@@ -174,7 +187,7 @@ def sync(
 def prune(cache: Path, folders: list[Path]) -> None:
     """Delete cached models and checkpoints that ``folders`` do not use."""
     keep = set(folders)
-    checkpoints = {cached(cache, a).name for f in folders if (a := checkpoint_of(f))}
+    checkpoints = {cached(cache, a).name for f in folders for a in _published(f)}
     for project in (cache / "models").glob("*"):
         for run in project.iterdir():
             if run not in keep:

@@ -1,35 +1,37 @@
-"""Load published models from the cache and run them on single images.
+"""Load published runs from the cache and describe them.
 
 Each model is a folder ``<project>/<run-id>/`` that ``weights.sync`` downloaded: the run's
-``config.yaml``, ``metrics.json``, ``artifacts.yaml`` (the checkpoint's URL and SHA-256), and
-optionally ``examples/`` with its license-cleared example images, and for a 3D classifier the
-example volumes. Its checkpoint is in the cache, named by SHA-256.
+``config.yaml``, ``run.json``, ``metrics.json``, ``artifacts.yaml`` (the checkpoint's, and a
+slide run's encoder's, URL and SHA-256), and optionally ``examples/`` with its
+license-cleared example images. Checkpoints are in the cache, named by SHA-256.
+
+A run is rebuilt from its own config without its data: the data module (which reads no
+files until its data is used), the dataset's ``DatasetInfo`` from ``run.json``, and the
+Lightning module given that info. See ``deploy/serving.md``.
 """
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import logging
-import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-import numpy as np
 import torch
 import yaml
-from PIL import Image
+from torch import nn
 
-from opendiagnostics.cli import load_data_module, load_run
-from opendiagnostics.data import MedicalDataModule
-from opendiagnostics.data.base import DatasetInfo, Transform, prepare
-from opendiagnostics.examples import explain, explain_volume
-from opendiagnostics.modules import ImageClassifier
-from opendiagnostics.publish import EXAMPLES, EXAMPLES_MANIFEST, Artifact
+from opendiagnostics.cli import load_data_module, load_module, without_downloads
+from opendiagnostics.data import DatasetInfo, MedicalDataModule, SlideFeatureDataModule
+from opendiagnostics.data.base import Transform
+from opendiagnostics.data.segmentation import SegmentationDataModule
+from opendiagnostics.data.volumes import VolumeDetectionDataModule
+from opendiagnostics.modules import DiagnosticModule
+from opendiagnostics.publish import ENCODER, EXAMPLES, EXAMPLES_MANIFEST, Artifact
 from opendiagnostics.serve.catalog import describe, rank
-from opendiagnostics.serve.weights import cached, checkpoint_of
+from opendiagnostics.serve.uploads import MAX_UPLOAD_BYTES
+from opendiagnostics.serve.weights import artifact_named, cached, checkpoint_of
 
 log = logging.getLogger("opendiagnostics.serve")
 
@@ -39,41 +41,39 @@ DISCLAIMER = (
     "Results can be wrong. Its accuracy was measured on a public benchmark, not on images "
     "like yours."
 )
+REGION_NOTE = (
+    "Region-level score from a model trained on whole slides. It has not been validated on "
+    "regions, and a negative region says nothing about the rest of the slide."
+)
+
+Task = Literal["classification", "detection", "segmentation", "slide"]
+SERVABLE: dict[str, Task] = {
+    "opendiagnostics.modules.ImageClassifier": "classification",
+    "opendiagnostics.modules.ObjectDetector": "detection",
+    "opendiagnostics.modules.VolumeDetector": "detection",
+    "opendiagnostics.modules.SegmentationModule": "segmentation",
+    "opendiagnostics.modules.SlideClassifier": "slide",
+}
+IMAGES = ["PNG", "JPEG", "TIFF", "DICOM"]
+VOLUMES = ["NIfTI", "DICOM series (.zip)", "MetaImage (.zip)"]
+
+
+class NotServableError(ValueError):
+    """A published run the demo cannot run; the message says why."""
 
 
 @dataclass
 class DemoImage:
-    """A test sample the demo can run. ``path`` is its picture (a volume's middle slice), and
-    ``volume`` the ``.npy`` file a 3D model reads."""
+    """A test sample the demo can run. ``path`` is its picture (a volume's middle slice),
+    ``volume`` the ``.npy`` file a 3D classifier reads, and ``figure`` the published result
+    of a model whose demos are not rerun (3D detection and segmentation)."""
 
     sample_id: str
     truth: str
     path: Path
     volume: Path | None = None
-
-
-@dataclass
-class ServedModel:
-    id: str
-    module: ImageClassifier
-    transform: Transform | None
-    info: DatasetInfo
-    size: int
-    threshold: float
-    description: dict[str, Any]
-    demos: dict[str, DemoImage] = field(default_factory=dict)
-
-
-def _input_size(config: dict[str, Any]) -> int:
-    data = config["data"].get("init_args") or {}
-    return int(data.get("size") or data.get("image_size") or 224)
-
-
-SERVABLE_MODEL = "opendiagnostics.modules.ImageClassifier"
-
-
-class NotServableError(ValueError):
-    """A published run the demo cannot run: not an image classifier."""
+    figure: Path | None = None
+    caption: str | None = None
 
 
 @dataclass(frozen=True)
@@ -84,35 +84,119 @@ class Listing:
     demos: dict[str, DemoImage]
 
 
+@dataclass
+class ServedModel:
+    id: str
+    task: Task
+    module: DiagnosticModule
+    data: MedicalDataModule
+    info: DatasetInfo
+    transform: Transform | None
+    size: int
+    threshold: float
+    description: dict[str, Any]
+    demos: dict[str, DemoImage] = field(default_factory=dict)
+    encoder: nn.Module | None = None
+
+
+def input_size(config: dict[str, Any]) -> int:
+    data = config["data"].get("init_args") or {}
+    return int(data.get("size") or data.get("image_size") or 224)
+
+
+def _servable(model_id: str, config: dict[str, Any]) -> Task:
+    model = config["model"]["class_path"]
+    task = SERVABLE.get(model)
+    if task is None:
+        name = model.rsplit(".", 1)[-1]
+        raise NotServableError(f"{model_id} is a {name}, which the demo cannot run")
+    return task
+
+
+def task_of(model_id: str, config: dict[str, Any], info: DatasetInfo) -> Task:
+    task = _servable(model_id, config)
+    if task == "segmentation" and info.spatial_dims != 3:
+        raise NotServableError(f"{model_id} segments 2D images; the demo serves 3D segmentation")
+    return task
+
+
+def accepts(task: Task, info: DatasetInfo) -> dict[str, Any]:
+    """The upload formats and size a model takes, for the page's upload control."""
+    notes = None
+    if task == "slide":
+        formats, notes = (
+            ["PNG", "JPEG", "TIFF"],
+            (
+                "A region of a slide at the magnification of the model's tiles (about 0.5 "
+                "micrometres a pixel, 20x), up to 8192 x 8192 pixels."
+            ),
+        )
+    elif info.spatial_dims == 2:
+        formats = IMAGES
+    elif task == "classification":
+        formats = [*VOLUMES, ".npy"]
+    else:
+        formats = VOLUMES
+        if info.in_channels > 1:
+            notes = f"A 4D NIfTI with {info.in_channels} channels, one per sequence."
+    return {"formats": formats, "max_bytes": MAX_UPLOAD_BYTES, "note": notes}
+
+
+def recorded_info(folder: Path) -> DatasetInfo | None:
+    """The ``DatasetInfo`` that ``fit`` recorded in ``run.json``, when it did."""
+    path = folder / "run.json"
+    if not path.is_file():
+        return None
+    recorded = json.loads(path.read_text()).get("dataset", {}).get("info")
+    if recorded is None:
+        return None
+    return DatasetInfo(**recorded | {"class_names": tuple(recorded["class_names"])})
+
+
+def _demos(folder: Path, task: Task, info: DatasetInfo) -> dict[str, DemoImage]:
+    manifest = folder / EXAMPLES / EXAMPLES_MANIFEST
+    if not manifest.exists():
+        return {}
+    demos = {}
+    for example in json.loads(manifest.read_text()):
+        key = example["input"].removesuffix("-input.png")
+        volume = example.get("volume")
+        if task == "classification" and info.spatial_dims == 3 and volume is None:
+            continue
+        precomputed = task == "segmentation" or (task == "detection" and info.spatial_dims == 3)
+        demos[key] = DemoImage(
+            key,
+            example["truth"],
+            folder / EXAMPLES / example["input"],
+            folder / EXAMPLES / volume if volume else None,
+            folder / EXAMPLES / example["overlay"] if precomputed else None,
+            f"Predicted: {example['prediction']}" if precomputed else None,
+        )
+    return demos
+
+
 def _listing(
-    folder: Path, config: dict[str, Any], data: MedicalDataModule, artifact: Artifact
+    folder: Path,
+    config: dict[str, Any],
+    data: MedicalDataModule,
+    info: DatasetInfo,
+    artifact: Artifact,
 ) -> Listing:
     model_id = folder.parent.name
-    info = data.info
-    model = config["model"]["class_path"]
-    if model != SERVABLE_MODEL:
-        raise NotServableError(
-            f"{model_id} is a {model.rsplit('.', 1)[-1]}; the demo serves image classifiers only"
-        )
+    task = task_of(model_id, config, info)
     metrics = json.loads((folder / "metrics.json").read_text())
     flag = (config["data"].get("init_args") or {}).get("flag")
     scan = describe(model_id)
-    test_auroc = metrics.get("test", {}).get("auroc")
-    demos = {}
-    manifest = folder / EXAMPLES / EXAMPLES_MANIFEST
-    if manifest.exists():
-        for example in json.loads(manifest.read_text()):
-            volume = example.get("volume")
-            if info.spatial_dims == 3 and volume is None:
-                continue
-            demos[example["id"]] = DemoImage(
-                example["id"],
-                example["truth"],
-                folder / EXAMPLES / example["input"],
-                folder / EXAMPLES / volume if volume else None,
-            )
+    test = metrics.get("test", {})
+    headline = {
+        name: test[name]
+        for name in ("auroc", "map_50", "cpm", "dice")
+        if isinstance(test.get(name), dict)
+    }
+    demos = _demos(folder, task, info)
     description = {
         "id": model_id,
+        "task": task,
         "scan_type": scan.scan_type,
         "modality": scan.modality,
         "category": scan.category,
@@ -121,17 +205,25 @@ def _listing(
         "classes": list(info.class_names),
         "input": {
             "channels": info.in_channels,
-            "size": _input_size(config),
+            "size": input_size(config),
             "dims": info.spatial_dims,
         },
+        "accepts": accepts(task, info),
         "dataset": f"{flag} (MedMNIST v2)" if flag else type(data).__name__,
         "license": info.license,
         "citation": info.citation,
         "run_id": folder.name,
         "test_auroc": (
-            {k: test_auroc[k] for k in ("value", "lower", "upper")}
-            if isinstance(test_auroc, dict)
+            {k: headline["auroc"][k] for k in ("value", "lower", "upper")}
+            if "auroc" in headline
             else None
+        ),
+        "test_metric": next(
+            (
+                {"name": name} | {k: value[k] for k in ("value", "lower", "upper")}
+                for name, value in headline.items()
+            ),
+            None,
         ),
         "demo_count": len(demos),
         "weights": {"url": artifact.url, "bytes": artifact.bytes, "sha256": artifact.sha256},
@@ -146,10 +238,73 @@ def _artifact(folder: Path) -> Artifact:
     return artifact
 
 
+def _parts(folder: Path) -> tuple[dict[str, Any], MedicalDataModule, DatasetInfo]:
+    config = without_downloads(yaml.safe_load((folder / "config.yaml").read_text()))
+    _servable(folder.parent.name, config)
+    data = load_data_module(config)
+    return config, data, recorded_info(folder) or data.info
+
+
 def load_listing(folder: Path) -> Listing:
     """The model's listing, built from its data module alone, so it costs no model memory."""
-    config = yaml.safe_load((folder / "config.yaml").read_text())
-    return _listing(folder, config, load_data_module(config), _artifact(folder))
+    config, data, info = _parts(folder)
+    return _listing(folder, config, data, info, _artifact(folder))
+
+
+def build(
+    model_id: str, config: dict[str, Any], data: MedicalDataModule, info: DatasetInfo
+) -> ServedModel:
+    """A run's model with untrained weights: everything the server needs but the checkpoint.
+    This is the load check every servable project must pass."""
+    task = task_of(model_id, config, info)
+    module = load_module(without_downloads(config), info)
+    transform = data.eval_transforms
+    if isinstance(data, VolumeDetectionDataModule):
+        transform = data.transform(train=False)
+    elif isinstance(data, SegmentationDataModule):
+        transform = labels_optional(transform)
+    encoder = data.encoder if isinstance(data, SlideFeatureDataModule) else None
+    return ServedModel(
+        id=model_id,
+        task=task,
+        module=module.eval(),
+        data=data,
+        info=info,
+        transform=transform,
+        size=input_size(config),
+        threshold=0.5,
+        description={},
+        encoder=encoder.eval() if encoder is not None else None,
+    )
+
+
+def labels_optional(transform: Transform | None) -> Transform | None:
+    """The run's segmentation transforms, run on an image with no label: every dictionary
+    transform skips the missing ``label`` key."""
+    if transform is None:
+        return None
+    from monai.transforms import Compose, MapTransform
+
+    steps = transform.transforms if isinstance(transform, Compose) else [transform]
+    for step in steps:
+        if isinstance(step, MapTransform):
+            step.allow_missing_keys = True
+    return transform
+
+
+def _load_encoder(folder: Path, cache: Path, model: ServedModel) -> None:
+    data = model.data
+    assert isinstance(data, SlideFeatureDataModule)
+    assert model.encoder is not None
+    artifact = artifact_named(folder, ENCODER)
+    if artifact is None:
+        raise NotServableError(f"{model.id} has no published {ENCODER}")
+    model.encoder.load_state_dict(torch.load(cached(cache, artifact), weights_only=True))
+    run = json.loads((folder / "run.json").read_text())
+    recorded = run["dataset"]["fingerprint"]["features"]["encoder_sha256"]
+    actual = data.extraction.record(model.encoder, data.encoder_transform)["encoder_sha256"]
+    if actual != recorded:
+        raise ValueError(f"{model.id}: {ENCODER} is not the encoder its features were made with")
 
 
 def load_model(folder: Path, cache: Path) -> ServedModel:
@@ -158,28 +313,18 @@ def load_model(folder: Path, cache: Path) -> ServedModel:
     checkpoint = cached(cache, artifact)
     if not checkpoint.is_file():
         raise FileNotFoundError(f"{model_id}: {checkpoint} is missing; sync the cache first")
-    config = yaml.safe_load((folder / "config.yaml").read_text())
-    if config["model"]["class_path"] != SERVABLE_MODEL:
-        raise NotServableError(f"{model_id}: the demo serves image classifiers only")
-    cli = load_run(folder, with_data=False)
-    module = cli.model
-    if not isinstance(module, ImageClassifier):
-        raise ValueError(f"{model_id}: only classifiers can be served, got {type(module).__name__}")
+    config, data, info = _parts(folder)
+    model = build(model_id, config, data, info)
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    module.load_state_dict(state["state_dict"])
-    module.eval()
-    listing = _listing(folder, config, cli.datamodule, artifact)
+    model.module.load_state_dict(state["state_dict"])
+    model.module.eval()
+    if model.task == "slide":
+        _load_encoder(folder, cache, model)
+    listing = _listing(folder, config, data, info, artifact)
     metrics = json.loads((folder / "metrics.json").read_text())
-    return ServedModel(
-        id=model_id,
-        module=module,
-        transform=cli.datamodule.eval_transforms,
-        info=cli.datamodule.info,
-        size=_input_size(config),
-        threshold=float(metrics.get("calibration", {}).get("threshold", 0.5)),
-        description=listing.description,
-        demos=listing.demos,
-    )
+    model.threshold = float(metrics.get("calibration", {}).get("threshold", 0.5))
+    model.description, model.demos = listing.description, listing.demos
+    return model
 
 
 def load_models(folders: list[Path], cache: Path) -> dict[str, ServedModel]:
@@ -193,88 +338,3 @@ def load_models(folders: list[Path], cache: Path) -> dict[str, ServedModel]:
         except Exception:
             log.exception("could not load %s/%s", folder.parent.name, folder.name)
     return {m.id: m for m in sorted(models, key=lambda m: rank(m.id))}
-
-
-Upload = Image.Image | np.ndarray
-
-
-def _image_input(model: ServedModel, image: Image.Image) -> torch.Tensor:
-    pixels = np.array(
-        image.convert("L" if model.info.in_channels == 1 else "RGB").resize(
-            (model.size, model.size), Image.Resampling.BILINEAR
-        )
-    )
-    raw, _ = prepare(pixels, 0, None, model.info.label_mode)
-    return raw
-
-
-def volume_input(volume: np.ndarray, size: int) -> torch.Tensor:
-    """A ``(D, H, W)`` volume as the ``(1, size, size, size)`` tensor in ``[0, 1]`` the 3D
-    models train on. ``uint8`` volumes, like the demo's, are divided by 255; any other range
-    is stretched from its minimum to its maximum."""
-    voxels = torch.from_numpy(np.ascontiguousarray(volume)).float()
-    if volume.dtype == np.uint8:
-        voxels = voxels / 255
-    else:
-        low, high = voxels.min(), voxels.max()
-        voxels = (voxels - low) / (high - low).clamp_min(1e-12)
-    if tuple(voxels.shape) != (size, size, size):
-        voxels = torch.nn.functional.interpolate(
-            voxels[None, None], size=(size, size, size), mode="trilinear"
-        )[0, 0]
-    return voxels[None].clamp(0, 1)
-
-
-def _png(image: torch.Tensor) -> str:
-    buffer = io.BytesIO()
-    Image.fromarray(image.permute(1, 2, 0).numpy()).save(buffer, format="PNG")
-    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
-
-
-def predict(model: ServedModel, upload: Upload, truth: str | None, steps: int) -> dict[str, Any]:
-    """Run the model on one image or volume and explain its top prediction."""
-    started = time.perf_counter()
-    mode = model.info.label_mode
-    names = list(model.info.class_names)
-    if isinstance(upload, np.ndarray):
-        raw = volume_input(upload, model.size)
-    else:
-        raw = _image_input(model, upload)
-    model_input = raw if model.transform is None else model.transform(raw)
-    with torch.no_grad():
-        probs = model.module.probabilities(model_input[None])[0].tolist()
-    if mode == "binary":
-        positive = probs[0]
-        scores = [1 - positive, positive]
-        predicted = [names[1] if positive >= model.threshold else names[0]]
-        threshold, label = model.threshold, 0
-    elif mode == "multiclass":
-        scores = probs
-        predicted = [names[int(np.argmax(probs))]]
-        threshold, label = None, int(np.argmax(probs))
-    else:
-        scores = probs
-        predicted = [n for n, p in zip(names, probs, strict=True) if p >= 0.5]
-        threshold, label = 0.5, int(np.argmax(probs))
-    slices = None
-    if raw.ndim == 4:
-        inputs, overlays = explain_volume(model.module, raw, model_input, label, steps)
-        middle = len(inputs) // 2
-        shown, overlay = inputs[middle], overlays[middle]
-        slices = {"input": [_png(s) for s in inputs], "attribution": [_png(s) for s in overlays]}
-    else:
-        shown, overlay = explain(model.module, raw, model_input, label, steps)
-    ranked = sorted(zip(names, scores, strict=True), key=lambda pair: -pair[1])
-    return {
-        "model": model.id,
-        "label_mode": mode,
-        "probabilities": [{"class": n, "probability": float(p)} for n, p in ranked],
-        "predicted": predicted,
-        "threshold": threshold,
-        "input_png": _png(shown),
-        "attribution_png": _png(overlay),
-        "slices": slices,
-        "truth": truth,
-        "disclaimer": DISCLAIMER,
-        "latency_ms": round((time.perf_counter() - started) * 1000),
-    }

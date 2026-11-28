@@ -16,7 +16,7 @@ RUN uv sync --locked --extra cpu --extra serve \
  && uv run --no-sync ruff format --check src tests \
  && uv run --no-sync ruff check src tests \
  && uv run --no-sync ty check src \
- && uv run --no-sync pytest -q -p no:warnings tests/test_serve.py tests/test_serve_weights.py tests/test_examples.py tests/test_metrics_classification.py
+ && uv run --no-sync pytest -q -p no:warnings tests/test_serve.py tests/test_serve_uploads.py tests/test_serve_tasks.py tests/test_serve_weights.py tests/test_examples.py tests/test_metrics_classification.py
 RUN UV_PROJECT_ENVIRONMENT=/opt/venv uv sync --locked --extra cpu --extra serve --no-dev --no-editable
 
 FROM python:3.12-slim-bookworm
