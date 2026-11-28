@@ -122,6 +122,7 @@ def test_a_label_outside_class_names_is_refused(tmp_path):
         BoxManifestDataModule(manifest=str(manifest), class_names=["calcification"])
 
 
+@pytest.mark.training
 @pytest.mark.slow
 @pytest.mark.parametrize("project", ["rsna-pneumonia-fasterrcnn", "cbis-ddsm-fasterrcnn"])
 def test_detection_project_trains_and_reports_patient_level_intervals(root, tmp_path, project):

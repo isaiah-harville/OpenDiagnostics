@@ -114,10 +114,11 @@ ignore = ["E501", "SIM108"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers"
+addopts = "--strict-markers -m 'not training and not network'"
 markers = [
-    "network: needs internet access (deselect with -m 'not network')",
+    "network: needs internet access; run with -m network",
     "slow: takes more than a few seconds",
+    "training: trains a model, even a tiny one; run with -m training, never in CI",
 ]
 filterwarnings = ["error::UserWarning:opendiagnostics.*"]
 

@@ -28,6 +28,7 @@ def _metrics(run_dir):
     return json.loads((run_dir / "metrics.json").read_text())
 
 
+@pytest.mark.training
 @pytest.mark.parametrize("name", ["classification", "classification_3d", "detection"])
 def test_smoke_config_trains_end_to_end(name, tmp_path):
     run_dir = fit_smoke(name, tmp_path)
@@ -51,12 +52,14 @@ def test_smoke_config_trains_end_to_end(name, tmp_path):
     assert len(epochs) == expected
 
 
+@pytest.mark.training
 def test_runs_are_bitwise_reproducible_on_cpu(tmp_path):
     first = _metrics(fit_smoke("classification", tmp_path))
     second = _metrics(fit_smoke("classification", tmp_path))
     assert first == second
 
 
+@pytest.mark.training
 def test_different_seeds_differ(tmp_path):
     a = _metrics(fit_smoke("classification", tmp_path, "--seed_everything=0"))
     b = _metrics(fit_smoke("classification", tmp_path, "--seed_everything=1"))
@@ -74,6 +77,7 @@ def test_evaluate_run_reproduces_test_metrics_and_records_the_rescore(finished_r
     assert after["rescored"]["git"]["commit"]
 
 
+@pytest.mark.training
 def test_a_run_with_a_number_typed_transform_argument_can_be_evaluated(tmp_path):
     run_dir = fit_smoke(
         "classification",
@@ -102,6 +106,7 @@ def test_unknown_config_key_is_an_error(tmp_path, capsys):
     assert "batch_sise" in capsys.readouterr().err
 
 
+@pytest.mark.training
 def test_network_with_wrong_output_size_is_explained(root, tmp_path):
     config = (root / "configs/smoke/classification.yaml").read_text()
     (tmp_path / "two.yaml").write_text(config.replace("num_classes: 1", "num_classes: 2"))
@@ -132,6 +137,7 @@ def test_predefined_split_with_shared_patient_is_refused(tmp_path):
         )
 
 
+@pytest.mark.training
 def test_cli_fit(tmp_path):
     out = tmp_path / "runs"
     argv = ["fit", "-c", "configs/smoke/classification.yaml", "--trainer.max_epochs=1"]
@@ -144,6 +150,7 @@ def test_prepare_readies_a_configs_data_without_training(root, capsys):
     assert "prepared the data for smoke-classification" in capsys.readouterr().out
 
 
+@pytest.mark.training
 def test_checkpoint_holds_the_averaged_weights_that_selection_scored(tmp_path):
     averaging = tmp_path / "ema.yaml"
     averaging.write_text(

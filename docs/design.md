@@ -36,7 +36,7 @@ src/opendiagnostics/
   notebook/          generate the lab notebook pages from model projects
 models/<name>/       one project per trained model: config.yaml, MODEL_CARD.md,
                      baselines.yaml, runs/<run-id>/
-configs/smoke/       seconds-long configs on generated data, run by CI
+configs/smoke/       seconds-long configs on generated data, for `pytest -m training`
 scripts/             generators, such as the MedMNIST recipe configs; datasets/ downloads
                      datasets into data/<name>/ and writes their manifests
 docs/                the docs site: this file, the dataset survey, the generated notebook

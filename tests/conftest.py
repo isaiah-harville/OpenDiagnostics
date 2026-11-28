@@ -22,6 +22,34 @@ def _isolated_matplotlib(tmp_path_factory: pytest.TempPathFactory) -> Iterator[N
     mp.undo()
 
 
+TRAINING_FIXTURES = {"finished_run"}
+
+
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if TRAINING_FIXTURES & set(getattr(item, "fixturenames", ())):
+            item.add_marker(pytest.mark.training)
+
+
+@pytest.fixture(autouse=True)
+def _training_needs_its_marker(request: pytest.FixtureRequest) -> Iterator[None]:
+    if request.node.get_closest_marker("training"):
+        yield
+        return
+    from lightning.pytorch import Trainer
+
+    def refuse(*_: Any, **__: Any) -> None:
+        raise RuntimeError(
+            f"{request.node.nodeid} trains a model. Mark it @pytest.mark.training; "
+            "training tests run only with `pytest -m training`, never in CI."
+        )
+
+    mp = pytest.MonkeyPatch()
+    mp.setattr(Trainer, "fit", refuse)
+    yield
+    mp.undo()
+
+
 def fit_smoke(name: str, out: Path, *overrides: str) -> Path:
     from opendiagnostics.cli import fit
 

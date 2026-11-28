@@ -17,9 +17,8 @@ licenses and access terms, is in [docs/datasets.md](docs/datasets.md).
 uv sync --locked --extra cpu --extra serve && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest
 ```
 
-That is the check command. CI runs it on Ubuntu with Python 3.12, then builds the docs and
-smoke-trains every config in `configs/smoke/`. On an NVIDIA machine, use
-`--extra cu132` instead of `--extra cpu`.
+That is the check command. CI runs it on Ubuntu with Python 3.12, then builds the docs. It
+trains nothing. On an NVIDIA machine, use `--extra cu132` instead of `--extra cpu`.
 
 | Task | Command |
 |---|---|
@@ -126,6 +125,11 @@ Open datasets that need no account (MedMNIST, for example) can be downloaded wit
   `pytest --lf --xpt-trace` to see which changed code a failing test ran.
 - **Rules use plain asserts.** Invariants and properties (a metric matches scikit-learn,
   patients never span splits, a run reproduces) use `assert`.
+- **Training tests are opt-in.** A test that trains a model, even a tiny one, is marked
+  `training`. `pytest` skips it by default, and CI never runs it. A test that calls
+  `Trainer.fit` without the marker fails, and so does any test using the `finished_run`
+  fixture, which is marked automatically. Don't run `pytest -m training` yourself unless a
+  change needs it; it is for the maintainer.
 - **Tests stay hermetic.** No network except tests marked `network`, no real datasets, and
   no files outside `tmp_path`.
 

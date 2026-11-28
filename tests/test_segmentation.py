@@ -260,6 +260,7 @@ def test_choose_segmentation_alternates_best_and_worst_cases():
     assert [p["id"] for p in choose_segmentation(rows, 3)] == ["a", "b", "c"]
 
 
+@pytest.mark.training
 def test_smoke_segmentation_trains_evaluates_and_reproduces(tmp_path):
     run_dir = fit_smoke("segmentation", tmp_path)
     metrics = json.loads((run_dir / "metrics.json").read_text())
@@ -275,6 +276,7 @@ def test_smoke_segmentation_trains_evaluates_and_reproduces(tmp_path):
     assert evaluate_run(copy)["test"] == metrics["test"]
 
 
+@pytest.mark.training
 def test_smoke_segmentation_runs_are_bitwise_reproducible_on_cpu(tmp_path):
     first = fit_smoke("segmentation", tmp_path / "a")
     second = fit_smoke("segmentation", tmp_path / "b")

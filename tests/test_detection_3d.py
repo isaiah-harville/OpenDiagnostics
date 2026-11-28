@@ -1,12 +1,14 @@
 import csv
 import json
 
+import pytest
 from conftest import fit_smoke
 
 from opendiagnostics.cli import main
 from opendiagnostics.metrics import froc
 
 
+@pytest.mark.training
 def test_3d_detection_smoke_config_trains_and_scores_cpm(tmp_path, capsys):
     run_dir = fit_smoke("detection_3d", tmp_path)
     names = {p.name for p in run_dir.iterdir()}

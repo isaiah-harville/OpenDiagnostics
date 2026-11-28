@@ -75,7 +75,7 @@ The recipes are generated: edit `scripts/medmnist_recipes.py`, then run
 ```
 src/opendiagnostics/     LightningCLI, data modules, Lightning modules, evaluation, metrics, notebook
 models/<name>/           one project per model: config.yaml, baselines.yaml, MODEL_CARD.md, runs/
-configs/smoke/           tiny configs on generated data, run in CI
+configs/smoke/           tiny configs on generated data, for `pytest -m training`
 scripts/                 generators, such as the MedMNIST recipe configs
 docs/                    the docs site: guide, design, datasets, model weights
 deploy/                  the demo site: API contract, data handling, Kubernetes manifests
@@ -91,8 +91,8 @@ To add a model, see [models/README.md](models/README.md).
 uv sync --locked --extra cpu --extra serve && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest
 ```
 
-CI runs the same checks on Ubuntu with Python 3.12, builds the docs, and smoke-trains every
-task from the command line.
+CI runs the same checks on Ubuntu with Python 3.12 and builds the docs. It trains nothing:
+tests that train a model are marked `training` and run only with `uv run pytest -m training`.
 
 ## Status and scope
 

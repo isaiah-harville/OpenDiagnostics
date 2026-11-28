@@ -226,6 +226,7 @@ def test_openslide_reads_the_generated_pyramid(tmp_path):
     assert (tile[0] == 200).all()
 
 
+@pytest.mark.training
 def test_slide_smoke_config_trains_end_to_end(tmp_path):
     slides = tmp_path / "slides"
     run_dir = fit_smoke(

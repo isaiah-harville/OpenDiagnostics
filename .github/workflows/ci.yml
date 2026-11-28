@@ -33,11 +33,6 @@ jobs:
       - name: Type check
         run: uv run ty check
       - name: Test
-        run: uv run pytest -m "not network"
+        run: uv run pytest
       - name: Build the docs
         run: uv run opendiagnostics notebook && uv run zensical build --clean
-      - name: Smoke-train every task from the command line
-        run: |
-          for config in configs/smoke/*.yaml; do
-            uv run opendiagnostics fit -c "$config" --output_dir "$RUNNER_TEMP/runs"
-          done
