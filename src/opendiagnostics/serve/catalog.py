@@ -56,6 +56,14 @@ DATASETS = {
     "nih-chestxray14": ScanType("Chest X-ray", "X-ray", "Which of 14 findings are present?"),
     "kermany-cxr": ScanType("Pediatric chest X-ray", "X-ray", "Pneumonia or normal?"),
     "cmmd": ScanType("Mammogram", "Mammography", "Malignant or benign?"),
+    "cbis-ddsm": ScanType("Mammogram", "Mammography", "Where are the masses?"),
+    "rsna-pneumonia": ScanType("Chest X-ray", "X-ray", "Where are the pneumonia opacities?"),
+    "acdc": ScanType(
+        "Cardiac MRI", "MRI", "Where are the left and right ventricles and the myocardium?"
+    ),
+    "camelyon16": ScanType(
+        "Lymph node slide region", "Histology (H&E)", "Does the region contain metastatic tumor?"
+    ),
     "pu2756": ScanType("Lung ultrasound, tumor", "Ultrasound", "Malignant or benign?"),
     "breastmnist": ScanType("Breast ultrasound", "Ultrasound", "Malignant, or normal or benign?"),
     "pathmnist": ScanType(
