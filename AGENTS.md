@@ -59,8 +59,9 @@ trains nothing. On an NVIDIA machine, use `--extra cu132` instead of `--extra cp
    metric definition. Every number in `baselines.yaml` has a source.
 5. **Published runs come from clean commits.** `opendiagnostics publish` refuses a dirty-tree run.
    Runs are deterministic on CPU with `trainer.deterministic: true`, and a test checks that.
-6. **Respect dataset licenses.** Never commit or upload data, weights, or per-image
-   predictions that a dataset's terms forbid sharing. The survey lists each dataset's terms.
+6. **Respect dataset licenses.** Never commit or upload data or per-image predictions that
+   a dataset's terms forbid sharing. The survey lists each dataset's terms. Trained weights
+   are the exception: the maintainer publishes them for every dataset, whatever its license.
 7. **No patient data in git.** No DICOM headers, reports, or anything with PHI. Run files
    hold sample IDs and model outputs. The one exception is a published run's `examples/`:
    a few de-identified test images, copied by `opendiagnostics publish` only when the

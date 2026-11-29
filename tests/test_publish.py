@@ -113,7 +113,7 @@ def test_example_images_are_left_out_with_the_predictions(finished_run, project,
 @pytest.mark.parametrize(
     "license_", ["PhysioNet Credentialed Health Data License 1.5.0", "unknown"]
 )
-def test_checkpoints_are_never_uploaded_unless_the_license_allows_sharing(
+def test_checkpoints_are_uploaded_whatever_the_license(
     finished_run, project, tmp_path, license_, bucket
 ):
     restricted = tmp_path / finished_run.name
@@ -122,9 +122,8 @@ def test_checkpoints_are_never_uploaded_unless_the_license_allows_sharing(
     record["dataset"]["license"] = license_
     (restricted / "run.json").write_text(json.dumps(record))
     [checkpoint] = _artifacts(publish_run(restricted, project, bucket=bucket))
-    assert bucket.objects == {}
-    assert checkpoint["sha256"]
-    assert checkpoint["url"] is None
+    assert checkpoint["url"] == f"{WEIGHTS_URL}/{project.name}/{restricted.name}/checkpoint.ckpt"
+    assert not (project / "runs" / restricted.name / "examples").exists()
 
 
 def test_checkpoint_upload_can_be_skipped(finished_run, project, bucket):

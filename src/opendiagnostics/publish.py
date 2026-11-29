@@ -2,10 +2,10 @@
 
 A published run is ``models/<project>/runs/<run-id>/``. It holds the small files from the run
 directory, which are committed to git and served by the docs site, and ``artifacts.yaml``,
-which lists the large files (the checkpoint) by size, SHA-256, and download URL. When the
-dataset's license allows sharing trained weights, the checkpoint is uploaded to the public
-weights bucket (see ``docs/weights.md``) and the example figures (``examples/``) are copied;
-otherwise neither leaves the machine.
+which lists the large files (the checkpoint) by size, SHA-256, and download URL. The
+checkpoint is uploaded to the public weights bucket (see ``docs/weights.md``) whatever the
+dataset's license. The example figures (``examples/``) hold test images, so they are copied
+only when the dataset's license allows sharing its images.
 
 The bucket is also what the demo serves. Publishing a run with its checkpoint uploads
 ``<project>/<run-id>/demo.tar`` (the run's config, metrics, artifacts, and examples) and
@@ -47,9 +47,8 @@ USER_AGENT = "opendiagnostics"
 # ride out a restart; retrying a part is safe.
 UPLOAD_CONFIG = TransferConfig(max_concurrency=1, multipart_chunksize=16 * 1024 * 1024)
 RETRIES = {"max_attempts": 10, "mode": "standard"}
-# Licenses that allow redistributing a dataset's images and models trained on it, so example
-# figures and checkpoints may be published. Anything else, including credentialed data and
-# unknown licenses, publishes neither.
+# Licenses that allow redistributing a dataset's images, so example figures may be published.
+# Anything else, including credentialed data and unknown licenses, keeps its images private.
 OPEN_LICENSES = frozenset(
     {
         "CC0 1.0",
@@ -230,8 +229,8 @@ def publish_run(
 ) -> Path:
     """Copy a finished run into ``project_dir/runs/<run-id>``.
 
-    The small files are committed as they are. When the dataset's license allows sharing
-    trained weights and ``include_checkpoint`` is true, the checkpoint is uploaded to
+    The small files are committed as they are. When ``include_checkpoint`` is true, the
+    checkpoint is uploaded to
     ``<project>/<run-id>/checkpoint.ckpt`` in the weights bucket. ``artifacts.yaml`` records
     its size and SHA-256 either way, and its URL once uploaded. Rerunning on the same run
     keeps the recorded URL and does not upload the checkpoint again. Once the checkpoint is in
@@ -283,7 +282,7 @@ def publish_run(
         digest = sha256(source)
         previous = known.get(name)
         url = previous.url if previous is not None and previous.sha256 == digest else None
-        if url is None and include_checkpoint and _license_allows_sharing(run_dir):
+        if url is None and include_checkpoint:
             key = f"{project_dir.name}/{run_dir.name}/{name}"
             bucket.put(source, key)
             url = f"{WEIGHTS_URL}/{key}"
