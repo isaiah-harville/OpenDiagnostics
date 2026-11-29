@@ -1,0 +1,181 @@
+# lightning.pytorch==2.6.6
+seed_everything: 0
+trainer:
+  accelerator: auto
+  strategy: auto
+  devices: auto
+  num_nodes: 1
+  precision: bf16-mixed
+  logger: null
+  callbacks:
+  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+    init_args:
+      logging_interval: epoch
+      log_momentum: false
+      log_weight_decay: false
+  fast_dev_run: false
+  max_epochs: 40
+  min_epochs: null
+  max_steps: -1
+  min_steps: null
+  max_time: null
+  limit_train_batches: null
+  limit_val_batches: null
+  limit_test_batches: null
+  limit_predict_batches: null
+  overfit_batches: 0.0
+  val_check_interval: null
+  check_val_every_n_epoch: 1
+  num_sanity_val_steps: 0
+  log_every_n_steps: 50
+  enable_checkpointing: null
+  enable_progress_bar: null
+  enable_model_summary: null
+  accumulate_grad_batches: 1
+  gradient_clip_val: null
+  gradient_clip_algorithm: null
+  deterministic: warn
+  benchmark: null
+  inference_mode: true
+  use_distributed_sampler: true
+  profiler: null
+  detect_anomaly: false
+  barebones: false
+  plugins: null
+  sync_batchnorm: false
+  reload_dataloaders_every_n_epochs: 0
+  default_root_dir: null
+  enable_autolog_hparams: true
+  model_registry: null
+model:
+  class_path: opendiagnostics.modules.SlideClassifier
+  init_args:
+    network:
+      class_path: monai.networks.nets.MILModel
+      init_args:
+        num_classes: 1
+        mil_mode: att
+        pretrained: false
+        backbone:
+          class_path: torch.nn.Flatten
+          init_args:
+            start_dim: 1
+            end_dim: -1
+        backbone_num_features: 1024
+        trans_blocks: 4
+        trans_dropout: 0.0
+    threshold: youden
+    label_smoothing: 0.0
+    pos_weight: null
+    calibration_bins: 15
+data:
+  class_path: opendiagnostics.data.Camelyon16DataModule
+  init_args:
+    download: true
+    root: data/camelyon16
+    features_dir: data/camelyon16/features/resnet50-tv-layer3-256px-level1
+    encoder:
+      class_path: timm.create_model
+      init_args:
+        model_name: resnet50.tv_in1k
+        pretrained: true
+        pretrained_cfg: null
+        pretrained_cfg_overlay: null
+        checkpoint_path: null
+        cache_dir: null
+        scriptable: null
+        exportable: null
+        no_jit: null
+      dict_kwargs:
+        features_only: true
+        out_indices:
+        - 3
+    encoder_transform:
+      class_path: torchvision.transforms.v2.Normalize
+      init_args:
+        mean:
+        - 0.485
+        - 0.456
+        - 0.406
+        std:
+        - 0.229
+        - 0.224
+        - 0.225
+        inplace: false
+    patch_size: 256
+    patch_level: 1
+    mask_downsample: 32.0
+    min_tissue: 0.25
+    reader: openslide
+    extract_batch_size: 256
+    extract_workers: 8
+    extract_device: auto
+    val_fraction: 0.15
+    keep_slides: false
+    prefetch: 1
+    batch_size: 1
+    eval_batch_size: null
+    split: predefined
+    fractions:
+    - 0.7
+    - 0.15
+    - 0.15
+    folds: 5
+    fold: 0
+    stratify: true
+    split_seed: 0
+    train_transforms: null
+    eval_transforms: null
+    num_workers: 4
+name: camelyon16-abmil
+output_dir: runs
+notes: 'Official split: the 270 training slides (15% held out for validation) and
+  the 129 official test slides. Frozen ImageNet ResNet-50 layer-3 features of 256
+  px tissue tiles at level 1 (about 20x), as in CLAM and TransMIL, then MONAI''s attention
+  MIL head.'
+eval:
+  bootstrap_samples: 2000
+  confidence: 0.95
+  bootstrap_unit: patient
+  splits:
+  - val
+  - test
+checkpoint:
+  dirpath: null
+  filename: checkpoint
+  monitor: val/auroc
+  verbose: false
+  save_last: null
+  save_top_k: 1
+  save_on_exception: false
+  save_weights_only: true
+  mode: max
+  auto_insert_metric_name: false
+  every_n_train_steps: null
+  train_time_interval: null
+  every_n_epochs: null
+  save_on_train_epoch_end: null
+  enable_version_counter: false
+optimizer:
+  class_path: torch.optim.AdamW
+  init_args:
+    lr: 0.0002
+    betas:
+    - 0.9
+    - 0.999
+    eps: 1.0e-08
+    weight_decay: 0.0001
+    amsgrad: false
+    maximize: false
+    foreach: null
+    capturable: false
+    differentiable: false
+    fused: null
+lr_scheduler:
+  class_path: torch.optim.lr_scheduler.CosineAnnealingLR
+  init_args:
+    T_max: 40
+    eta_min: 1.0e-06
+    last_epoch: -1
+ckpt_path: null
+weights_only: null

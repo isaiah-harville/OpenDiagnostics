@@ -1,0 +1,9 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 8413461
+  sha256: 6a6a0bbf548009d01ef387f7aa8680497ad410c64d867efdd2e74fee6c28ca7b
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/camelyon16-abmil/20261129-022603-83592a60/checkpoint.ckpt
+- file: encoder.ckpt
+  bytes: 34378491
+  sha256: c62999db61d61ee0f1cbaa263bf5d1e7213ebcbbf593e1ed33214f0312e69dc3
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/camelyon16-abmil/20261129-022603-83592a60/encoder.ckpt

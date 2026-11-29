@@ -1,0 +1,229 @@
+{
+  "checkpoint_epoch": 11,
+  "calibration": {
+    "threshold": 0.4814538359642029,
+    "threshold_source": "youden on val"
+  },
+  "bootstrap": {
+    "replicates": 2000,
+    "confidence": 0.95,
+    "unit": "sample (no patient IDs)",
+    "seed": 0,
+    "method": "percentile"
+  },
+  "val": {
+    "accuracy_at_0.5": {
+      "value": 0.8536585365853658,
+      "lower": 0.7317073170731707,
+      "upper": 0.9512195121951219,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "auroc": {
+      "value": 0.9338235294117647,
+      "lower": 0.8455735294117648,
+      "upper": 0.9900049019607843,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "auprc": {
+      "value": 0.9157655349264346,
+      "lower": 0.7894162985352243,
+      "upper": 0.9879265526516521,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "brier": {
+      "value": 0.14816215343696681,
+      "lower": 0.12042292908252374,
+      "upper": 0.17848724722816203,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "ece": {
+      "value": 0.21407359038911214,
+      "lower": 0.18608016318119153,
+      "upper": 0.3250924700553097,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "sensitivity": {
+      "value": 0.8823529411764706,
+      "lower": 0.7058823529411765,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "specificity": {
+      "value": 0.875,
+      "lower": 0.72,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "ppv": {
+      "value": 0.8333333333333334,
+      "lower": 0.6363636363636364,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "npv": {
+      "value": 0.9130434782608695,
+      "lower": 0.782608695652174,
+      "upper": 1.0,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "accuracy": {
+      "value": 0.8780487804878049,
+      "lower": 0.7804878048780488,
+      "upper": 0.975609756097561,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "f1": {
+      "value": 0.8571428571428571,
+      "lower": 0.7058823529411765,
+      "upper": 0.9697402597402596,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "n_samples": 41,
+    "n_patients": 41,
+    "prevalence": 0.4146341463414634,
+    "threshold": 0.4814538359642029
+  },
+  "test": {
+    "accuracy_at_0.5": {
+      "value": 0.7674418604651163,
+      "lower": 0.6976744186046512,
+      "upper": 0.8372093023255814,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "auroc": {
+      "value": 0.8204081632653061,
+      "lower": 0.7355749044676134,
+      "upper": 0.8937489640418307,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "auprc": {
+      "value": 0.816541773732561,
+      "lower": 0.7214985763281403,
+      "upper": 0.8948955234331475,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "brier": {
+      "value": 0.16899717635372685,
+      "lower": 0.1418330663106032,
+      "upper": 0.1984359102302144,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "ece": {
+      "value": 0.17077294176863145,
+      "lower": 0.13444993605678396,
+      "upper": 0.2393130366019038,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "sensitivity": {
+      "value": 0.6530612244897959,
+      "lower": 0.517827380952381,
+      "upper": 0.7804878048780488,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "specificity": {
+      "value": 0.85,
+      "lower": 0.7682882644043832,
+      "upper": 0.9210600236546421,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "ppv": {
+      "value": 0.7272727272727273,
+      "lower": 0.5882033248081843,
+      "upper": 0.8541666666666666,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "npv": {
+      "value": 0.8,
+      "lower": 0.7111044176706828,
+      "upper": 0.8791208791208791,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "accuracy": {
+      "value": 0.7751937984496124,
+      "lower": 0.6976744186046512,
+      "upper": 0.8449612403100775,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "f1": {
+      "value": 0.6881720430107527,
+      "lower": 0.5681748035914703,
+      "upper": 0.7843137254901961,
+      "confidence": 0.95,
+      "replicates": 2000,
+      "valid_replicates": 2000,
+      "unit": "sample"
+    },
+    "n_samples": 129,
+    "n_patients": 129,
+    "prevalence": 0.3798449612403101,
+    "threshold": 0.4814538359642029
+  },
+  "selection": {
+    "monitor": "val/auroc",
+    "mode": "max",
+    "best_epoch": 11
+  }
+}
