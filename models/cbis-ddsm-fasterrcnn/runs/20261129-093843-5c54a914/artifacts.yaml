@@ -1,0 +1,5 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 173430807
+  sha256: 545e2a5b0509540b286dbc631676600c26101aeb3f5e24154f247db5f0a870b4
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/cbis-ddsm-fasterrcnn/20261129-093843-5c54a914/checkpoint.ckpt

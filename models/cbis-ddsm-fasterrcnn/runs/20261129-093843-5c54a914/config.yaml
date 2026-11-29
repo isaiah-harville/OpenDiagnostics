@@ -1,0 +1,186 @@
+# lightning.pytorch==2.6.6
+seed_everything: 0
+trainer:
+  accelerator: auto
+  strategy: auto
+  devices: auto
+  num_nodes: 1
+  precision: bf16-mixed
+  logger: null
+  callbacks:
+  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+    init_args:
+      logging_interval: epoch
+      log_momentum: false
+      log_weight_decay: false
+  fast_dev_run: false
+  max_epochs: 30
+  min_epochs: null
+  max_steps: -1
+  min_steps: null
+  max_time: null
+  limit_train_batches: null
+  limit_val_batches: null
+  limit_test_batches: null
+  limit_predict_batches: null
+  overfit_batches: 0.0
+  val_check_interval: null
+  check_val_every_n_epoch: 1
+  num_sanity_val_steps: 0
+  log_every_n_steps: 50
+  enable_checkpointing: null
+  enable_progress_bar: null
+  enable_model_summary: null
+  accumulate_grad_batches: 1
+  gradient_clip_val: null
+  gradient_clip_algorithm: null
+  deterministic: warn
+  benchmark: null
+  inference_mode: true
+  use_distributed_sampler: true
+  profiler: null
+  detect_anomaly: false
+  barebones: false
+  plugins: null
+  sync_batchnorm: false
+  reload_dataloaders_every_n_epochs: 0
+  default_root_dir: null
+  enable_autolog_hparams: true
+  model_registry: null
+model:
+  class_path: opendiagnostics.modules.ObjectDetector
+  init_args:
+    network:
+      class_path: torchvision.models.detection.fasterrcnn_resnet50_fpn_v2
+      init_args:
+        weights: null
+        progress: true
+        num_classes: 3
+        weights_backbone: IMAGENET1K_V1
+        trainable_backbone_layers: null
+        min_size: 1333
+        max_size: 2048
+        image_mean: null
+        image_std: null
+        rpn_pre_nms_top_n_train: 2000
+        rpn_pre_nms_top_n_test: 1000
+        rpn_post_nms_top_n_train: 2000
+        rpn_post_nms_top_n_test: 1000
+        rpn_nms_thresh: 0.7
+        rpn_fg_iou_thresh: 0.7
+        rpn_bg_iou_thresh: 0.3
+        rpn_batch_size_per_image: 256
+        rpn_positive_fraction: 0.5
+        rpn_score_thresh: 0.0
+        box_roi_pool: null
+        box_predictor: null
+        box_score_thresh: 0.05
+        box_nms_thresh: 0.5
+        box_detections_per_img: 100
+        box_fg_iou_thresh: 0.5
+        box_bg_iou_thresh: 0.5
+        box_batch_size_per_image: 512
+        box_positive_fraction: 0.25
+        bbox_reg_weights: null
+        size_divisible: 32
+        fixed_size: null
+data:
+  class_path: opendiagnostics.data.BoxManifestDataModule
+  init_args:
+    manifest: data/cbis-ddsm/manifest.csv
+    class_names:
+    - mass
+    - calcification
+    split_column: split
+    in_channels: 1
+    license: CC BY 3.0
+    citation: 'Lee RS et al. A curated mammography data set for use in computer-aided
+      detection and diagnosis research. Sci Data 4:170177, 2017. doi:10.1038/sdata.2017.177.
+      Data: doi:10.7937/K9/TCIA.2016.7O02S9CY'
+    split: kfold
+    fractions:
+    - 0.7
+    - 0.15
+    - 0.15
+    folds: 5
+    fold: 0
+    stratify: true
+    split_seed: 0
+    train_transforms:
+      class_path: torchvision.transforms.v2.Compose
+      init_args:
+        transforms:
+        - class_path: torchvision.transforms.v2.Resize
+          init_args:
+            size: 1333
+            interpolation: bilinear
+            max_size: 2048
+            antialias: true
+        - class_path: torchvision.transforms.v2.RGB
+        - class_path: torchvision.transforms.v2.RandomHorizontalFlip
+          init_args:
+            p: 0.5
+        - class_path: torchvision.transforms.v2.RandomVerticalFlip
+          init_args:
+            p: 0.5
+    eval_transforms:
+      class_path: torchvision.transforms.v2.Compose
+      init_args:
+        transforms:
+        - class_path: torchvision.transforms.v2.Resize
+          init_args:
+            size: 1333
+            interpolation: bilinear
+            max_size: 2048
+            antialias: true
+        - class_path: torchvision.transforms.v2.RGB
+    batch_size: 2
+    eval_batch_size: 4
+    num_workers: 4
+name: cbis-ddsm-fasterrcnn
+output_dir: runs
+notes: CBIS-DDSM masses and calcifications on full mammograms. Official test split;
+  validation is one of five patient-grouped folds of the official training split.
+eval:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  bootstrap_unit: patient
+  splits:
+  - val
+  - test
+checkpoint:
+  dirpath: null
+  filename: checkpoint
+  monitor: val/map_50
+  verbose: false
+  save_last: null
+  save_top_k: 1
+  save_on_exception: false
+  save_weights_only: true
+  mode: max
+  auto_insert_metric_name: false
+  every_n_train_steps: null
+  train_time_interval: null
+  every_n_epochs: null
+  save_on_train_epoch_end: null
+  enable_version_counter: false
+optimizer:
+  class_path: torch.optim.SGD
+  init_args:
+    lr: 0.0025
+    momentum: 0.9
+    dampening: 0.0
+    weight_decay: 0.0001
+    nesterov: false
+    maximize: false
+    foreach: null
+    differentiable: false
+    fused: null
+lr_scheduler:
+  class_path: torch.optim.lr_scheduler.CosineAnnealingLR
+  init_args:
+    T_max: 30
+    eta_min: 0.0
+    last_epoch: -1
+ckpt_path: null
+weights_only: null
