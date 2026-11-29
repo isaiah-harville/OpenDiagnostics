@@ -25,9 +25,8 @@ let { data }: { data: PageData } = $props();
     Our papers
   </h2>
   <p class="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-foreground-muted">
-    Drafts in IEEE conference format on the models whose test AUROC interval lies above every
-    published result we could source. Each reports one training run, and every number in it comes
-    from that run's public files.
+    Drafts in IEEE conference format, on results that beat every published value we could source.
+    Every number in a paper comes from its runs' public files.
   </p>
 
   {#if data.papers.length === 0}
