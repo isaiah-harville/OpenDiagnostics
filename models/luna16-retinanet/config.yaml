@@ -13,7 +13,7 @@ trainer:
   accelerator: auto
   precision: bf16-mixed
   deterministic: warn
-  max_epochs: 100
+  max_epochs: 40
   check_val_every_n_epoch: 5
   accumulate_grad_batches: 2
 model:
@@ -69,6 +69,6 @@ optimizer:
   init_args: {lr: 0.01, momentum: 0.9, weight_decay: 3.0e-5, nesterov: true}
 lr_scheduler:
   class_path: torch.optim.lr_scheduler.CosineAnnealingLR
-  init_args: {T_max: 100}
+  init_args: {T_max: 40}
 checkpoint: {monitor: val/cpm}
 eval: {bootstrap_samples: 2000}
