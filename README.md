@@ -44,19 +44,19 @@ Outside uv, `pip install .` takes torch from PyPI as usual.
 
 ## Train
 
-Every MedMNIST 2D subset has a project under `models/` with a recipe for one 12 GB GPU:
+Eight MedMNIST 2D subsets have a project under `models/` with a recipe for one 12 GB GPU:
 ConvNeXt-S pretrained on ImageNet-22k, fine-tuned at 224 px with bf16 and EMA. MedMNIST is
 open and needs no account; the first run downloads the subset from Zenodo and checks its
-MD5. At 224 px the twelve subsets need about 50 GB of disk once unpacked.
+MD5.
 
 ```bash
-uv run opendiagnostics fit -c models/pneumoniamnist-convnext/config.yaml
+uv run opendiagnostics fit -c models/breastmnist-convnext/config.yaml
 ```
 
 Override any value from the command line:
 
 ```bash
-uv run opendiagnostics fit -c models/pneumoniamnist-convnext/config.yaml --trainer.max_epochs=2
+uv run opendiagnostics fit -c models/breastmnist-convnext/config.yaml --trainer.max_epochs=2
 ```
 
 Each run writes `runs/<name>/<timestamp>-<commit>/`, which holds `metrics.json` (with
@@ -64,7 +64,7 @@ CIs), `run.json` (provenance), `splits.json`, `metrics.csv`, per-sample predicti
 figures, and the best checkpoint. To re-score a finished run:
 
 ```bash
-uv run opendiagnostics evaluate runs/pneumoniamnist-convnext/<run>
+uv run opendiagnostics evaluate runs/breastmnist-convnext/<run>
 ```
 
 The recipes are generated: edit `scripts/medmnist_recipes.py`, then run

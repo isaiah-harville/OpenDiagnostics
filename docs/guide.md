@@ -19,15 +19,15 @@ An experiment is one `LightningCLI` YAML file. Components are named by import pa
 `uv run opendiagnostics fit --print_config` prints a full config with the defaults.
 
 ```yaml
-name: pneumoniamnist-convnext
+name: breastmnist-convnext
 seed_everything: 0
 trainer:
   precision: bf16-mixed
   deterministic: warn            # true on CPU; some CUDA kernels have no deterministic version
-  max_epochs: 40
+  max_epochs: 80
   callbacks:
     - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
-      init_args: {decay: 0.998}
+      init_args: {decay: 0.986}
 model:
   class_path: opendiagnostics.modules.ImageClassifier
   init_args:
@@ -39,7 +39,7 @@ model:
 data:
   class_path: opendiagnostics.data.MedMNISTDataModule
   init_args:
-    flag: pneumoniamnist
+    flag: breastmnist
     size: 224
     split: predefined            # or patient, with fractions: [0.7, 0.15, 0.15]
     batch_size: 64
@@ -51,7 +51,7 @@ optimizer:
   init_args: {lr: 1.0e-4, weight_decay: 0.05}
 lr_scheduler:
   class_path: torch.optim.lr_scheduler.CosineAnnealingLR
-  init_args: {T_max: 40}
+  init_args: {T_max: 80}
 checkpoint: {monitor: val/auroc, mode: max}
 eval: {bootstrap_samples: 2000, bootstrap_unit: patient}
 ```
@@ -62,7 +62,7 @@ multiclass, one per label for multilabel. A mismatch stops the run at the first 
 ## Train
 
 ```bash
-uv run opendiagnostics fit -c models/pneumoniamnist-convnext/config.yaml
+uv run opendiagnostics fit -c models/breastmnist-convnext/config.yaml
 ```
 
 Override any value on the command line, for example `--trainer.max_epochs=2` or
@@ -127,7 +127,7 @@ Commit first, then train, so that the commit reproduces the run. Then publish th
 its model project and rebuild the notebook:
 
 ```bash
-uv run opendiagnostics publish runs/pneumoniamnist-convnext/<run> models/pneumoniamnist-convnext
+uv run opendiagnostics publish runs/breastmnist-convnext/<run> models/breastmnist-convnext
 uv run opendiagnostics notebook
 uv run zensical serve
 ```

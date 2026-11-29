@@ -3,8 +3,9 @@ published value, so the paper can say how TissueMNIST was picked from the twelve
 
     uv run python -I papers/tissuemnist/analysis/recipe_subsets.py
 
-Reads models/*-convnext/ projects written by scripts/medmnist_recipes.py and writes
-generated/tables/subsets.tex and generated/subsets.tex (macros).
+Reads the models/*-convnext/ and models/_archive/*-convnext/ projects written by
+scripts/medmnist_recipes.py, and writes generated/tables/subsets.tex and
+generated/subsets.tex (macros).
 """
 
 from __future__ import annotations
@@ -29,7 +30,9 @@ def display(flag: str) -> str:
 
 def rows() -> list[dict]:
     out = []
-    for config in sorted(ROOT.glob("models/*-convnext/config.yaml")):
+    configs = [*ROOT.glob("models/*-convnext/config.yaml")]
+    configs += ROOT.glob("models/_archive/*-convnext/config.yaml")
+    for config in sorted(configs, key=lambda c: c.parent.name):
         if MARKER not in config.read_text():
             continue
         project = config.parent

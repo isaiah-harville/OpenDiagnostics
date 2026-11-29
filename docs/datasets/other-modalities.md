@@ -549,10 +549,6 @@ Modality, task and counts come from the paper's Table 2 (PMC9852451), with code 
 | Subset | Source | Modality | Task | Train / Val / Test | Declared | Source license (URL) |
 |---|---|---|---|---|---|---|
 | PathMNIST | NCT-CRC-HE-100K + CRC-VAL-HE-7K (Kather 2019) | Colon pathology | multi-class (9) | 89,996 / 10,004 / 7,180 | CC BY 4.0 | CC BY 4.0 (https://zenodo.org/records/1214456) |
-| ChestMNIST | NIH ChestX-ray14 (Wang 2017) | Chest X-ray | multi-label (14) | 78,468 / 11,219 / 22,433 | CC BY 4.0 | not stated on https://nihcc.app.box.com/v/ChestXray-NIHCC (JS-only page; could not verify) |
-| DermaMNIST | HAM10000 (Tschandl 2018) | Dermatoscope | multi-class (7) | 7,007 / 1,003 / 2,005 | **CC BY-NC 4.0** | CC BY-NC 4.0 (Harvard Dataverse, above) |
-| OCTMNIST | Kermany 2018 | Retinal OCT | multi-class (4) | 97,477 / 10,832 / 1,000 | CC BY 4.0 | CC BY 4.0 (https://data.mendeley.com/datasets/rscbjbr9sj/3) |
-| PneumoniaMNIST | Kermany 2018 | Pediatric chest X-ray | binary | 4,708 / 524 / 624 | CC BY 4.0 | CC BY 4.0 (same Mendeley record) |
 | RetinaMNIST | DeepDRiD (ISBI 2020) | Fundus | ordinal regression (5) | 1,080 / 120 / 400 | CC BY 4.0 | **CC BY-SA 4.0** (LICENSE in https://github.com/deepdrdoc/DeepDRiD) — conflicts |
 | BreastMNIST | BUSI (Al-Dhabyani 2020) | Breast ultrasound | binary | 546 / 78 / 156 | CC BY 4.0 | not stated on https://scholar.cu.edu.eg/?q=afahmy/pages/dataset (behind reCAPTCHA) or in the Data in Brief article (PMC6906728; only the article is CC BY) |
 | BloodMNIST | Acevedo 2020 | Blood-cell microscopy | multi-class (8) | 11,959 / 1,712 / 3,421 | CC BY 4.0 | CC BY 4.0 (https://data.mendeley.com/datasets/snkd93bnjr/1) |
@@ -567,13 +563,15 @@ Modality, task and counts come from the paper's Table 2 (PMC9852451), with code 
 | VesselMNIST3D | IntrA (Yang 2020) | Shape from brain MRA | binary | 1,335 / 192 / 382 (code: 191 val) | CC BY 4.0 | not stated on https://github.com/intra3d2019/IntrA |
 | SynapseMNIST3D | new (MedMNIST authors) | Electron microscopy | binary | 1,230 / 177 / 352 | CC BY 4.0 | MedMNIST's own statement only |
 
+ChestMNIST, DermaMNIST, OCTMNIST and PneumoniaMNIST are left out: they are low-resolution copies of NIH ChestX-ray14, HAM10000 and the Kermany OCT and chest X-ray sets, which we use at full resolution.
+
 **Practical reading:**
 
 - For a project that must stay commercially usable, do not assume CC BY 4.0 for these subsets:
-    - DermaMNIST, the Organ* subsets and FractureMNIST3D are NC.
+    - The Organ* subsets and FractureMNIST3D are NC.
     - RetinaMNIST is SA.
-    - ChestMNIST, BreastMNIST and VesselMNIST3D have unverified source terms.
-- PathMNIST, OCTMNIST, PneumoniaMNIST, BloodMNIST, TissueMNIST, NoduleMNIST3D, AdrenalMNIST3D and SynapseMNIST3D have permissive sources. TissueMNIST and NoduleMNIST3D sources are CC BY 3.0, and NoduleMNIST3D also carries the TCIA policy.
+    - BreastMNIST and VesselMNIST3D have unverified source terms.
+- PathMNIST, BloodMNIST, TissueMNIST, NoduleMNIST3D, AdrenalMNIST3D and SynapseMNIST3D have permissive sources. TissueMNIST and NoduleMNIST3D sources are CC BY 3.0, and NoduleMNIST3D also carries the TCIA policy.
 
 ---
 

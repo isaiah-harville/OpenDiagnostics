@@ -38,10 +38,6 @@ GRAY = ([0.449], [0.226])
 # subset: (epochs, flips are label-preserving)
 RECIPES: dict[str, tuple[int, bool]] = {
     "pathmnist": (10, True),
-    "chestmnist": (10, False),
-    "dermamnist": (40, True),
-    "octmnist": (10, True),
-    "pneumoniamnist": (40, False),
     "retinamnist": (60, True),
     "breastmnist": (80, True),
     "bloodmnist": (30, True),

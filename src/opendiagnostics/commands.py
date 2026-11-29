@@ -149,7 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
     publish = sub.add_parser("publish", help="copy a finished run into a model project")
     publish.add_argument("run_dir", type=Path)
     publish.add_argument(
-        "project", type=Path, help="model project, e.g. models/pneumoniamnist-convnext"
+        "project", type=Path, help="model project, e.g. models/breastmnist-convnext"
     )
     publish.add_argument(
         "--no-predictions",

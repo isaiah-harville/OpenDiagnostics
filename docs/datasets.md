@@ -21,18 +21,14 @@ All of these are [MedMNIST v2](datasets/other-modalities.md#medmnist-v2-medmnist
   directly and checks each against the published MD5, so it needs no `medmnist` package.
 * **License caveat:** MedMNIST declares every subset CC BY 4.0, except DermaMNIST
   (CC BY-NC 4.0). Several source datasets are stricter: RetinaMNIST's source is CC BY-SA
-  4.0, and the Organ\* and FractureMNIST3D sources are non-commercial. PneumoniaMNIST,
-  the worked example here, comes from a CC BY 4.0 source (Kermany et al.), so the two
-  agree. See the [per-subset table](datasets/other-modalities.md#subsets).
+  4.0, and the Organ\* and FractureMNIST3D sources are non-commercial. See the
+  [per-subset table](datasets/other-modalities.md#subsets).
 * **No patient IDs:** the files carry none, so leakage cannot be checked. Treat MedMNIST
   results as pipeline benchmarks.
 
 ## To do
 
-Datasets without a published model yet. The full-resolution sources of several MedMNIST
-subsets are here too: NIH ChestX-ray14 (ChestMNIST), Kermany OCT and pediatric chest X-ray
-(OCTMNIST, PneumoniaMNIST), and HAM10000 (DermaMNIST). Their MedMNIST versions are done;
-the full-resolution data, with patient-level splits, is not.
+Datasets without a published model yet.
 
 ### Next up
 
@@ -59,8 +55,7 @@ We ranked candidates on five criteria, in order:
 2. **Kermany OCT, then the full-resolution pediatric chest X-rays.**
    * CC BY 4.0, open, patient IDs in the filenames, and labels from tiered expert graders.
    * The OCT test set is patient-independent from training.
-   * It extends the PneumoniaMNIST example to full resolution and patient-level splits.
-     The official test set is small (1,000 images, balanced), so add a patient-level
+   * The official test set is small (1,000 images, balanced), so add a patient-level
      split of the training data for tighter intervals.
 3. **CheXpert, as external validation for model 1.**
    * Its radiologist-consensus validation and test sets (200 and 500 studies) are the
@@ -197,7 +192,6 @@ numbers incomparable.
 
 | Benchmark | Metric | Best published | By | Test labels public |
 |---|---|---|---|---|
-| PneumoniaMNIST | test AUC / ACC | 0.997 / 0.966 (preprint); 0.995 / 0.961 (MedViT-S); 0.9892 / 0.9156 (mean of 3 seeds) | C-Mixer; MedViT-S; MedMNIST+ DINO ViT-B | yes |
 | NIH ChestX-ray14, official split | mean AUROC, 14 findings | 0.833 (self-reported), 0.828 (rerun by another group) | EVA-X-S | yes |
 | CheXpert, radiologist test set | mean AUROC, 5 findings | 0.930 (ensemble) | DeepAUC-v1 | yes, competition closed |
 | RSNA Pneumonia | Kaggle private mAP | 0.25475 | Ian Pan and Alexandre Cadrin | late submissions on Kaggle |

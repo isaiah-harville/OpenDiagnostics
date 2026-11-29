@@ -110,7 +110,7 @@ class ConcatSplits:
 
 
 class MedMNISTDataModule(MedicalDataModule):
-    """One MedMNIST subset (``flag``, e.g. ``pneumoniamnist``) at ``size`` 28, 64, 128, or 224.
+    """One MedMNIST subset (``flag``, e.g. ``breastmnist``) at ``size`` 28, 64, 128, or 224.
 
     3D subsets have ``size`` 28 or 64. ``root`` defaults to the package's ``~/.medmnist``.
     ``variant`` names a corrected release in ``VARIANTS`` to read instead of the original, for

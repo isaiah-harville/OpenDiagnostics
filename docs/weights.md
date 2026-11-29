@@ -37,7 +37,7 @@ from pathlib import Path
 import torch
 from opendiagnostics.cli import load_run
 
-folder = Path("pneumoniamnist-convnext")  # holds config.yaml and checkpoint.ckpt
+folder = Path("breastmnist-convnext")  # holds config.yaml and checkpoint.ckpt
 model = load_run(folder, with_data=False).model
 state = torch.load(folder / "checkpoint.ckpt", map_location="cpu", weights_only=True)
 model.load_state_dict(state["state_dict"])
@@ -48,7 +48,7 @@ model.eval()
 
 Weights are published for every dataset, whatever its license; that is the maintainer's
 decision. Each run records its dataset's license, and the weights should be used within it:
-DermaMNIST is CC BY-NC 4.0, for example, so its weights are for non-commercial use. Example
+HAM10000 is CC BY-NC 4.0, for example, so its weights are for non-commercial use. Example
 test images are different: they are published only when the dataset's license allows sharing
 its images (`OPEN_LICENSES` in `publish.py`).
 

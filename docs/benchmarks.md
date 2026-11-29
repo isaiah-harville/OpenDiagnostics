@@ -12,61 +12,39 @@ Three warnings apply to every section:
 
 ---
 
-### 1. MedMNIST v2: PneumoniaMNIST (also ChestMNIST and BreastMNIST)
+### 1. MedMNIST v2: BreastMNIST
 
-**Metric and split.** Test-set AUC and ACC on the official `train/val/test` arrays in the `.npz` files.
-
-- **PneumoniaMNIST:** binary (pneumonia vs normal), 4,708 / 524 / 624 images. The source is Kermany's pediatric CXR set. The authors split the source training set 9:1 into train and val and use the source test set as test. Images are center-cropped and resized to 28×28. ([MedMNIST v2, arXiv 2110.14795](https://arxiv.org/abs/2110.14795))
-- **ChestMNIST:** multi-label over 14 findings, 78,468 / 11,219 / 22,433 images. It uses "the official data split" of NIH ChestX-ray14. ([arXiv 2110.14795](https://arxiv.org/abs/2110.14795))
-- **BreastMNIST:** 780 breast ultrasound images. Normal and benign are merged against malignant to make a binary task, split 7:1:2 into 546 / 78 / 156. ([arXiv 2110.14795](https://arxiv.org/abs/2110.14795))
+**Metric and split.** Test-set AUC and ACC on the official `train/val/test` arrays in the `.npz` files. BreastMNIST has 780 breast ultrasound images. Normal and benign are merged against malignant to make a binary task, split 7:1:2 into 546 / 78 / 156. ([MedMNIST v2, arXiv 2110.14795](https://arxiv.org/abs/2110.14795))
 
 **MedMNIST v2 paper, Table 3** (Yang et al., Sci Data 2023). I read these values on the arXiv copy and on [medmnist.com](https://medmnist.com/), and the two match. nature.com redirected to a login page and I could not read it.
 
-| Method | Pneumonia AUC / ACC | Chest AUC / ACC | Breast AUC / ACC |
-|---|---|---|---|
-| ResNet-18 (28) | 0.944 / 0.854 | 0.768 / 0.947 | 0.901 / 0.863 |
-| ResNet-18 (224) | 0.956 / 0.864 | 0.773 / 0.947 | 0.891 / 0.833 |
-| ResNet-50 (28) | 0.948 / 0.854 | 0.769 / 0.947 | 0.857 / 0.812 |
-| ResNet-50 (224) | 0.962 / 0.884 | 0.773 / 0.948 | 0.866 / 0.842 |
-| auto-sklearn | 0.942 / 0.855 | 0.649 / 0.779 | 0.836 / 0.803 |
-| AutoKeras | 0.947 / 0.878 | 0.742 / 0.937 | 0.871 / 0.831 |
-| Google AutoML Vision | **0.991 / 0.946** | **0.778 / 0.948** | **0.919 / 0.861** |
+| Method | Breast AUC / ACC |
+|---|---|
+| ResNet-18 (28) | 0.901 / 0.863 |
+| ResNet-18 (224) | 0.891 / 0.833 |
+| ResNet-50 (28) | 0.857 / 0.812 |
+| ResNet-50 (224) | 0.866 / 0.842 |
+| auto-sklearn | 0.836 / 0.803 |
+| AutoKeras | 0.871 / 0.831 |
+| Google AutoML Vision | **0.919 / 0.861** |
 
 Source: [arXiv 2110.14795, Table 3](https://arxiv.org/abs/2110.14795) and [medmnist.com](https://medmnist.com/). In this table, "224" means the 28×28 image upsampled to 224 ("resized from 28"), not a native 224 image.
 
-**MedMNIST+ (Doerrich et al., arXiv 2404.15786 v3).** Native 28, 64, 128 and 224 images. Each value is the mean ± std over 3 seeds, with ACC at a fixed 0.5 threshold. Every resolution is zero-padded to 224×224, not interpolated. Training runs 100 epochs with early stopping on val. ([arXiv 2404.15786](https://arxiv.org/abs/2404.15786))
-
-- **PneumoniaMNIST, best overall:** DINO ViT-B/16 linear probe at 224 reaches AUC 98.92±0.08 and ACC 91.56±0.27. The best end-to-end model is VGG16 at 64, with AUC 98.69±0.16. ([arXiv 2404.15786, supplementary PneumoniaMNIST table](https://arxiv.org/abs/2404.15786))
-- **ChestMNIST, best AUC:** DenseNet-121 end-to-end at 224 reaches 82.22±0.14. ACC sits near 94.7–94.8 for every model. ([Supp. Table S3](https://arxiv.org/abs/2404.15786))
-- **BreastMNIST, best AUC:** AlexNet end-to-end at 128 reaches 93.97±1.36 with ACC 90.60±1.09. ([Supp. Table S2](https://arxiv.org/abs/2404.15786))
+**MedMNIST+ (Doerrich et al., arXiv 2404.15786 v3).** Native 28, 64, 128 and 224 images. Each value is the mean ± std over 3 seeds, with ACC at a fixed 0.5 threshold. Every resolution is zero-padded to 224×224, not interpolated. Training runs 100 epochs with early stopping on val. The best BreastMNIST AUC is AlexNet end-to-end at 128, 93.97±1.36 with ACC 90.60±1.09. ([Supp. Table S2](https://arxiv.org/abs/2404.15786))
 
 **Later papers with higher numbers** (single runs, 28→224 upsampled or 28 native, not peer-comparable to MedMNIST+):
 
-- **MedViT-S (224)** (Manzari et al., arXiv 2302.09462, Table 3; the images are "first resized to a size of 224 x 224"):
-    - PneumoniaMNIST: AUC 0.995 / ACC 0.961
-    - ChestMNIST: MedViT-L reaches 0.805 / 0.959
-    - BreastMNIST: MedViT-S reaches 0.938 / 0.897
+- **MedViT-S (224)** (Manzari et al., arXiv 2302.09462, Table 3; the images are "first resized to a size of 224 x 224"): 0.938 / 0.897. ([arXiv 2302.09462](https://arxiv.org/abs/2302.09462))
+- **C-Mixer** (Zheng & Jia, arXiv 2304.10054, Table II; an arXiv preprint, 28×28, self-supervised pre-training on the training set): 0.939 / 0.899. The paper says fine-tuning "does not use the data augmentation scheme or early-stopping strategy", and it does not say how the checkpoint was chosen. ([arXiv 2304.10054](https://arxiv.org/abs/2304.10054))
 
-    Source: [arXiv 2302.09462](https://arxiv.org/abs/2302.09462)
-- **C-Mixer** (Zheng & Jia, arXiv 2304.10054, Table II; an arXiv preprint, 28×28, self-supervised pre-training on the training set):
-    - PneumoniaMNIST: AUC 0.997 / ACC 0.966
-    - ChestMNIST: 0.822 / 0.963
-    - BreastMNIST: 0.939 / 0.899
-
-    This is the highest PneumoniaMNIST number I found. The paper says fine-tuning "does not use the data augmentation scheme or early-stopping strategy", and it does not say how the checkpoint was chosen. Its ResNet baseline rows differ from the MedMNIST v2 table (for example, ResNet-18 (28) PneumoniaMNIST 0.957 / 0.843). ([arXiv 2304.10054](https://arxiv.org/abs/2304.10054))
-
-**Bar to beat.**
-- PneumoniaMNIST: AUC 0.997 / ACC 0.966 (C-Mixer, preprint). The peer-reviewed bar is 0.995 / 0.961 (MedViT-S). With multi-seed rigor, the bar is 98.92 / 91.56 (MedMNIST+).
-- ChestMNIST AUC: 0.822, held by both C-Mixer and MedMNIST+ DenseNet-121 at 224.
-- BreastMNIST AUC: 0.939 (C-Mixer) or 93.97 (MedMNIST+ AlexNet at 128).
+**Bar to beat.** AUC 0.939 (C-Mixer) or 93.97 (MedMNIST+ AlexNet at 128).
 
 **Reproducible locally?** Yes. Test labels ship in the `.npz` files.
 
 **Pitfalls.**
 - **Image size.** State "28", "28 upsampled to 224" or "native 224 (MedMNIST+)". The three give different results, and MedMNIST+ zero-pads where others interpolate.
-- **ChestMNIST ACC means almost nothing.** It is per-label accuracy on a heavily negative label matrix, so every model scores about 0.947. Report AUC.
-- **Variance.** BreastMNIST has 156 test images and PneumoniaMNIST has 624. A one-seed gain of 0.5 ACC points is within seed noise; MedMNIST+ stds reach 1–3 points. Report the mean ± std over at least 3 seeds and select checkpoints on val only.
-- **AutoML Vision.** Google AutoML Vision leads the v2 table on PneumoniaMNIST, so compare against it as well as against the ResNets.
+- **Variance.** BreastMNIST has 156 test images. A one-seed gain of 0.5 ACC points is within seed noise; MedMNIST+ stds reach 1–3 points. Report the mean ± std over at least 3 seeds and select checkpoints on val only.
+- **AutoML Vision.** Google AutoML Vision leads the v2 table, so compare against it as well as against the ResNets.
 
 ---
 

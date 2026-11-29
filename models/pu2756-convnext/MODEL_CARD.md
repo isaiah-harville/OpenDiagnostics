@@ -32,8 +32,8 @@ lesion-free scan and its false-positive rate in a real clinic is unknown.
 | fold1 to fold4 | 641 / 1,123 | 160 / 281 | 200 / 351 |
 
 ## Training
-Config: `config.yaml`, the `dermamnist-c-convnext` recipe. `convnext_small.fb_in22k_ft_in1k`
-from timm with one input channel (the images are grayscale with tinted overlays), drop path
+Config: `config.yaml`, the `dermamnist-c-convnext` recipe (now in `models/_archive/`).
+`convnext_small.fb_in22k_ft_in1k` from timm with one input channel (the images are grayscale with tinted overlays), drop path
 0.2, 224x224 px, AdamW (lr 1e-4, weight decay 0.05) with a cosine schedule over 40 epochs,
 batch 64, bf16, EMA weights, label smoothing 0.1. Augmentation: random resized crop (scale 0.7
 to 1) and horizontal flip; no vertical flip, since the probe is always at the top of the image.

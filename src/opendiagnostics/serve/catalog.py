@@ -53,9 +53,7 @@ DATASETS = {
     "vesselmnist3d": ScanType(
         "Brain vessel shape mask", "MR angiography", "Aneurysm or healthy vessel segment?"
     ),
-    "chestmnist": ScanType("Chest X-ray", "X-ray", "Which of 14 findings are present?"),
     "nih-chestxray14": ScanType("Chest X-ray", "X-ray", "Which of 14 findings are present?"),
-    "pneumoniamnist": ScanType("Pediatric chest X-ray", "X-ray", "Pneumonia or normal?"),
     "kermany-cxr": ScanType("Pediatric chest X-ray", "X-ray", "Pneumonia or normal?"),
     "cmmd": ScanType("Mammogram", "Mammography", "Malignant or benign?"),
     "pu2756": ScanType("Lung ultrasound, tumor", "Ultrasound", "Malignant or benign?"),
@@ -71,18 +69,9 @@ DATASETS = {
     ),
     "bloodmnist": ScanType("Blood cell", "Microscopy", "Which blood cell type?"),
     "tissuemnist": ScanType("Kidney cortex cells", "Microscopy", "Which kidney cell type?"),
-    "dermamnist": ScanType(
-        "Skin lesion photo", "Dermatoscopy", "Which type of skin lesion is this?"
-    ),
-    "dermamnist-c": ScanType(
-        "Skin lesion photo", "Dermatoscopy", "Which type of skin lesion is this?"
-    ),
     "ham10000": ScanType("Skin lesion photo", "Dermatoscopy", "Which type of skin lesion is this?"),
     "isic2019": ScanType("Skin lesion photo", "Dermatoscopy", "Which type of skin lesion is this?"),
     "isic2020": ScanType("Skin lesion photo", "Dermatoscopy", "Melanoma or not?"),
-    "octmnist": ScanType(
-        "Retinal OCT scan", "Optical coherence tomography", "Which retinal condition?"
-    ),
     "kermany-oct": ScanType(
         "Retinal OCT scan", "Optical coherence tomography", "Which retinal condition?"
     ),

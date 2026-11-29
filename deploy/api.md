@@ -17,7 +17,7 @@ One entry per servable model, in display order:
 ```json
 [
   {
-    "id": "pneumoniamnist-convnext",
+    "id": "kermany-cxr-convnext",
     "task": "classification",
     "scan_type": "Pediatric chest X-ray",
     "modality": "X-ray",
@@ -25,11 +25,11 @@ One entry per servable model, in display order:
     "question": "Pneumonia or normal?",
     "label_mode": "binary",
     "classes": ["normal", "pneumonia"],
-    "input": {"channels": 1, "size": 224, "dims": 2},
+    "input": {"channels": 1, "size": 448, "dims": 2},
     "accepts": {"formats": ["PNG", "JPEG", "TIFF", "DICOM"], "max_bytes": 99614720, "note": null},
-    "dataset": "PneumoniaMNIST (MedMNIST v2)",
+    "dataset": "CSVImageDataModule",
     "license": "CC BY 4.0",
-    "citation": "Yang, J. et al. ...",
+    "citation": "Kermany DS, Goldbaum M, Cai W, et al. ...",
     "run_id": "20261127-031500-abcd1234",
     "test_auroc": {"value": 0.97, "lower": 0.96, "upper": 0.98},
     "test_metric": {"name": "auroc", "value": 0.97, "lower": 0.96, "upper": 0.98},
@@ -58,7 +58,7 @@ One entry per servable model, in display order:
 Curated test images from the open dataset, with ground truth:
 
 ```json
-[{"sample_id": "01", "truth": "pneumonia", "image_url": "/models/pneumoniamnist-convnext/demo/01.png", "precomputed": false}]
+[{"sample_id": "01", "truth": "pneumonia", "image_url": "/models/kermany-cxr-convnext/demo/01.png", "precomputed": false}]
 ```
 
 `precomputed` is true for 3D detection and segmentation, whose demos return the published
@@ -72,7 +72,7 @@ The demo image as `image/png`.
 
 Runs a model on one demo sample or one upload.
 
-- **A demo sample:** a JSON body, `{"model": "pneumoniamnist-convnext", "sample_id": "01"}`.
+- **A demo sample:** a JSON body, `{"model": "kermany-cxr-convnext", "sample_id": "01"}`.
 - **An upload:** `multipart/form-data` with a `model` field and one `file` part holding the
   file's bytes. The file name is ignored; the format is read from the file's first bytes.
 
@@ -102,9 +102,9 @@ Errors:
 
 ```json
 {
-  "model": "pneumoniamnist-convnext",
+  "model": "kermany-cxr-convnext",
   "task": "classification",
-  "image": {"input_png": "data:image/png;base64,...", "overlay_png": "data:image/png;base64,...", "width": 224, "height": 224},
+  "image": {"input_png": "data:image/png;base64,...", "overlay_png": "data:image/png;base64,...", "width": 448, "height": 448},
   "slices": null,
   "classification": {
     "label_mode": "binary",
