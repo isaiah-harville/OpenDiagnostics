@@ -37,11 +37,13 @@ data:
     fold: 0
     batch_size: 2
     eval_batch_size: 4
-    num_workers: 8
+    num_workers: 4
     train_transforms:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
+        - class_path: torchvision.transforms.v2.Resize
+          init_args: {size: 1333, max_size: 2048}
         - class_path: torchvision.transforms.v2.RGB
         - class_path: torchvision.transforms.v2.RandomHorizontalFlip
         - class_path: torchvision.transforms.v2.RandomVerticalFlip
