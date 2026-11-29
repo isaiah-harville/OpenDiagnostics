@@ -1,0 +1,8 @@
+follows:
+- cite: lin2017focal
+  role: architecture
+  took: RetinaNet and its focal loss, as MONAI's 3D detection RetinaNet on a ResNet backbone, set
+    up as in MONAI's LUNA16 detection tutorial.
+- cite: setio2017luna16
+  role: dataset
+  took: The LUNA16 scans and nodule annotations.

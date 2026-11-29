@@ -8,8 +8,11 @@ models/<dataset>-<model>/
   config.yaml       the experiment; `uv run opendiagnostics fit -c models/<name>/config.yaml`
   MODEL_CARD.md     intended use, data, training, results with CIs, limitations
   baselines.yaml    published results on the same benchmark, with sources
+  method.yaml       the published works the model follows, and what it took from each
   runs/<run-id>/    published runs: small files in git; artifacts.yaml links the weights
 ```
+
+`references.yaml` here holds the full citation of every work a `method.yaml` names.
 
 The lab notebook (`uv run opendiagnostics notebook`, then `uv run zensical serve`) renders every
 project and run from these files.
@@ -27,7 +30,28 @@ project and run from these files.
    Use the official split whenever you compare with published results.
 4. Write `baselines.yaml` with the published numbers you mean to beat: same split, same
    metric, with a source for each. See [docs/design.md](../docs/design.md#beating-published-results).
-5. Check the dataset's license allows what you publish. Credentialed data (PhysioNet, for
+5. Write `method.yaml`: one entry for each work the model follows (its architecture, its
+   training recipe, its evaluation protocol, its dataset), with `cite` naming a key in
+   `references.yaml`, `role` (`architecture`, `recipe`, `protocol` or `dataset`), and `took`,
+   the specific thing taken from it. When the work reports a result on this benchmark, add
+   `result` with the `baseline` row of `baselines.yaml` that holds it, the `metric` to compare,
+   and the `difference` between its protocol and ours, if any. Add a new work to
+   `references.yaml` with its DOI or arXiv URL, and check it with
+   `uv run pytest -m network tests/test_methods.py`. `tests/test_methods.py` fails for a
+   servable project without a `method.yaml`, and the demo site's Papers page lists each served
+   model's entries under Replicated work:
+
+   ```yaml
+   follows:
+   - cite: yang2023medmnist
+     role: protocol
+     took: The official split and the official evaluator's AUROC definition.
+     result:
+       baseline: ResNet-18 (28 upscaled to 224)
+       metric: auroc
+       difference: They use 28 px images upscaled to 224 px; we use the native 224 px images.
+   ```
+6. Check the dataset's license allows what you publish. Credentialed data (PhysioNet, for
    example) may forbid sharing derived weights or per-image predictions. See
    [docs/datasets.md](../docs/datasets.md).
 

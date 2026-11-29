@@ -1,0 +1,8 @@
+follows:
+- cite: lin2017focal
+  role: architecture
+  took: RetinaNet and its focal loss, as MONAI's 3D detection RetinaNet on a ResNet backbone, set
+    up as in MONAI's LUNA16 detection tutorial.
+- cite: saha2018duke
+  role: dataset
+  took: The breast DCE-MRI exams and their tumour annotations.

@@ -1,0 +1,15 @@
+follows:
+- cite: isensee2021nnunet
+  role: recipe
+  took: 'nnU-Net''s 3D full-resolution defaults, where they fit a 12 GB GPU: its residual U-Net as
+    MONAI''s DynUNet, Dice plus cross-entropy loss, SGD with Nesterov momentum 0.99 and polynomial
+    decay, foreground-oversampled patches, and Gaussian-weighted sliding-window inference.'
+  result:
+    baseline: nnU-Net, configuration selected on cross-validation, official test set
+    metric: dice
+    difference: nnU-Net picked its configuration by cross-validation and was scored by the challenge
+      platform. Ours is one model with a fixed recipe, scored by our own Dice code on the same 100
+      test volumes.
+- cite: bernard2018acdc
+  role: dataset
+  took: The cine MRI volumes, the three structure labels and the official 50-patient test set.

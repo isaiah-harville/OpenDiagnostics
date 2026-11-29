@@ -1,0 +1,18 @@
+follows:
+- cite: tran2018r3d
+  role: architecture
+  took: The R3D-18 network with torchvision's Kinetics-400 weights, fine-tuned end to end; the volume's
+    depth plays the role of time.
+- cite: alshabi2021axial
+  role: protocol
+  took: 'The malignancy label: nodules marked by at least three readers, median rating below 3 benign
+    and above 3 malignant, median 3 dropped.'
+  result:
+    baseline: 3D Axial-Attention (32³, 1 mm), 10-fold CV
+    metric: auroc
+    difference: They use all 1,018 LIDC-IDRI scans, 32³ crops and 10-fold cross-validation that does
+      not say it keeps a patient's nodules in one fold. We use the 888 LUNA16 scans, 64³ crops and
+      one patient-level test split.
+- cite: armato2011lidc
+  role: dataset
+  took: The CT scans and the readers' nodule marks and malignancy ratings.

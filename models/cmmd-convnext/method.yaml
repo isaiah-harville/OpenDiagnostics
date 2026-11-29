@@ -1,0 +1,8 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    (convnext_small.fb_in22k_ft_in1k), fine-tuned end to end at 224 px.
+- cite: cui2021cmmd
+  role: dataset
+  took: The mammograms and their biopsy-confirmed benign or malignant labels.

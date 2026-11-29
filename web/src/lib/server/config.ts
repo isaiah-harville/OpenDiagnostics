@@ -22,8 +22,14 @@ export const papersDirSchema = z
   .optional()
   .transform((value) => value || '../papers');
 
+export const modelsDirSchema = z
+  .string()
+  .optional()
+  .transform((value) => value || '../models');
+
 export type Config = {
   apiUrl: string;
   allowUploads: boolean;
   papersDir: string;
+  modelsDir: string;
 };

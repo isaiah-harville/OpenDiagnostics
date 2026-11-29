@@ -1,0 +1,9 @@
+follows:
+- cite: isensee2021nnunet
+  role: recipe
+  took: 'nnU-Net''s 3D full-resolution defaults, where they fit a 12 GB GPU: its residual U-Net as
+    MONAI''s DynUNet, Dice plus cross-entropy loss, SGD with Nesterov momentum 0.99 and polynomial
+    decay, foreground-oversampled patches, and Gaussian-weighted sliding-window inference.'
+- cite: antonelli2022msd
+  role: dataset
+  took: The Decathlon's prostate images and labels.

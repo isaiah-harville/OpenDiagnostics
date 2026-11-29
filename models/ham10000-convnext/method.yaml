@@ -1,0 +1,17 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    at 384 px (convnext_small.fb_in22k_ft_in1k_384), fine-tuned end to end.
+- cite: codella2019isic2018
+  role: protocol
+  took: The ISIC 2018 Task 3 test set and its balanced multiclass accuracy.
+  result:
+    baseline: MetaOptima Technology Inc., top 10 models averaged (external data)
+    metric: balanced_accuracy
+    difference: The best entry averaged 10 models and trained on images beyond HAM10000. Ours is one
+      model trained on HAM10000 alone. The challenge scored 1,512 test images; we score those whose
+      ground truth Harvard Dataverse publishes.
+- cite: tschandl2018ham10000
+  role: dataset
+  took: The 10,015 training images and their diagnoses.

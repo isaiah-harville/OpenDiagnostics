@@ -1,0 +1,8 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    at 384 px (convnext_small.fb_in22k_ft_in1k_384), fine-tuned end to end.
+- cite: rotemberg2021isic2020
+  role: dataset
+  took: The ISIC 2020 images, patient IDs and melanoma labels.

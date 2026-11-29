@@ -1,5 +1,10 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
-import { allowUploadsSchema, apiUrlSchema, papersDirSchema } from './lib/server/config.ts';
+import {
+  allowUploadsSchema,
+  apiUrlSchema,
+  modelsDirSchema,
+  papersDirSchema,
+} from './lib/server/config.ts';
 
 export const variables = defineEnvVars({
   API_URL: {
@@ -10,6 +15,11 @@ export const variables = defineEnvVars({
     schema: papersDirSchema,
     description:
       'Folder of papers, one subfolder each with paper.yaml, the PDF, and preview.png. Defaults to ../papers, the repository folder, for local development.',
+  },
+  MODELS_DIR: {
+    schema: modelsDirSchema,
+    description:
+      'Folder of model projects, one subfolder each with method.yaml and baselines.yaml, beside references.yaml. Defaults to ../models, the repository folder, for local development.',
   },
   ALLOW_UPLOADS: {
     schema: allowUploadsSchema,

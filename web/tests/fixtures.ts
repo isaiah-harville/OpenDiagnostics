@@ -20,6 +20,7 @@ function model<T extends { id: string; classes: string[] }>(fields: T) {
     run_id: '20261127-031500-abcd1234',
     test_auroc: null,
     test_metric: null,
+    test_metrics: {},
     demo_count: 0,
     weights: null,
     ...fields,
@@ -39,6 +40,7 @@ export const modelsJson = [
     dataset: 'PneumoniaMNIST (MedMNIST v2)',
     test_auroc: auroc,
     test_metric: { name: 'auroc', ...auroc },
+    test_metrics: { auroc },
     demo_count: 4,
     weights: {
       url: 'https://diagnostics.harville.dev/opendiagnostics-weights/pneumoniamnist-convnext/20261127-031500-abcd1234/checkpoint.ckpt',

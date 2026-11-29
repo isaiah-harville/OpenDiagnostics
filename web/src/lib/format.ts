@@ -67,18 +67,48 @@ export const OVERLAY: Record<
 };
 
 const METRIC_NAMES: Record<string, string> = {
-  auroc: 'Test AUROC',
-  map_50: 'Test mAP@0.5',
-  cpm: 'Test CPM',
-  dice: 'Test Dice',
+  auroc: 'AUROC',
+  map_50: 'mAP@0.5',
+  cpm: 'CPM',
+  dice: 'Dice',
+  accuracy: 'accuracy',
+  balanced_accuracy: 'balanced accuracy',
 };
+
+export function metricName(name: string): string {
+  return METRIC_NAMES[name] ?? name;
+}
 
 export function formatMetric(metric: ModelSummary['testMetric']): { name: string; value: string } {
   if (metric === null) return { name: 'Test metric', value: 'Not measured' };
-  return {
-    name: METRIC_NAMES[metric.name] ?? `Test ${metric.name}`,
-    value: metric.value.toFixed(3),
-  };
+  return { name: `Test ${metricName(metric.name)}`, value: metric.value.toFixed(3) };
+}
+
+export function asSentence(text: string): string {
+  return /[.?!]$/.test(text) ? text : `${text}.`;
+}
+
+export function formatAuthors({ authors, etAl }: { authors: string[]; etAl: boolean }): string {
+  return etAl ? `${authors.join(', ')}, et al.` : `${authors.join(', ')}.`;
+}
+
+export function formatIdentifier(url: string): string {
+  if (url.startsWith('https://doi.org/')) return `doi:${url.slice('https://doi.org/'.length)}`;
+  return `arXiv:${url.slice('https://arxiv.org/abs/'.length)}`;
+}
+
+export type Interval = { value: number; lower: number; upper: number };
+
+export function formatInterval({ lower, upper }: Interval): string {
+  return `${lower.toFixed(3)} to ${upper.toFixed(3)}`;
+}
+
+/** Where a published value sits against our 95% interval. Neutral: for some metrics lower
+ * is better. */
+export function placement(theirs: number, ours: Interval): 'above' | 'inside' | 'below' {
+  if (theirs > ours.upper) return 'above';
+  if (theirs < ours.lower) return 'below';
+  return 'inside';
 }
 
 export type DatasetCredit = Pick<ModelSummary, 'dataset' | 'license' | 'citation'>;

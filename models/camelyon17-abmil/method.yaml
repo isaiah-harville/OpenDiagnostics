@@ -1,0 +1,14 @@
+follows:
+- cite: ilse2018abmil
+  role: architecture
+  took: Attention-based MIL pooling over a slide's tile features, as MONAI's MILModel in att mode.
+- cite: lu2021clam
+  role: recipe
+  took: 'The feature recipe: frozen ImageNet ResNet-50 layer-3 features of 256 px tissue tiles at
+    about 20x.'
+- cite: bandi2019camelyon17
+  role: dataset
+  took: The CAMELYON17 slides and their slide-level labels.
+- cite: litjens2018camelyon
+  role: dataset
+  took: The released CAMELYON slides and labels.

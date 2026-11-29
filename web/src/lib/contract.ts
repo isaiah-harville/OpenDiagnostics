@@ -47,6 +47,7 @@ export const modelSummarySchema = z
     run_id: z.string(),
     test_auroc: interval.nullable(),
     test_metric: interval.extend({ name: z.string() }).nullable(),
+    test_metrics: z.record(z.string(), interval).default({}),
     demo_count: z.number().int().nonnegative(),
     weights: z
       .object({
@@ -74,6 +75,7 @@ export const modelSummarySchema = z
     runId: m.run_id,
     testAuroc: m.test_auroc,
     testMetric: m.test_metric,
+    testMetrics: m.test_metrics,
     demoCount: m.demo_count,
     weights: m.weights,
   }));

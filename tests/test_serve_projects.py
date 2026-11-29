@@ -2,6 +2,7 @@
 config alone, with no dataset, no network and no checkpoint. A new project that would fail
 to load on the demo fails here instead."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -45,8 +46,14 @@ def test_every_servable_project_passes_the_servers_load_check(project):
 
 @pytest.mark.parametrize("run", PUBLISHED, ids=lambda r: f"{r.parent.parent.name}/{r.name}")
 def test_every_published_run_is_listed_by_the_server(run):
-    listing = load_listing(run)
-    assert listing.description["run_id"] == run.name
+    description = load_listing(run).description
+    assert description["run_id"] == run.name
+    json.dumps(description, allow_nan=False)
+    headline = description["test_metric"]
+    if headline is not None:
+        assert description["test_metrics"][headline["name"]] == {
+            k: headline[k] for k in ("value", "lower", "upper")
+        }
 
 
 def test_the_server_downloads_no_pretrained_weights():

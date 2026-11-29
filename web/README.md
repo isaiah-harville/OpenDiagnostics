@@ -49,15 +49,16 @@ Sivir declares a peer dependency on SvelteKit 2 but uses no SvelteKit API, so
 `src/lib/server/config.ts` when the server starts. A bad value stops the server with a message
 that says what to fix.
 
-| Variable                         | Required                                    | Default                                 | Meaning                                                                                                                       |
-| -------------------------------- | ------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `API_URL`                        | yes                                         |                                         | Base URL of the inference service, for example `http://localhost:8000`.                                                       |
-| `ALLOW_UPLOADS`                  | no                                          | `true`                                  | `false` hides the upload form and makes the upload action return 404.                                                         |
-| `PORT`                           | no                                          | `3000`                                  | Port the server listens on (adapter-node).                                                                                    |
-| `ORIGIN`                         | in production, unless the two below are set |                                         | Public URL of the site, for example `https://demo.example.org`. SvelteKit rejects form posts whose origin does not match.     |
-| `PROTOCOL_HEADER`, `HOST_HEADER` | instead of `ORIGIN`                         |                                         | Take the origin from each request, for a site served on several hosts behind a trusted proxy: `x-forwarded-proto` and `host`. |
-| `BODY_SIZE_LIMIT`                | no                                          | `96M` in the image                      | Largest request body. Keep it above the 95 MB upload limit.                                                                   |
-| `PAPERS_DIR`                     | no                                          | `../papers`; `/app/papers` in the image | Folder of papers shown on `/papers`: one subfolder each with `paper.yaml`, the PDF, and `preview.png`.                        |
+| Variable                         | Required                                    | Default                                 | Meaning                                                                                                                              |
+| -------------------------------- | ------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `API_URL`                        | yes                                         |                                         | Base URL of the inference service, for example `http://localhost:8000`.                                                              |
+| `ALLOW_UPLOADS`                  | no                                          | `true`                                  | `false` hides the upload form and makes the upload action return 404.                                                                |
+| `PORT`                           | no                                          | `3000`                                  | Port the server listens on (adapter-node).                                                                                           |
+| `ORIGIN`                         | in production, unless the two below are set |                                         | Public URL of the site, for example `https://demo.example.org`. SvelteKit rejects form posts whose origin does not match.            |
+| `PROTOCOL_HEADER`, `HOST_HEADER` | instead of `ORIGIN`                         |                                         | Take the origin from each request, for a site served on several hosts behind a trusted proxy: `x-forwarded-proto` and `host`.        |
+| `BODY_SIZE_LIMIT`                | no                                          | `96M` in the image                      | Largest request body. Keep it above the 95 MB upload limit.                                                                          |
+| `PAPERS_DIR`                     | no                                          | `../papers`; `/app/papers` in the image | Folder of papers shown on `/papers`: one subfolder each with `paper.yaml`, the PDF, and `preview.png`.                               |
+| `MODELS_DIR`                     | no                                          | `../models`; `/app/models` in the image | Folder of model projects for Replicated work on `/papers`: `references.yaml`, and each project's `method.yaml` and `baselines.yaml`. |
 
 ## Run locally
 
@@ -97,7 +98,9 @@ real value is read when the server starts.
 ## Container
 
 ```bash
-docker build --build-context papers=../papers -t opendiagnostics-web .
+rsync -a --prune-empty-dirs --include='*/' --include='references.yaml' --include='method.yaml' \
+  --include='baselines.yaml' --exclude='*' ../models/ /tmp/od-models/
+docker build --build-context papers=../papers --build-context models=/tmp/od-models -t opendiagnostics-web .
 docker run -p 3000:3000 -e API_URL=http://inference:8000 -e ORIGIN=http://localhost:3000 opendiagnostics-web
 ```
 

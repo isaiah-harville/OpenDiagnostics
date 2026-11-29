@@ -1,9 +1,7 @@
-import type { ModelSummary } from '#lib/contract.ts';
+export type CategoryGroup<T> = { category: string; models: T[] };
 
-export type CategoryGroup = { category: string; models: ModelSummary[] };
-
-export function groupByCategory(models: ModelSummary[]): CategoryGroup[] {
-  const groups = new Map<string, ModelSummary[]>();
+export function groupByCategory<T extends { category: string }>(models: T[]): CategoryGroup<T>[] {
+  const groups = new Map<string, T[]>();
   for (const model of models) {
     groups.set(model.category, [...(groups.get(model.category) ?? []), model]);
   }

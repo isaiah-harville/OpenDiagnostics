@@ -1,0 +1,17 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    (convnext_small.fb_in22k_ft_in1k), fine-tuned end to end at 224 px.
+- cite: yang2023medmnist
+  role: protocol
+  took: The official split and the official evaluator's AUROC and accuracy definitions.
+  result:
+    baseline: ResNet-18 (28 upscaled to 224)
+    metric: auroc
+    difference: MedMNIST v2 trained a ResNet-18 on 28 px images upscaled to 224 px and reports a mean
+      of at least 3 trials. We fine-tune a pretrained ConvNeXt-S on the native 224 px MedMNIST+ images
+      and report one run.
+- cite: kather2019crc
+  role: dataset
+  took: The source images and labels behind PathMNIST.

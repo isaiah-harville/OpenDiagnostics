@@ -33,6 +33,10 @@ One entry per servable model, in display order:
     "run_id": "20261127-031500-abcd1234",
     "test_auroc": {"value": 0.97, "lower": 0.96, "upper": 0.98},
     "test_metric": {"name": "auroc", "value": 0.97, "lower": 0.96, "upper": 0.98},
+    "test_metrics": {
+      "auroc": {"value": 0.97, "lower": 0.96, "upper": 0.98},
+      "accuracy": {"value": 0.92, "lower": 0.90, "upper": 0.94}
+    },
     "demo_count": 8,
     "weights": {"url": "https://diagnostics.harville.dev/opendiagnostics-weights/...", "bytes": 200123456, "sha256": "9f2c..."}
   }
@@ -50,6 +54,10 @@ One entry per servable model, in display order:
   classifiers, `map_50` for 2D detectors, `cpm` for 3D detectors, `dice` for segmentation.
   `test_auroc` is the same for classifiers and `null` otherwise. Either is `null` when the
   run has no test metrics.
+- `test_metrics` holds every whole-test-set metric in the run's `metrics.json` with a finite
+  bootstrap interval, by its name there (`auroc`, `accuracy`, `balanced_accuracy`, `dice`, and
+  so on). Per-class metrics are left out. The site's Papers page compares these with
+  published results.
 - Models come sorted by `category`, the group of imaging types the site lists them under.
 - `weights` is the public download of the served checkpoint.
 

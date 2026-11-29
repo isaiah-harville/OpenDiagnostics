@@ -1,0 +1,8 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    (convnext_small.fb_in22k_ft_in1k), fine-tuned end to end at 224 px.
+- cite: jiang2026pu2756
+  role: dataset
+  took: The lung ultrasound images and their benign or malignant labels.

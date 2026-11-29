@@ -54,6 +54,7 @@ describe('createApiClient', () => {
       runId: '20261127-031500-abcd1234',
       testAuroc: { value: 0.97, lower: 0.96, upper: 0.98 },
       testMetric: { name: 'auroc', value: 0.97, lower: 0.96, upper: 0.98 },
+      testMetrics: { auroc: { value: 0.97, lower: 0.96, upper: 0.98 } },
       demoCount: 4,
       weights: modelsJson[0]?.weights,
     });

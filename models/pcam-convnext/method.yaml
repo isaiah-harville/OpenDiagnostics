@@ -1,0 +1,16 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    (convnext_small.fb_in22k_ft_in1k), fine-tuned end to end at 224 px.
+- cite: veeling2018pcam
+  role: dataset
+  took: The PatchCamelyon patches, labels and official split.
+  result:
+    baseline: P4M-DenseNet (119K weights)
+    metric: auroc
+    difference: They train a small rotation-equivariant DenseNet on the native 96 px patches. We fine-tune
+      a pretrained ConvNeXt-S on patches upsampled to 224 px.
+- cite: ehteshamibejnordi2017camelyon16
+  role: dataset
+  took: The CAMELYON16 slides the patches were cut from.

@@ -1,0 +1,14 @@
+follows:
+- cite: liu2022convnext
+  role: architecture
+  took: The ConvNeXt-S network with timm's ImageNet-22k pretrained, ImageNet-1k fine-tuned weights
+    at 384 px (convnext_small.fb_in22k_ft_in1k_384), fine-tuned end to end.
+- cite: tschandl2018ham10000
+  role: dataset
+  took: The HAM10000 part of the ISIC 2019 training data.
+- cite: codella2017isic
+  role: dataset
+  took: The ISIC challenge images that ISIC 2019 cites this paper for.
+- cite: hernandezperez2024bcn20000
+  role: dataset
+  took: The BCN20000 part of the ISIC 2019 training data.

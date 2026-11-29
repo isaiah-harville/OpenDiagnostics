@@ -38,7 +38,7 @@ trains nothing. On an NVIDIA machine, use `--extra cu132` instead of `--extra cp
 | Path | Owns |
 |---|---|
 | `src/opendiagnostics/` | the pipeline: LightningCLI (`cli.py`), data modules (`data/`), Lightning modules (`modules/`), evaluation, metrics, publish, notebook |
-| `models/<name>/` | one model on one benchmark: `config.yaml`, `MODEL_CARD.md`, `baselines.yaml`, `runs/<run-id>/` |
+| `models/<name>/` | one model on one benchmark: `config.yaml`, `MODEL_CARD.md`, `baselines.yaml`, `method.yaml` (the published work it follows, cited from `models/references.yaml`), `runs/<run-id>/` |
 | `configs/smoke/` | seconds-long configs on generated data |
 | `scripts/` | generators; `medmnist_recipes.py` writes the `models/*-convnext/config.yaml` files |
 | `docs/` | design, dataset survey, site home page; `docs/notebook/` is generated and ignored |

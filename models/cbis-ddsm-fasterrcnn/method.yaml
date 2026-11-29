@@ -1,0 +1,11 @@
+follows:
+- cite: ren2015fasterrcnn
+  role: architecture
+  took: 'The Faster R-CNN detector: a region proposal network and a box head on shared features.'
+- cite: li2021benchmarking
+  role: architecture
+  took: The improved Faster R-CNN design that torchvision builds as fasterrcnn_resnet50_fpn_v2, on
+    an ImageNet-pretrained ResNet-50 FPN backbone.
+- cite: lee2017cbisddsm
+  role: dataset
+  took: The mammograms, the mass and calcification ROI masks, and the official test split.

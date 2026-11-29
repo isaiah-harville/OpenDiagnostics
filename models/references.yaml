@@ -1,0 +1,336 @@
+# The published works that model projects follow, cited once each. A project's method.yaml
+# names an entry by its key. Each url is the work's DOI or arXiv page; the network test in
+# tests/test_methods.py checks its title and first author against the registry behind it.
+
+liu2022convnext:
+  authors: [Liu Z, Mao H, Wu C-Y, Feichtenhofer C, Darrell T, Xie S]
+  title: A ConvNet for the 2020s
+  venue: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 11966-11976
+  year: 2022
+  url: https://doi.org/10.1109/CVPR52688.2022.01167
+
+he2016resnet:
+  authors: [He K, Zhang X, Ren S, Sun J]
+  title: Deep Residual Learning for Image Recognition
+  venue: IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 770-778
+  year: 2016
+  url: https://doi.org/10.1109/CVPR.2016.90
+
+tran2018r3d:
+  authors: [Tran D, Wang H, Torresani L, Ray J, LeCun Y, Paluri M]
+  title: A Closer Look at Spatiotemporal Convolutions for Action Recognition
+  venue: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), pp. 6450-6459
+  year: 2018
+  url: https://doi.org/10.1109/CVPR.2018.00675
+
+isensee2021nnunet:
+  authors: [Isensee F, Jaeger PF, Kohl SAA, Petersen J, Maier-Hein KH]
+  title: "nnU-Net: a self-configuring method for deep learning-based biomedical image segmentation"
+  venue: Nature Methods 18, 203-211
+  year: 2021
+  url: https://doi.org/10.1038/s41592-020-01008-z
+
+ren2015fasterrcnn:
+  authors: [Ren S, He K, Girshick R, Sun J]
+  title: "Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks"
+  venue: Advances in Neural Information Processing Systems 28 (NeurIPS)
+  year: 2015
+  url: https://arxiv.org/abs/1506.01497
+
+li2021benchmarking:
+  authors: [Li Y, Xie S, Chen X, Dollár P, He K, Girshick R]
+  title: Benchmarking Detection Transfer Learning with Vision Transformers
+  venue: arXiv preprint
+  year: 2021
+  url: https://arxiv.org/abs/2111.11429
+
+lin2017focal:
+  authors: [Lin T-Y, Goyal P, Girshick R, He K, Dollár P]
+  title: Focal Loss for Dense Object Detection
+  venue: IEEE International Conference on Computer Vision (ICCV), pp. 2999-3007
+  year: 2017
+  url: https://doi.org/10.1109/ICCV.2017.324
+
+ilse2018abmil:
+  authors: [Ilse M, Tomczak JM, Welling M]
+  title: Attention-based Deep Multiple Instance Learning
+  venue: International Conference on Machine Learning (ICML), PMLR 80, pp. 2127-2136
+  year: 2018
+  url: https://arxiv.org/abs/1802.04712
+
+lu2021clam:
+  authors: [Lu MY, Williamson DFK, Chen TY, Chen RJ, Barbieri M, Mahmood F]
+  title: Data-efficient and weakly supervised computational pathology on whole-slide images
+  venue: Nature Biomedical Engineering 5, 555-570
+  year: 2021
+  url: https://doi.org/10.1038/s41551-020-00682-w
+
+yang2023medmnist:
+  authors: [Yang J, Shi R, Wei D]
+  et_al: true
+  title: MedMNIST v2 - A large-scale lightweight benchmark for 2D and 3D biomedical image classification
+  venue: Scientific Data 10, 41
+  year: 2023
+  url: https://doi.org/10.1038/s41597-022-01721-8
+
+alshabi2021axial:
+  authors: [Al-Shabi M, Shak K, Tan M]
+  title: 3D axial-attention for lung nodule classification
+  venue: International Journal of Computer Assisted Radiology and Surgery 16, 1319-1324
+  year: 2021
+  url: https://doi.org/10.1007/s11548-021-02415-z
+
+codella2019isic2018:
+  authors: [Codella N, Rotemberg V, Tschandl P]
+  et_al: true
+  title: "Skin Lesion Analysis Toward Melanoma Detection 2018: A Challenge Hosted by the International Skin Imaging Collaboration (ISIC)"
+  venue: arXiv preprint
+  year: 2019
+  url: https://arxiv.org/abs/1902.03368
+
+codella2017isic:
+  authors: [Codella NCF, Gutman D, Celebi ME]
+  et_al: true
+  title: "Skin Lesion Analysis Toward Melanoma Detection: A Challenge at the 2017 International Symposium on Biomedical Imaging (ISBI), Hosted by the International Skin Imaging Collaboration (ISIC)"
+  venue: arXiv preprint
+  year: 2017
+  url: https://arxiv.org/abs/1710.05006
+
+ljosa2012bbbc:
+  authors: [Ljosa V, Sokolnicki KL, Carpenter AE]
+  title: Annotated high-throughput microscopy image sets for validation
+  venue: Nature Methods 9, 637
+  year: 2012
+  url: https://doi.org/10.1038/nmeth.2083
+
+woloshuk2021kidney:
+  authors: [Woloshuk A, Khochare S, Almulhim AF]
+  et_al: true
+  title: In Situ Classification of Cell Types in Human Kidney Tissue Using 3D Nuclear Staining
+  venue: Cytometry Part A 99, 707-721
+  year: 2021
+  url: https://doi.org/10.1002/cyto.a.24274
+
+acevedo2020blood:
+  authors: [Acevedo A, Merino A, Alférez S, Molina Á, Boldú L, Rodellar J]
+  title: A dataset of microscopic peripheral blood cell images for development of automatic recognition systems
+  venue: Data in Brief 30, 105474
+  year: 2020
+  url: https://doi.org/10.1016/j.dib.2020.105474
+
+aldhabyani2020busi:
+  authors: [Al-Dhabyani W, Gomaa M, Khaled H, Fahmy A]
+  title: Dataset of breast ultrasound images
+  venue: Data in Brief 28, 104863
+  year: 2020
+  url: https://doi.org/10.1016/j.dib.2019.104863
+
+bilic2023lits:
+  authors: [Bilic P, Christ P, Li HB]
+  et_al: true
+  title: The Liver Tumor Segmentation Benchmark (LiTS)
+  venue: Medical Image Analysis 84, 102680
+  year: 2023
+  url: https://doi.org/10.1016/j.media.2022.102680
+
+xu2019organ:
+  authors: [Xu X, Zhou F, Liu B, Fu D, Bai X]
+  title: Efficient Multiple Organ Localization in CT Image Using 3D Region Proposal Network
+  venue: IEEE Transactions on Medical Imaging 38, 1885-1898
+  year: 2019
+  url: https://doi.org/10.1109/TMI.2019.2894854
+
+kather2019crc:
+  authors: [Kather JN, Krisam J, Charoentong P]
+  et_al: true
+  title: "Predicting survival from colorectal cancer histology slides using deep learning: A retrospective multicenter study"
+  venue: PLOS Medicine 16, e1002730
+  year: 2019
+  url: https://doi.org/10.1371/journal.pmed.1002730
+
+liu2022deepdrid:
+  authors: [Liu R, Wang X, Wu Q]
+  et_al: true
+  title: "DeepDRiD: Diabetic Retinopathy—Grading and Image Quality Estimation Challenge"
+  venue: Patterns 3, 100512
+  year: 2022
+  url: https://doi.org/10.1016/j.patter.2022.100512
+
+armato2011lidc:
+  authors: [Armato SG III, McLennan G, Bidaut L]
+  et_al: true
+  title: "The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): A Completed Reference Database of Lung Nodules on CT Scans"
+  venue: Medical Physics 38, 915-931
+  year: 2011
+  url: https://doi.org/10.1118/1.3528204
+
+jin2020ribfrac:
+  authors: [Jin L, Yang J, Kuang K]
+  et_al: true
+  title: "Deep-learning-assisted detection and segmentation of rib fractures from CT scans: Development and validation of FracNet"
+  venue: eBioMedicine 62, 103106
+  year: 2020
+  url: https://doi.org/10.1016/j.ebiom.2020.103106
+
+yang2020intra:
+  authors: [Yang X, Xia D, Kin T, Igarashi T]
+  title: "IntrA: 3D Intracranial Aneurysm Dataset for Deep Learning"
+  venue: IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)
+  year: 2020
+  url: https://arxiv.org/abs/2003.02920
+
+cui2021cmmd:
+  authors: [Cui C, Li L, Cai H]
+  et_al: true
+  title: "The Chinese Mammography Database (CMMD): An online mammography database with biopsy confirmed types for machine diagnosis of breast"
+  venue: The Cancer Imaging Archive
+  year: 2021
+  url: https://doi.org/10.7937/tcia.eqde-4b16
+
+kermany2018cell:
+  authors: [Kermany DS, Goldbaum M, Cai W]
+  et_al: true
+  title: Identifying Medical Diagnoses and Treatable Diseases by Image-Based Deep Learning
+  venue: Cell 172, 1122-1131.e9
+  year: 2018
+  url: https://doi.org/10.1016/j.cell.2018.02.010
+
+wang2017chestxray:
+  authors: [Wang X, Peng Y, Lu L, Lu Z, Bagheri M, Summers RM]
+  title: "ChestX-ray8: Hospital-Scale Chest X-Ray Database and Benchmarks on Weakly-Supervised Classification and Localization of Common Thorax Diseases"
+  venue: IEEE Conference on Computer Vision and Pattern Recognition (CVPR), pp. 3462-3471
+  year: 2017
+  url: https://doi.org/10.1109/CVPR.2017.369
+
+tschandl2018ham10000:
+  authors: [Tschandl P, Rosendahl C, Kittler H]
+  title: The HAM10000 dataset, a large collection of multi-source dermatoscopic images of common pigmented skin lesions
+  venue: Scientific Data 5, 180161
+  year: 2018
+  url: https://doi.org/10.1038/sdata.2018.161
+
+hernandezperez2024bcn20000:
+  authors: [Hernández-Pérez C, Combalia M, Podlipnik S]
+  et_al: true
+  title: "BCN20000: Dermoscopic Lesions in the Wild"
+  venue: Scientific Data 11, 641
+  year: 2024
+  url: https://doi.org/10.1038/s41597-024-03387-w
+
+rotemberg2021isic2020:
+  authors: [Rotemberg V, Kurtansky N, Betz-Stablein B]
+  et_al: true
+  title: A patient-centric dataset of images and metadata for identifying melanomas using clinical context
+  venue: Scientific Data 8, 34
+  year: 2021
+  url: https://doi.org/10.1038/s41597-021-00815-z
+
+bernard2018acdc:
+  authors: [Bernard O, Lalande A, Zotti C]
+  et_al: true
+  title: "Deep Learning Techniques for Automatic MRI Cardiac Multi-Structures Segmentation and Diagnosis: Is the Problem Solved?"
+  venue: IEEE Transactions on Medical Imaging 37, 2514-2525
+  year: 2018
+  url: https://doi.org/10.1109/TMI.2018.2837502
+
+veeling2018pcam:
+  authors: [Veeling BS, Linmans J, Winkens J, Cohen T, Welling M]
+  title: Rotation Equivariant CNNs for Digital Pathology
+  venue: Medical Image Computing and Computer Assisted Intervention (MICCAI), LNCS, pp. 210-218
+  year: 2018
+  url: https://doi.org/10.1007/978-3-030-00934-2_24
+
+ehteshamibejnordi2017camelyon16:
+  authors: [Ehteshami Bejnordi B, Veta M, van Diest PJ]
+  et_al: true
+  title: Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer
+  venue: JAMA 318, 2199-2210
+  year: 2017
+  url: https://doi.org/10.1001/jama.2017.14585
+
+bandi2019camelyon17:
+  authors: [Bandi P, Geessink O, Manson Q]
+  et_al: true
+  title: "From Detection of Individual Metastases to Classification of Lymph Node Status at the Patient Level: The CAMELYON17 Challenge"
+  venue: IEEE Transactions on Medical Imaging 38, 550-560
+  year: 2019
+  url: https://doi.org/10.1109/TMI.2018.2867350
+
+litjens2018camelyon:
+  authors: [Litjens G, Bandi P, Ehteshami Bejnordi B]
+  et_al: true
+  title: "1399 H&E-stained sentinel lymph node sections of breast cancer patients: the CAMELYON dataset"
+  venue: GigaScience 7, giy065
+  year: 2018
+  url: https://doi.org/10.1093/gigascience/giy065
+
+lee2017cbisddsm:
+  authors: [Lee RS, Gimenez F, Hoogi A, Miyake KK, Gorovoy M, Rubin DL]
+  title: A curated mammography data set for use in computer-aided detection and diagnosis research
+  venue: Scientific Data 4, 170177
+  year: 2017
+  url: https://doi.org/10.1038/sdata.2017.177
+
+shih2019rsna:
+  authors: [Shih G, Wu CC, Halabi SS]
+  et_al: true
+  title: Augmenting the National Institutes of Health Chest Radiograph Dataset with Expert Annotations of Possible Pneumonia
+  venue: "Radiology: Artificial Intelligence 1, e180041"
+  year: 2019
+  url: https://doi.org/10.1148/ryai.2019180041
+
+antonelli2022msd:
+  authors: [Antonelli M, Reinke A, Bakas S]
+  et_al: true
+  title: The Medical Segmentation Decathlon
+  venue: Nature Communications 13, 4128
+  year: 2022
+  url: https://doi.org/10.1038/s41467-022-30695-9
+
+heller2023kits21:
+  authors: [Heller N, Isensee F, Trofimova D]
+  et_al: true
+  title: "The KiTS21 Challenge: Automatic segmentation of kidneys, renal tumors, and renal cysts in corticomedullary-phase CT"
+  venue: arXiv preprint
+  year: 2023
+  url: https://arxiv.org/abs/2307.01984
+
+saha2024picai:
+  authors: [Saha A, Bosma JS, Twilt JJ]
+  et_al: true
+  title: "Artificial intelligence and radiologists in prostate cancer detection on MRI (PI-CAI): an international, paired, non-inferiority, confirmatory study"
+  venue: The Lancet Oncology 25, 879-887
+  year: 2024
+  url: https://doi.org/10.1016/S1470-2045(24)00220-1
+
+wasserthal2023totalsegmentator:
+  authors: [Wasserthal J, Breit H-C, Meyer MT]
+  et_al: true
+  title: "TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images"
+  venue: "Radiology: Artificial Intelligence 5, e230024"
+  year: 2023
+  url: https://doi.org/10.1148/ryai.230024
+
+setio2017luna16:
+  authors: [Setio AAA, Traverso A, de Bel T]
+  et_al: true
+  title: "Validation, comparison, and combination of algorithms for automatic detection of pulmonary nodules in computed tomography images: The LUNA16 challenge"
+  venue: Medical Image Analysis 42, 1-13
+  year: 2017
+  url: https://doi.org/10.1016/j.media.2017.06.015
+
+saha2018duke:
+  authors: [Saha A, Harowicz MR, Grimm LJ]
+  et_al: true
+  title: "A machine learning approach to radiogenomics of breast cancer: a study of 922 subjects and 529 DCE-MRI features"
+  venue: British Journal of Cancer 119, 508-516
+  year: 2018
+  url: https://doi.org/10.1038/s41416-018-0185-8
+
+jiang2026pu2756:
+  authors: [Jiang T, Wang Q, Liang G]
+  et_al: true
+  title: A Pulmonary Ultrasound Dataset for Tumor Segmentation and Classification
+  venue: Scientific Data 13, 1711
+  year: 2026
+  url: https://doi.org/10.1038/s41597-026-07715-0

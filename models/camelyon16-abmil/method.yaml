@@ -1,0 +1,19 @@
+follows:
+- cite: ilse2018abmil
+  role: architecture
+  took: Attention-based MIL pooling over a slide's tile features, as MONAI's MILModel in att mode.
+- cite: lu2021clam
+  role: recipe
+  took: 'The feature recipe: frozen ImageNet ResNet-50 layer-3 features of 256 px tissue tiles at
+    about 20x.'
+- cite: ehteshamibejnordi2017camelyon16
+  role: protocol
+  took: The 270 training slides, the official test set and slide-level AUROC.
+  result:
+    baseline: HMS and MIT II (challenge winner, GoogLeNet ensemble)
+    metric: auroc
+    difference: Challenge entries could train on the pixel-level tumour outlines; our model sees only
+      slide labels. We score the 129 official test slides left once test_049 is removed.
+- cite: litjens2018camelyon
+  role: dataset
+  took: The released CAMELYON slides and labels.

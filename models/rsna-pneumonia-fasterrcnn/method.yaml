@@ -1,0 +1,14 @@
+follows:
+- cite: ren2015fasterrcnn
+  role: architecture
+  took: 'The Faster R-CNN detector: a region proposal network and a box head on shared features.'
+- cite: li2021benchmarking
+  role: architecture
+  took: The improved Faster R-CNN design that torchvision builds as fasterrcnn_resnet50_fpn_v2, on
+    an ImageNet-pretrained ResNet-50 FPN backbone.
+- cite: shih2019rsna
+  role: dataset
+  took: The adjudicated pneumonia boxes.
+- cite: wang2017chestxray
+  role: dataset
+  took: The chest X-rays the boxes were drawn on, and the patient IDs.

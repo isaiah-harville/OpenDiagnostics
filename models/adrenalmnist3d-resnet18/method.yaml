@@ -1,0 +1,13 @@
+follows:
+- cite: he2016resnet
+  role: architecture
+  took: The ResNet-18 layout, built with 3D convolutions (MONAI's ResNet) and trained from scratch
+    on the 64-voxel volumes.
+- cite: yang2023medmnist
+  role: protocol
+  took: The official split and the official evaluator's AUROC and accuracy definitions.
+  result:
+    baseline: ResNet-18 + 3D (28³), mean of at least 3 trials
+    metric: auroc
+    difference: MedMNIST v2 used 28³ volumes and reports a mean of at least 3 trials. We use the 64³
+      MedMNIST+ volumes and report one run.

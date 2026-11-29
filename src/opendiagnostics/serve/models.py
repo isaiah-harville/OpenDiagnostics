@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
@@ -225,6 +226,13 @@ def _listing(
             ),
             None,
         ),
+        "test_metrics": {
+            name: {k: value[k] for k in ("value", "lower", "upper")}
+            for name, value in test.items()
+            if isinstance(value, dict)
+            and "/" not in name
+            and all(math.isfinite(value[k]) for k in ("value", "lower", "upper"))
+        },
         "demo_count": len(demos),
         "weights": {"url": artifact.url, "bytes": artifact.bytes, "sha256": artifact.sha256},
     }
