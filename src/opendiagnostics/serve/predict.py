@@ -18,7 +18,7 @@ from PIL import Image
 from opendiagnostics.data import BoxManifestDataModule, CSVImageDataModule
 from opendiagnostics.data.base import prepare
 from opendiagnostics.data.manifest import unit_image
-from opendiagnostics.examples import saliency
+from opendiagnostics.examples import attribution_steps, saliency
 from opendiagnostics.modules import ImageClassifier
 from opendiagnostics.serve import render
 from opendiagnostics.serve.models import DISCLAIMER, DemoImage, ServedModel
@@ -152,7 +152,13 @@ def classify(model: ServedModel, upload: Upload | np.ndarray, steps: int) -> dic
     label = decided.pop("label")
     result: dict[str, Any] = {"classification": decided}
     if raw.ndim == 4:
-        heat = saliency(module, model_input, label, tuple(raw.shape[1:]), steps)
+        heat = saliency(
+            module,
+            model_input,
+            label,
+            tuple(raw.shape[1:]),
+            attribution_steps(steps, model_input[0].numel()),
+        )
         inputs = [render.png(render.gray(raw[:, d])) for d in range(raw.shape[1])]
         overlays = [render.png(render.heat_layer(heat[d])) for d in range(raw.shape[1])]
         middle = len(inputs) // 2
@@ -160,7 +166,9 @@ def classify(model: ServedModel, upload: Upload | np.ndarray, steps: int) -> dic
         result["slices"] = {"input": inputs, "overlay": overlays}
         return result
     size = _shown_size(*raw.shape[-2:])
-    heat = saliency(module, model_input, label, size, steps)
+    heat = saliency(
+        module, model_input, label, size, attribution_steps(steps, model_input[0].numel())
+    )
     picture = render.png(render.gray(render.resize(raw, size)))
     result["image"] = shown(picture, render.png(render.heat_layer(heat)), size)
     return result

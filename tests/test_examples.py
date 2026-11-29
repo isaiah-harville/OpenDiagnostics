@@ -1,4 +1,4 @@
-from opendiagnostics.examples import choose_classification
+from opendiagnostics.examples import attribution_batch, attribution_steps, choose_classification
 
 
 def _binary_rows():
@@ -102,3 +102,18 @@ def test_multilabel_examples_take_a_sample_with_each_label():
         ("x", "mass", "mass"),
         ("y", "mass, effusion", "effusion"),
     ]
+
+
+def test_attribution_backpropagates_fewer_steps_together_for_larger_inputs():
+    assert attribution_batch(8, 224 * 224) == 8
+    assert attribution_batch(8, 448 * 448) == 2
+    assert attribution_batch(8, 1024 * 832) == 1
+    assert attribution_batch(8, 64 * 64 * 64) == 1
+    assert attribution_batch(4, 28 * 28) == 4
+
+
+def test_large_inputs_get_fewer_attribution_steps():
+    assert attribution_steps(8, 224 * 224) == 8
+    assert attribution_steps(8, 448 * 448) == 8
+    assert attribution_steps(8, 1024 * 832) == 1
+    assert attribution_steps(32, 64 * 64 * 64) == 6

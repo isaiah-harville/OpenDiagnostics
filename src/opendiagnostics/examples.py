@@ -164,14 +164,35 @@ def _heat(rgb: torch.Tensor, attribution: torch.Tensor) -> torch.Tensor:
     return (rgb.float() * (1 - alpha) + color * alpha).round().clamp(0, 255).to(torch.uint8)
 
 
+# Integrated Gradients backpropagates every step in a batch at once. Eight 224 px images fit
+# the demo pod comfortably. A 1024 x 832 mammogram takes 2.7 GB and about 18 s of CPU per
+# step, so the demo gives it one step and a batch of one, to fit the pod and its 90 s limit.
+ATTRIBUTION_PIXELS_PER_BATCH = 8 * 224 * 224
+ATTRIBUTION_PIXEL_STEPS = 8 * 448 * 448
+
+
+def attribution_steps(steps: int, pixels: int) -> int:
+    """How many Integrated Gradients steps the demo can afford for an input of ``pixels``."""
+    return max(1, min(steps, ATTRIBUTION_PIXEL_STEPS // max(pixels, 1)))
+
+
+def attribution_batch(steps: int, pixels: int) -> int:
+    """How many Integrated Gradients steps to backpropagate together for inputs of ``pixels``."""
+    return max(1, min(steps, ATTRIBUTION_PIXELS_PER_BATCH // max(pixels, 1)))
+
+
 def saliency(
     module: ImageClassifier, image: torch.Tensor, label: int, size: tuple[int, ...], steps: int
 ) -> torch.Tensor:
     """Integrated Gradients for output ``label``, summed over channels, scaled to ``[0, 1]``
     by its 99th percentile, and resized to the spatial ``size``: ``(H, W)`` or ``(D, H, W)``."""
     inputs = image[None].to(module.device).requires_grad_()
+    pixels = image[0].numel()
     maps = IntegratedGradients(module).attribute(
-        inputs, target=label, n_steps=steps, internal_batch_size=8
+        inputs,
+        target=label,
+        n_steps=steps,
+        internal_batch_size=attribution_batch(steps, pixels),
     )
     heat = maps[0].detach().abs().sum(0).float()
     top = torch.quantile(heat.flatten(), 0.99).clamp_min(1e-12)
