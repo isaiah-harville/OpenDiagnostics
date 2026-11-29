@@ -48,7 +48,12 @@ data:
         - class_path: torchvision.transforms.v2.RandomHorizontalFlip
         - class_path: torchvision.transforms.v2.RandomVerticalFlip
     eval_transforms:
-      class_path: torchvision.transforms.v2.RGB
+      class_path: torchvision.transforms.v2.Compose
+      init_args:
+        transforms:
+        - class_path: torchvision.transforms.v2.Resize
+          init_args: {size: 1333, max_size: 2048}
+        - class_path: torchvision.transforms.v2.RGB
 optimizer:
   class_path: torch.optim.SGD
   init_args: {lr: 0.0025, momentum: 0.9, weight_decay: 1.0e-4}
