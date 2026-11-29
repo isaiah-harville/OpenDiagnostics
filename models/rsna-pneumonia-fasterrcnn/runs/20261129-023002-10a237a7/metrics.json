@@ -1,0 +1,98 @@
+{
+  "checkpoint_epoch": 4,
+  "calibration": {},
+  "bootstrap": {
+    "replicates": 1000,
+    "confidence": 0.95,
+    "unit": "patient",
+    "seed": 0,
+    "method": "percentile"
+  },
+  "val": {
+    "map": {
+      "value": 0.10075817257165909,
+      "lower": 0.0884583506733179,
+      "upper": 0.11400155425071716,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "map_50": {
+      "value": 0.31123241782188416,
+      "lower": 0.27975094914436344,
+      "upper": 0.34501240998506544,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "map_75": {
+      "value": 0.03360848128795624,
+      "lower": 0.02249599434435368,
+      "upper": 0.04093408416956663,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "mar_100": {
+      "value": 0.32858484983444214,
+      "lower": 0.31805035248398783,
+      "upper": 0.33912641406059263,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "n_images": 4317,
+    "n_patients": 1841,
+    "n_lesions": 3194
+  },
+  "test": {
+    "map": {
+      "value": 0.09706073254346848,
+      "lower": 0.08487755823880434,
+      "upper": 0.10766006391495467,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "map_50": {
+      "value": 0.297214150428772,
+      "lower": 0.2668193556368351,
+      "upper": 0.32595069631934165,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "map_75": {
+      "value": 0.03336203098297119,
+      "lower": 0.025220023514702924,
+      "upper": 0.04093053638935089,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "mar_100": {
+      "value": 0.33034536242485046,
+      "lower": 0.3190919779241085,
+      "upper": 0.34078835472464564,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "n_images": 4831,
+    "n_patients": 1842,
+    "n_lesions": 3938
+  },
+  "selection": {
+    "monitor": "val/map_50",
+    "mode": "max",
+    "best_epoch": 4
+  }
+}

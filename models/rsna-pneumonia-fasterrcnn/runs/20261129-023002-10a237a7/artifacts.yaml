@@ -1,0 +1,5 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 173410327
+  sha256: 06123d28e149ee6614188fc87c4a3856a1178e29e71ac8665d93fd196a4f9df9
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/rsna-pneumonia-fasterrcnn/20261129-023002-10a237a7/checkpoint.ckpt

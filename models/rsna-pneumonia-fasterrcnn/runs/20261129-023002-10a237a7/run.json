@@ -1,0 +1,63 @@
+{
+  "name": "rsna-pneumonia-fasterrcnn",
+  "seed": 0,
+  "deterministic": "warn",
+  "git": {
+    "commit": "10a237a71e7c0c51dcb2fbee73248adcafc9595b",
+    "branch": "main",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "opendiagnostics": "0.1.0",
+      "torch": "2.15.0+cu132",
+      "torchvision": "0.29.2+cu132",
+      "lightning": "2.6.6",
+      "torchmetrics": "1.9.0",
+      "timm": "1.0.31",
+      "monai": "1.6.2",
+      "medmnist": "3.0.2",
+      "numpy": "2.5.5"
+    },
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "mps_available": false
+  },
+  "device": "cuda:0",
+  "command": [
+    "opendiagnostics",
+    "fit",
+    "-c",
+    "models/rsna-pneumonia-fasterrcnn/config.yaml"
+  ],
+  "dataset": {
+    "name": "BoxManifestDataModule",
+    "info": {
+      "label_mode": "detection",
+      "class_names": [
+        "opacity"
+      ],
+      "in_channels": 1,
+      "spatial_dims": 2,
+      "patient_ids_available": true,
+      "license": "RSNA Pneumonia Detection Challenge Terms of Use",
+      "citation": "Shih G et al. Augmenting the National Institutes of Health Chest Radiograph Dataset with Expert Annotations of Possible Pneumonia. Radiology: Artificial Intelligence 1(1):e180041, 2019. doi:10.1148/ryai.2019180041"
+    },
+    "license": "RSNA Pneumonia Detection Challenge Terms of Use",
+    "citation": "Shih G et al. Augmenting the National Institutes of Health Chest Radiograph Dataset with Expert Annotations of Possible Pneumonia. Radiology: Artificial Intelligence 1(1):e180041, 2019. doi:10.1148/ryai.2019180041",
+    "patient_ids_available": true,
+    "fingerprint": {
+      "manifest": "data\\rsna-pneumonia\\manifest.csv",
+      "sha256": "c45a045aba53f17e3eb04c4c4cc57d476edfd1b2567d0d9e2f534f3e9f0f843b",
+      "images": 30000,
+      "boxes": 22753
+    }
+  },
+  "parameters": 43256153,
+  "started": "2026-11-29T08:30:02+00:00",
+  "finished": "2026-11-29T14:45:10+00:00"
+}
