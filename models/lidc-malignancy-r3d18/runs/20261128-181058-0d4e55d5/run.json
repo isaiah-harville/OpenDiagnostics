@@ -1,0 +1,62 @@
+{
+  "name": "lidc-malignancy-r3d18",
+  "seed": 0,
+  "deterministic": "warn",
+  "git": {
+    "commit": "0d4e55d575aafdeb4a8a8c619b9791f4f2b20f12",
+    "branch": "main",
+    "dirty": false
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "packages": {
+      "opendiagnostics": "0.1.0",
+      "torch": "2.15.0+cu132",
+      "torchvision": "0.29.2+cu132",
+      "lightning": "2.6.6",
+      "torchmetrics": "1.9.0",
+      "timm": "1.0.31",
+      "monai": "1.6.2",
+      "medmnist": "3.0.2",
+      "numpy": "2.5.5"
+    },
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "gpu": "NVIDIA GeForce RTX 4070 Ti",
+    "mps_available": false
+  },
+  "device": "cuda:0",
+  "command": [
+    "opendiagnostics",
+    "fit",
+    "-c",
+    "models/lidc-malignancy-r3d18/config.yaml"
+  ],
+  "dataset": {
+    "name": "NpyVolumeDataModule",
+    "info": {
+      "label_mode": "binary",
+      "class_names": [
+        "benign",
+        "malignant"
+      ],
+      "in_channels": 1,
+      "spatial_dims": 3,
+      "patient_ids_available": true,
+      "license": "CC BY 3.0",
+      "citation": "Armato SG III et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Medical Physics 38(2), 2011. doi:10.1118/1.3528204. Data: doi:10.7937/K9/TCIA.2015.LO9QL9SX"
+    },
+    "license": "CC BY 3.0",
+    "citation": "Armato SG III et al. The Lung Image Database Consortium (LIDC) and Image Database Resource Initiative (IDRI): a completed reference database of lung nodules on CT scans. Medical Physics 38(2), 2011. doi:10.1118/1.3528204. Data: doi:10.7937/K9/TCIA.2015.LO9QL9SX",
+    "patient_ids_available": true,
+    "fingerprint": {
+      "manifest": "data\\lidc-malignancy\\manifest.csv",
+      "rows": 746
+    }
+  },
+  "parameters": 33166785,
+  "started": "2026-11-29T00:10:58+00:00",
+  "finished": "2026-11-29T00:28:42+00:00"
+}

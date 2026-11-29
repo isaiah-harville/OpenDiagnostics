@@ -1,0 +1,90 @@
+[
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.326057189095429101398977448288_03.npy",
+    "input": "01-input.png",
+    "overlay": "01-attribution.png",
+    "kind": "attribution",
+    "volume": "01-volume.npy",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.9036939665675163,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.265780642925621389994857727416_00.npy",
+    "input": "02-input.png",
+    "overlay": "02-attribution.png",
+    "kind": "attribution",
+    "volume": "02-volume.npy",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.9261534810066223,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.185154482385982570363528682299_00.npy",
+    "input": "03-input.png",
+    "overlay": "03-attribution.png",
+    "kind": "attribution",
+    "volume": "03-volume.npy",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.5810877978801727,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.625270601160880745954773142570_01.npy",
+    "input": "04-input.png",
+    "overlay": "04-attribution.png",
+    "kind": "attribution",
+    "volume": "04-volume.npy",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.9804307222366333,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.242624386080831911167122628616_01.npy",
+    "input": "05-input.png",
+    "overlay": "05-attribution.png",
+    "kind": "attribution",
+    "volume": "05-volume.npy",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.992015608586371,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.279300249795483097365868125932_02.npy",
+    "input": "06-input.png",
+    "overlay": "06-attribution.png",
+    "kind": "attribution",
+    "volume": "06-volume.npy",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.9860199093818665,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.184412674007117333405073397832_00.npy",
+    "input": "07-input.png",
+    "overlay": "07-attribution.png",
+    "kind": "attribution",
+    "volume": "07-volume.npy",
+    "truth": "benign",
+    "prediction": "benign",
+    "confidence": 0.9964614864438772,
+    "correct": true
+  },
+  {
+    "id": "crops/1.3.6.1.4.1.14519.5.2.1.6279.6001.272344603176687884771013620823_00.npy",
+    "input": "08-input.png",
+    "overlay": "08-attribution.png",
+    "kind": "attribution",
+    "volume": "08-volume.npy",
+    "truth": "malignant",
+    "prediction": "malignant",
+    "confidence": 0.9994908571243286,
+    "correct": true
+  }
+]

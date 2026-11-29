@@ -1,0 +1,5 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 132748295
+  sha256: 7c5bdebade4ba01181c77bf71754bb035582d9eaa9bdff18fbd5498be872035b
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/lidc-malignancy-r3d18/20261128-181058-0d4e55d5/checkpoint.ckpt
