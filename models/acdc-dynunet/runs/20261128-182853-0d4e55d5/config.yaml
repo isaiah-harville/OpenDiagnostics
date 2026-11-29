@@ -1,0 +1,422 @@
+# lightning.pytorch==2.6.6
+seed_everything: 0
+trainer:
+  accelerator: auto
+  strategy: auto
+  devices: auto
+  num_nodes: 1
+  precision: bf16-mixed
+  logger: null
+  callbacks:
+  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+    init_args:
+      logging_interval: epoch
+      log_momentum: false
+      log_weight_decay: false
+  fast_dev_run: false
+  max_epochs: 625
+  min_epochs: null
+  max_steps: -1
+  min_steps: null
+  max_time: null
+  limit_train_batches: null
+  limit_val_batches: null
+  limit_test_batches: null
+  limit_predict_batches: null
+  overfit_batches: 0.0
+  val_check_interval: null
+  check_val_every_n_epoch: 31
+  num_sanity_val_steps: 0
+  log_every_n_steps: 50
+  enable_checkpointing: null
+  enable_progress_bar: null
+  enable_model_summary: null
+  accumulate_grad_batches: 1
+  gradient_clip_val: 12.0
+  gradient_clip_algorithm: null
+  deterministic: warn
+  benchmark: null
+  inference_mode: true
+  use_distributed_sampler: true
+  profiler: null
+  detect_anomaly: false
+  barebones: false
+  plugins: null
+  sync_batchnorm: false
+  reload_dataloaders_every_n_epochs: 0
+  default_root_dir: null
+  enable_autolog_hparams: true
+  model_registry: null
+model:
+  class_path: opendiagnostics.modules.SegmentationModule
+  init_args:
+    network:
+      class_path: monai.networks.nets.DynUNet
+      init_args:
+        spatial_dims: 3
+        in_channels: 1
+        out_channels: 4
+        kernel_size:
+        - - 3
+          - 3
+          - 1
+        - - 3
+          - 3
+          - 1
+        - - 3
+          - 3
+          - 3
+        - - 3
+          - 3
+          - 3
+        - - 3
+          - 3
+          - 3
+        - - 3
+          - 3
+          - 3
+        strides:
+        - - 1
+          - 1
+          - 1
+        - - 2
+          - 2
+          - 1
+        - - 2
+          - 2
+          - 1
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 1
+        upsample_kernel_size:
+        - - 2
+          - 2
+          - 1
+        - - 2
+          - 2
+          - 1
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 2
+        - - 2
+          - 2
+          - 1
+        filters: null
+        dropout: null
+        norm_name: instance
+        act_name:
+        - leakyrelu
+        - inplace: true
+          negative_slope: 0.01
+        deep_supervision: false
+        deep_supr_num: 1
+        res_block: true
+        trans_bias: false
+        deep_supr_output: stack
+    patch_size:
+    - 192
+    - 192
+    - 16
+    loss: null
+    regions: null
+    sw_batch_size: 2
+    overlap: 0.5
+    ignore_empty: false
+data:
+  class_path: opendiagnostics.data.NiftiSegmentationDataModule
+  init_args:
+    manifest: data/acdc/manifest.csv
+    class_names:
+    - background
+    - right_ventricle
+    - myocardium
+    - left_ventricle
+    image_columns:
+    - image
+    label_column: label
+    id_column: id
+    patient_column: patient_id
+    split_column: split
+    in_channels: 1
+    spatial_dims: 3
+    patient_ids_available: true
+    license: CC BY-NC-SA 4.0
+    citation: 'Bernard, O. et al. Deep Learning Techniques for Automatic MRI Cardiac
+      Multi-Structures Segmentation and Diagnosis: Is the Problem Solved? IEEE TMI
+      37(11), 2514-2525 (2018). https://doi.org/10.1109/TMI.2018.2837502'
+    cache_dir: data/cache/acdc
+    split: predefined
+    fractions:
+    - 0.7
+    - 0.15
+    - 0.15
+    folds: 5
+    fold: 0
+    stratify: true
+    split_seed: 0
+    train_transforms:
+      class_path: monai.transforms.Compose
+      init_args:
+        transforms:
+        - class_path: monai.transforms.Orientationd
+          init_args:
+            keys:
+            - image
+            - label
+            axcodes: RAS
+            as_closest_canonical: false
+            labels:
+            - - L
+              - R
+            - - P
+              - A
+            - - I
+              - S
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.Spacingd
+          init_args:
+            keys:
+            - image
+            - label
+            pixdim:
+            - 1.5
+            - 1.5
+            - 5.0
+            diagonal: false
+            mode:
+            - bilinear
+            - nearest
+            padding_mode: border
+            align_corners: false
+            dtype: numpy.float64
+            scale_extent: false
+            recompute_affine: false
+            min_pixdim: null
+            max_pixdim: null
+            ensure_same_shape: true
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.NormalizeIntensityd
+          init_args:
+            keys:
+            - image
+            subtrahend: null
+            divisor: null
+            nonzero: true
+            channel_wise: true
+            dtype: numpy.float32
+            allow_missing_keys: false
+        - class_path: monai.transforms.CastToTyped
+          init_args:
+            keys:
+            - image
+            dtype: float16
+            allow_missing_keys: false
+        - class_path: monai.transforms.SpatialPadd
+          init_args:
+            keys:
+            - image
+            - label
+            spatial_size:
+            - 192
+            - 192
+            - 16
+            method: symmetric
+            mode: constant
+            allow_missing_keys: false
+            lazy: false
+            to_pad: null
+        - class_path: monai.transforms.RandCropByPosNegLabeld
+          init_args:
+            keys:
+            - image
+            - label
+            label_key: label
+            spatial_size:
+            - 192
+            - 192
+            - 16
+            pos: 1.0
+            neg: 1.0
+            num_samples: 2
+            image_key: null
+            image_threshold: 0.0
+            fg_indices_key: null
+            bg_indices_key: null
+            allow_smaller: false
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.RandFlipd
+          init_args:
+            keys:
+            - image
+            - label
+            prob: 0.5
+            spatial_axis: 0
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.RandFlipd
+          init_args:
+            keys:
+            - image
+            - label
+            prob: 0.5
+            spatial_axis: 1
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.RandFlipd
+          init_args:
+            keys:
+            - image
+            - label
+            prob: 0.5
+            spatial_axis: 2
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.RandScaleIntensityd
+          init_args:
+            keys:
+            - image
+            factors: 0.1
+            prob: 0.5
+            channel_wise: false
+            dtype: numpy.float32
+            allow_missing_keys: false
+        - class_path: monai.transforms.RandShiftIntensityd
+          init_args:
+            keys:
+            - image
+            offsets: 0.1
+            safe: false
+            factor_key: null
+            meta_keys: null
+            meta_key_postfix: meta_dict
+            prob: 0.5
+            channel_wise: false
+            allow_missing_keys: false
+        map_items: true
+        unpack_items: false
+        log_stats: false
+        lazy: false
+        overrides: null
+    eval_transforms:
+      class_path: monai.transforms.Compose
+      init_args:
+        transforms:
+        - class_path: monai.transforms.Orientationd
+          init_args:
+            keys:
+            - image
+            - label
+            axcodes: RAS
+            as_closest_canonical: false
+            labels:
+            - - L
+              - R
+            - - P
+              - A
+            - - I
+              - S
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.Spacingd
+          init_args:
+            keys:
+            - image
+            pixdim:
+            - 1.5
+            - 1.5
+            - 5.0
+            diagonal: false
+            mode: bilinear
+            padding_mode: border
+            align_corners: false
+            dtype: numpy.float64
+            scale_extent: false
+            recompute_affine: false
+            min_pixdim: null
+            max_pixdim: null
+            ensure_same_shape: true
+            allow_missing_keys: false
+            lazy: false
+        - class_path: monai.transforms.NormalizeIntensityd
+          init_args:
+            keys:
+            - image
+            subtrahend: null
+            divisor: null
+            nonzero: true
+            channel_wise: true
+            dtype: numpy.float32
+            allow_missing_keys: false
+        - class_path: monai.transforms.CastToTyped
+          init_args:
+            keys:
+            - image
+            dtype: float16
+            allow_missing_keys: false
+        map_items: true
+        unpack_items: false
+        log_stats: false
+        lazy: false
+        overrides: null
+    batch_size: 2
+    eval_batch_size: null
+    num_workers: 6
+name: acdc-dynunet
+output_dir: runs
+notes: ACDC end-diastole and end-systole frames. Official test split (50 patients);
+  the 100 training patients are split 80/20 into train and validation.
+eval:
+  bootstrap_samples: 1000
+  confidence: 0.95
+  bootstrap_unit: patient
+  splits:
+  - val
+  - test
+checkpoint:
+  dirpath: null
+  filename: checkpoint
+  monitor: val/dice
+  verbose: false
+  save_last: null
+  save_top_k: 1
+  save_on_exception: false
+  save_weights_only: true
+  mode: max
+  auto_insert_metric_name: false
+  every_n_train_steps: null
+  train_time_interval: null
+  every_n_epochs: null
+  save_on_train_epoch_end: null
+  enable_version_counter: false
+optimizer:
+  class_path: torch.optim.SGD
+  init_args:
+    lr: 0.01
+    momentum: 0.99
+    dampening: 0.0
+    weight_decay: 3.0e-05
+    nesterov: true
+    maximize: false
+    foreach: null
+    differentiable: false
+    fused: null
+lr_scheduler:
+  class_path: torch.optim.lr_scheduler.PolynomialLR
+  init_args:
+    total_iters: 625
+    power: 0.9
+    last_epoch: -1
+ckpt_path: null
+weights_only: null

@@ -1,0 +1,168 @@
+{
+  "checkpoint_epoch": 433,
+  "calibration": {},
+  "bootstrap": {
+    "replicates": 1000,
+    "confidence": 0.95,
+    "unit": "patient",
+    "seed": 0,
+    "method": "percentile"
+  },
+  "val": {
+    "dice": {
+      "value": 0.892817717542251,
+      "lower": 0.8699320957809686,
+      "upper": 0.9108832165723046,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/right_ventricle": {
+      "value": 0.8670632444322109,
+      "lower": 0.8183182055503131,
+      "upper": 0.9030575828254223,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/myocardium": {
+      "value": 0.8800899431109428,
+      "lower": 0.8635363946482539,
+      "upper": 0.8945406593754888,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/left_ventricle": {
+      "value": 0.9312999650835991,
+      "lower": 0.9105298605188727,
+      "upper": 0.9478445210680365,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95": {
+      "value": 6.244798036416371,
+      "lower": 4.045364163517952,
+      "upper": 8.747648737480242,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/right_ventricle": {
+      "value": 9.679342833161353,
+      "lower": 5.222691099122167,
+      "upper": 16.02984370298683,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/myocardium": {
+      "value": 4.1758315622806546,
+      "lower": 3.0699491015821696,
+      "upper": 5.4625471117347475,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/left_ventricle": {
+      "value": 4.879219713807106,
+      "lower": 2.826872277110816,
+      "upper": 8.100172451511025,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "n_cases": 40,
+    "n_patients": 20
+  },
+  "test": {
+    "dice": {
+      "value": 0.8965532287955286,
+      "lower": 0.8857065859263143,
+      "upper": 0.9058511564657091,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/right_ventricle": {
+      "value": 0.8783460983633995,
+      "lower": 0.8551033759489656,
+      "upper": 0.89778630836308,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/myocardium": {
+      "value": 0.881788381934166,
+      "lower": 0.8728100933730603,
+      "upper": 0.8895216133892536,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "dice/left_ventricle": {
+      "value": 0.9295252060890198,
+      "lower": 0.9172039158344268,
+      "upper": 0.9403998464941978,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95": {
+      "value": 9.974705809354782,
+      "lower": 6.750855320652326,
+      "upper": 13.855348342577617,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/right_ventricle": {
+      "value": 14.804464225769044,
+      "lower": 8.674122001111508,
+      "upper": 22.451567660093307,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/myocardium": {
+      "value": 6.534936172962189,
+      "lower": 3.8867075149714947,
+      "upper": 10.69238581687212,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "hd95/left_ventricle": {
+      "value": 8.584717029333115,
+      "lower": 5.126816724151373,
+      "upper": 13.1741734931767,
+      "confidence": 0.95,
+      "replicates": 1000,
+      "valid_replicates": 1000,
+      "unit": "patient"
+    },
+    "n_cases": 100,
+    "n_patients": 50
+  },
+  "selection": {
+    "monitor": "val/dice",
+    "mode": "max",
+    "best_epoch": 433
+  }
+}

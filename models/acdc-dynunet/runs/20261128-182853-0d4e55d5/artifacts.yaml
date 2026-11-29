@@ -1,0 +1,5 @@
+files:
+- file: checkpoint.ckpt
+  bytes: 123132794
+  sha256: ef81b4038287c331c2601a6422853cf252d0997f082b53a7a7de08693d15121d
+  url: https://diagnostics.harville.dev/opendiagnostics-weights/acdc-dynunet/20261128-182853-0d4e55d5/checkpoint.ckpt

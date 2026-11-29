@@ -1,0 +1,82 @@
+[
+  {
+    "id": "patient146_frame01",
+    "input": "01-input.png",
+    "overlay": "01-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.952368160088857,
+    "correct": null
+  },
+  {
+    "id": "patient142_frame12",
+    "input": "02-input.png",
+    "overlay": "02-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.7252838015556335,
+    "correct": null
+  },
+  {
+    "id": "patient130_frame01",
+    "input": "03-input.png",
+    "overlay": "03-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.9514707922935486,
+    "correct": null
+  },
+  {
+    "id": "patient149_frame12",
+    "input": "04-input.png",
+    "overlay": "04-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.7331783473491669,
+    "correct": null
+  },
+  {
+    "id": "patient138_frame01",
+    "input": "05-input.png",
+    "overlay": "05-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.9514025449752808,
+    "correct": null
+  },
+  {
+    "id": "patient107_frame10",
+    "input": "06-input.png",
+    "overlay": "06-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.762109637260437,
+    "correct": null
+  },
+  {
+    "id": "patient150_frame01",
+    "input": "07-input.png",
+    "overlay": "07-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.9507497350374857,
+    "correct": null
+  },
+  {
+    "id": "patient149_frame01",
+    "input": "08-input.png",
+    "overlay": "08-segmentation.png",
+    "kind": "segmentation",
+    "truth": "right_ventricle, myocardium, left_ventricle",
+    "prediction": "right_ventricle, myocardium, left_ventricle",
+    "confidence": 0.7692975203196207,
+    "correct": null
+  }
+]
