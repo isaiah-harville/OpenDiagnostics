@@ -1,22 +1,9 @@
 # The inference API: LitServe (Dockerfile.serve), CPU only. The image holds no models: at
 # startup it reads catalog.json from the in-cluster weights bucket and downloads the runs into
-# a cache volume, checkpoints named by SHA-256, so it never downloads one twice. Every
-# REFRESH_SECONDS it checks the catalog again and exits when it changed, so the pod restarts
-# on the new models. It writes nothing else but /tmp, which is in memory. Uploads are never
-# stored.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: opendiagnostics-weights-cache
-  labels:
-    app.kubernetes.io/name: opendiagnostics-serve
-spec:
-  accessModes: [ReadWriteOnce]
-  storageClassName: longhorn
-  resources:
-    requests:
-      storage: 10Gi
----
+# a node-local cache, checkpoints named by SHA-256, so a pod never downloads one twice. Every
+# REFRESH_SECONDS it checks the catalog again and exits when it changed, so the container
+# restarts on the new models and keeps the cache. It writes nothing else but /tmp, which is in
+# memory. Uploads are never stored.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -27,9 +14,6 @@ metadata:
 spec:
   replicas: 1
   revisionHistoryLimit: 3
-  # The cache volume is ReadWriteOnce, so the old pod must stop before the new one starts.
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: opendiagnostics-serve
@@ -122,9 +106,11 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
+        # Node-local and dropped with the pod: a restart downloads the current catalog again
+        # from the in-cluster bucket, and a node drain has nothing to copy.
         - name: cache
-          persistentVolumeClaim:
-            claimName: opendiagnostics-weights-cache
+          emptyDir:
+            sizeLimit: 12Gi
         # RAM-backed, so nothing a library spools can reach the node's disk.
         - name: tmp
           emptyDir:
