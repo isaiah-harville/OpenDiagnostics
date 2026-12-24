@@ -52,11 +52,12 @@ from opendiagnostics.publish import ENCODER
 
 log = logging.getLogger("opendiagnostics")
 
-# run.json and splits.json are written before the first metric, so these always fire.
 warnings.filterwarnings("ignore", message=r".*directory .* exists and is not empty")
 
 
 def _number(value: object) -> int | float:
+    """Torchvision annotates arguments such as RandomAffine's ``degrees`` as ``numbers.Number``,
+    which jsonargparse parses but cannot write back, so a saved config.yaml would not load."""
     if isinstance(value, str):
         for kind in (int, float):
             try:
@@ -68,19 +69,16 @@ def _number(value: object) -> int | float:
     return value
 
 
-# torchvision annotates arguments such as RandomAffine's `degrees` as numbers.Number, which
-# jsonargparse can parse but not write back, so the saved config.yaml would not load.
 register_type(numbers.Number, serializer=lambda value: value, deserializer=_number)
 
 
 def _key(value: object) -> str | int:
+    """MONAI annotates ``keys`` as ``Hashable``, which jsonargparse cannot write back either."""
     if isinstance(value, bool) or not isinstance(value, str | int):
         raise ValueError(f"expected a key name, got {value!r}")
     return value
 
 
-# MONAI dictionary transforms annotate `keys` as Hashable, which jsonargparse cannot write
-# back either.
 register_type(Hashable, serializer=lambda value: value, deserializer=_key)
 
 
@@ -119,16 +117,14 @@ class OpenDiagnosticsCLI(LightningCLI):
         parser.add_argument("--notes", type=str, default="")
         parser.add_class_arguments(EvalSettings, "eval")
         parser.add_lightning_class_args(ModelCheckpoint, "checkpoint")
-        parser.set_defaults(
-            {
-                "checkpoint.monitor": "val/auroc",
-                "checkpoint.mode": "max",
-                "checkpoint.filename": "checkpoint",
-                "checkpoint.save_weights_only": True,
-                "checkpoint.auto_insert_metric_name": False,
-                "checkpoint.enable_version_counter": False,
-            }
-        )
+        parser.set_defaults({
+            "checkpoint.monitor": "val/auroc",
+            "checkpoint.mode": "max",
+            "checkpoint.filename": "checkpoint",
+            "checkpoint.save_weights_only": True,
+            "checkpoint.auto_insert_metric_name": False,
+            "checkpoint.enable_version_counter": False,
+        })
         parser.link_arguments("data.info", "model.init_args.info", apply_on="instantiate")
 
     @property

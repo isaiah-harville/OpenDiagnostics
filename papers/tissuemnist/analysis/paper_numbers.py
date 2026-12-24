@@ -378,14 +378,9 @@ def main() -> None:
             put(f"{prefix}{macro}Min", min(values))
             put(f"{prefix}{macro}Max", max(values))
             put(f"{prefix}{macro}LoMin", min(r.estimates[split][key].lower for r in runs))
-            half = float(
-                np.mean(
-                    [
-                        (r.estimates[split][key].upper - r.estimates[split][key].lower) / 2
-                        for r in runs
-                    ]
-                )
-            )
+            half = float(np.mean(
+                [(r.estimates[split][key].upper - r.estimates[split][key].lower) / 2 for r in runs]
+            ))
             put(f"{prefix}{macro}HalfWidth", half)
             put(f"{prefix}{macro}BootSE", half / 1.96)
     put("testN", len(runs[0].test_target), "{:,}")

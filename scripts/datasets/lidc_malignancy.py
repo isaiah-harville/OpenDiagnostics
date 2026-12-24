@@ -203,18 +203,16 @@ def manifest_rows(nodules: Iterable[Nodule]) -> list[dict[str, str]]:
         label = label_of(n.ratings)
         if label is None:
             continue
-        rows.append(
-            {
-                "path": f"crops/{n.name}.npy",
-                "patient_id": n.patient_id,
-                "label": label,
-                "series_uid": n.series_uid,
-                "readers": str(len(n.ratings)),
-                "malignancy_median": f"{statistics.median(n.ratings):g}",
-                "diameter_mm": f"{n.diameter_mm:.1f}",
-                **{f"center_{a}": f"{v:.2f}" for a, v in zip("xyz", n.center, strict=True)},
-            }
-        )
+        rows.append({
+            "path": f"crops/{n.name}.npy",
+            "patient_id": n.patient_id,
+            "label": label,
+            "series_uid": n.series_uid,
+            "readers": str(len(n.ratings)),
+            "malignancy_median": f"{statistics.median(n.ratings):g}",
+            "diameter_mm": f"{n.diameter_mm:.1f}",
+            **{f"center_{a}": f"{v:.2f}" for a, v in zip("xyz", n.center, strict=True)},
+        })
     return rows
 
 
@@ -229,7 +227,7 @@ def scan_files(root: Path) -> dict[str, Path]:
 
 
 def read_scan(path: Path) -> tuple[np.ndarray, Geometry]:
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     image = sitk.ReadImage(str(path))
     geometry = Geometry(image.GetOrigin(), image.GetSpacing(), image.GetDirection())
@@ -237,7 +235,7 @@ def read_scan(path: Path) -> tuple[np.ndarray, Geometry]:
 
 
 def read_geometry(path: Path) -> Geometry:
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     reader = sitk.ImageFileReader()
     reader.SetFileName(str(path))
@@ -247,7 +245,7 @@ def read_geometry(path: Path) -> Geometry:
 
 def find_nodules(scans: dict[str, Path]) -> list[Nodule]:
     """Every pylidc nodule cluster on the given scans, with its readers' ratings."""
-    import pylidc as pl  # ty: ignore[import-not-found]
+    import pylidc as pl
 
     nodules = []
     for scan in pl.query(pl.Scan).filter(pl.Scan.series_instance_uid.in_(list(scans))).all():

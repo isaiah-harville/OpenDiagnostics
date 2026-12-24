@@ -111,19 +111,14 @@ def main() -> None:
         images = {s: found[n] for s, n in zip(SEQUENCES, wanted, strict=True)}
         mask = masks[f"{study}.nii.gz"]
         convert(sitk, study, images, mask, root / "nifti" / entry["patient_id"])
-        rows.append(
-            {
-                "id": study,
-                **{
-                    f"image_{s}": f"nifti/{entry['patient_id']}/{study}_{s}.nii.gz"
-                    for s in SEQUENCES
-                },
-                "label": f"nifti/{entry['patient_id']}/{study}_label.nii.gz",
-                "patient_id": entry["patient_id"],
-                "case_csPCa": entry["case_csPCa"],
-                "split": "",
-            }
-        )
+        rows.append({
+            "id": study,
+            **{f"image_{s}": f"nifti/{entry['patient_id']}/{study}_{s}.nii.gz" for s in SEQUENCES},
+            "label": f"nifti/{entry['patient_id']}/{study}_label.nii.gz",
+            "patient_id": entry["patient_id"],
+            "case_csPCa": entry["case_csPCa"],
+            "split": "",
+        })
     splits = assign_splits(
         [r["patient_id"] for r in rows], [r["case_csPCa"] for r in rows], (0.7, 0.1, 0.2)
     )

@@ -24,7 +24,6 @@ from typing import Any, BinaryIO, ParamSpec, TypeVar
 
 MANIFEST_COLUMNS = ("path", "patient_id", "label", "split")
 CHUNK = 1 << 20
-# Mendeley Data refuses Python's default User-Agent.
 USER_AGENT = "opendiagnostics"
 Opener = Callable[[urllib.request.Request], Any]
 ATTEMPTS = 6

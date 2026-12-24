@@ -35,18 +35,16 @@ OURS = "#0072b2"
 THEIRS = "#d55e00"
 STYLES = [("-", "o"), ("--", "s"), (":", "^")]
 
-plt.rcParams.update(
-    {
-        "font.size": 8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": "#dddddd",
-        "grid.linewidth": 0.5,
-        "pdf.fonttype": 42,
-        "legend.frameon": False,
-    }
-)
+plt.rcParams.update({
+    "font.size": 8,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.color": "#dddddd",
+    "grid.linewidth": 0.5,
+    "pdf.fonttype": 42,
+    "legend.frameon": False,
+})
 
 
 def runs() -> list[dict]:
@@ -58,16 +56,13 @@ def runs() -> list[dict]:
             for row in csv.DictReader(handle):
                 if row["epoch"]:
                     values = history.setdefault(int(row["epoch"]), {})
-                    for key in ("train/loss", "val/auroc"):
-                        if row[key]:
-                            values[key] = float(row[key])
-        out.append(
-            {
-                "seed": json.loads((path / "run.json").read_text())["seed"],
-                "metrics": json.loads((path / "metrics.json").read_text()),
-                "history": history,
-            }
-        )
+                    logged = [key for key in ("train/loss", "val/auroc") if row[key]]
+                    values.update({key: float(row[key]) for key in logged})
+        out.append({
+            "seed": json.loads((path / "run.json").read_text())["seed"],
+            "metrics": json.loads((path / "metrics.json").read_text()),
+            "history": history,
+        })
     return out
 
 

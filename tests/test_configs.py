@@ -26,7 +26,8 @@ def test_template_config_parses_once_filled_in(root, tmp_path):
     (tmp_path / "labels.csv").write_text("path,patient_id,label\n")
     filled = tmp_path / "config.yaml"
     filled.write_text(text.replace("/path/to/labels.csv", str(tmp_path / "labels.csv")))
-    ParseOnly(args=["--config", str(filled)], run=False)
+    cli = ParseOnly(args=["--config", str(filled)], run=False)
+    assert str(cli.config.data.init_args.manifest) == str(tmp_path / "labels.csv")
 
 
 def test_typo_in_a_config_is_an_error(root, tmp_path, capsys):

@@ -1,7 +1,3 @@
-# The published works that model projects follow, cited once each. A project's method.yaml
-# names an entry by its key. Each url is the work's DOI or arXiv page; the network test in
-# tests/test_methods.py checks its title and first author against the registry behind it.
-
 liu2022convnext:
   authors: [Liu Z, Mao H, Wu C-Y, Feichtenhofer C, Darrell T, Xie S]
   title: A ConvNet for the 2020s

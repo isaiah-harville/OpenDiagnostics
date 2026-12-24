@@ -26,8 +26,6 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      # A sortable tag (UTC time, then commit) that Flux image automation in the homelab repo
-      # watches; it pins the newest one there, so this workflow never pushes to main.
       - id: stamp
         run: echo "tag=$(date -u +%Y%m%d%H%M%S)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@v3

@@ -12,9 +12,9 @@ from litserve.utils import wrap_litserve_start
 from serving import fake_run, published
 
 from opendiagnostics.publish import WEIGHTS_URL
-from opendiagnostics.serve import settings_from
 from opendiagnostics.serve.app import MAX_BODY_BYTES, InferenceAPI, create_server, describe
 from opendiagnostics.serve.models import DISCLAIMER
+from opendiagnostics.serve.settings import settings_from
 
 
 def _ready(client):
@@ -178,13 +178,11 @@ def test_the_watcher_restarts_only_when_the_catalog_changes(tmp_path, monkeypatc
     from opendiagnostics.serve.weights import Catalog
 
     served = Catalog(models={"a": "r1"}, bundles={"a": "x"})
-    answers = iter(
-        [
-            served,
-            RuntimeError("bucket unreachable"),
-            Catalog(models={"a": "r1"}, bundles={"a": "y"}),
-        ]
-    )
+    answers = iter([
+        served,
+        RuntimeError("bucket unreachable"),
+        Catalog(models={"a": "r1"}, bundles={"a": "y"}),
+    ])
 
     def read(base_url, open_url):
         answer = next(answers)

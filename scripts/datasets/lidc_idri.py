@@ -198,16 +198,14 @@ def main(argv: list[str] | None = None) -> int:
         log(f"[{n}/{len(series)}] {s['PatientID']} {uid}")
         geometry = tcia_volume(s, root, integer=True, delete_archive=args.delete_archives)
         targets, ignore = series_boxes(marks.get(uid, []), geometry, args.min_readers)
-        volumes.append(
-            {
-                "id": uid,
-                "patient_id": s["PatientID"],
-                "images": [f"images/{uid}.nii.gz"],
-                "boxes": targets,
-                "labels": [0] * len(targets),
-                "ignore": ignore,
-            }
-        )
+        volumes.append({
+            "id": uid,
+            "patient_id": s["PatientID"],
+            "images": [f"images/{uid}.nii.gz"],
+            "boxes": targets,
+            "labels": [0] * len(targets),
+            "ignore": ignore,
+        })
     write_manifest(
         root / "manifest.json",
         {

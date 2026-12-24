@@ -1,0 +1,44 @@
+required-version = "0.5.1"
+exclude = [
+  "/models/**/runs/",
+  "/models/_archive/",
+  "/models/*mnist-convnext/config.yaml",
+  "/models/*mnist3d-resnet18/config.yaml",
+  "/models/*-dynunet/config.yaml",
+  "/papers/*/generated/",
+]
+provided-packages = ["SimpleITK", "imagehash"]
+
+[[allow]]
+rule = "function-length"
+paths = ["/papers/*/analysis/paper_numbers.py"]
+reason = "Each script recomputes the numbers of a finished paper from top to bottom, and stays as it was when the paper was built."
+
+[[allow]]
+rule = "suppression"
+paths = ["/src/opendiagnostics/data/base.py"]
+reason = "torchvision's BoundingBoxes takes its format and canvas in __new__, and ty checks the call against Tensor.__init__."
+
+[[allow]]
+rule = "suppression"
+paths = ["/src/opendiagnostics/modules/base.py"]
+reason = "Lightning sets Trainer.callbacks from a connector, so ty can't see the attribute."
+
+[[check]]
+name = "types"
+paths = ["*.py", "/pyproject.toml", "/uv.lock"]
+timeout = 300
+run = "uv run --no-sync ty check"
+
+[[check]]
+name = "web-types"
+directory = "web"
+paths = [
+  "/web/src/",
+  "/web/tests/",
+  "/web/package-lock.json",
+  "/web/tsconfig.json",
+  "/web/vite.config.ts",
+]
+timeout = 300
+run = "{ [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci; } && npm run typecheck"

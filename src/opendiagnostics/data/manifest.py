@@ -59,7 +59,6 @@ class LoadedImages:
         return len(self.paths)
 
     def __getitem__(self, index: int) -> tuple[Any, Any]:
-        # A tensor, not an array: torchvision reads a numpy array as height x width x channel.
         image = read_image(self.paths[index], self.mode)
         return torch.from_numpy(image), self.targets[index]
 

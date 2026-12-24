@@ -66,15 +66,13 @@ def _froc(args: argparse.Namespace) -> int:
 def _publish(args: argparse.Namespace) -> int:
     from opendiagnostics.publish import publish_run
 
-    print(
-        publish_run(
-            args.run_dir,
-            args.project,
-            include_predictions=not args.no_predictions,
-            allow_dirty=args.allow_dirty,
-            include_checkpoint=not args.no_checkpoint,
-        )
-    )
+    print(publish_run(
+        args.run_dir,
+        args.project,
+        include_predictions=not args.no_predictions,
+        allow_dirty=args.allow_dirty,
+        include_checkpoint=not args.no_checkpoint,
+    ))
     return 0
 
 

@@ -60,12 +60,10 @@ def region(model: ServedModel, upload: Upload) -> dict[str, Any]:
     pixels = torch.from_numpy(np.array(image)).permute(2, 0, 1)
     features = []
     for start in range(0, len(coords), data.extraction.batch_size):
-        batch = torch.stack(
-            [
-                pixels[:, y : y + size, x : x + size]
-                for y, x in coords[start : start + data.extraction.batch_size]
-            ]
-        )
+        batch = torch.stack([
+            pixels[:, y : y + size, x : x + size]
+            for y, x in coords[start : start + data.extraction.batch_size]
+        ])
         tiles = batch.float() / 255
         if data.encoder_transform is not None:
             tiles = data.encoder_transform(tiles)

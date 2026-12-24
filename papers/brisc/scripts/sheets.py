@@ -73,12 +73,10 @@ def pair_sheets(pairs: pd.DataFrame, paths: dict[str, str]) -> None:
             rows = []
             for _, r in pd.concat([top, sample]).iterrows():
                 scores = f"c{r.thumb_corr:.3f} h{r.phash_hamming} e{r.embed_cosine:.3f}"
-                rows.append(
-                    [
-                        tile(paths[r.train], f"{short(r.train)}\n{scores}"),
-                        tile(paths[r.test], f"{short(r.test)}\n{r.test_label}"),
-                    ]
-                )
+                rows.append([
+                    tile(paths[r.train], f"{short(r.train)}\n{scores}"),
+                    tile(paths[r.test], f"{short(r.test)}\n{r.test_label}"),
+                ])
             sheet(rows, OUT / f"{level}_{low}-{high}_n{len(band)}.png")
 
 
@@ -94,13 +92,11 @@ def patient_sheets(patients: pd.DataFrame, cheng: pd.DataFrame, paths: dict[str,
         train = sure[(sure["split"] == "train") & (sure["patient_id"] == r.patient_id)]
         gap = (train["cheng_id"].map(number) - number[r.cheng_id]).abs()
         nearest = train.loc[gap.idxmin()]
-        rows.append(
-            [
-                tile(paths[r.id], f"{short(r.id)}\nc{r.correlation:.3f} p{r.patient_id}"),
-                tile(cheng_paths[r.cheng_id], f"{r.cheng_id}\n{r.cheng_label}"),
-                tile(paths[nearest.id], f"{short(nearest.id)}\ngap {int(gap.min())} slices"),
-            ]
-        )
+        rows.append([
+            tile(paths[r.id], f"{short(r.id)}\nc{r.correlation:.3f} p{r.patient_id}"),
+            tile(cheng_paths[r.cheng_id], f"{r.cheng_id}\n{r.cheng_label}"),
+            tile(paths[nearest.id], f"{short(nearest.id)}\ngap {int(gap.min())} slices"),
+        ])
     for start in range(0, len(rows), PER_SHEET):
         sheet(rows[start : start + PER_SHEET], OUT / f"patients_{start // PER_SHEET:02d}.png")
 

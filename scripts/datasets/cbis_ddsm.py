@@ -84,18 +84,16 @@ def read_cases(path: Path, label: str, split: str) -> list[Lesion]:
         participant = PARTICIPANT.search(row["patient_id"])
         if participant is None:
             raise SystemExit(f"{path}: patient_id {row['patient_id']!r} has no P_xxxxx part")
-        lesions.append(
-            Lesion(
-                label=label,
-                split=split,
-                participant=participant.group(0),
-                side=row["left_or_right_breast"].strip(),
-                view=row["image_view"].strip(),
-                pathology=row["pathology"].strip(),
-                image_subject=_subject(row["image_file_path"]),
-                roi_subject=_subject(row["roi_mask_file_path"]),
-            )
-        )
+        lesions.append(Lesion(
+            label=label,
+            split=split,
+            participant=participant.group(0),
+            side=row["left_or_right_breast"].strip(),
+            view=row["image_view"].strip(),
+            pathology=row["pathology"].strip(),
+            image_subject=_subject(row["image_file_path"]),
+            roi_subject=_subject(row["roi_mask_file_path"]),
+        ))
     return lesions
 
 

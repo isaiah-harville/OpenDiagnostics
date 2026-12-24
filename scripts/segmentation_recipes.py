@@ -244,17 +244,15 @@ def _preprocess(r: Recipe, train: bool) -> list[dict[str, Any]]:
     ]
     if r.window:
         low, high = r.window
-        steps.append(
-            _t(
-                "ScaleIntensityRanged",
-                keys=["image"],
-                a_min=low,
-                a_max=high,
-                b_min=0.0,
-                b_max=1.0,
-                clip=True,
-            )
-        )
+        steps.append(_t(
+            "ScaleIntensityRanged",
+            keys=["image"],
+            a_min=low,
+            a_max=high,
+            b_min=0.0,
+            b_max=1.0,
+            clip=True,
+        ))
     else:
         steps.append(_t("NormalizeIntensityd", keys=["image"], nonzero=True, channel_wise=True))
     steps.append(_t("CastToTyped", keys=["image"], dtype="float16"))
@@ -265,17 +263,15 @@ def _preprocess(r: Recipe, train: bool) -> list[dict[str, Any]]:
 
 def _augment(r: Recipe) -> list[dict[str, Any]]:
     keys = ["image", "label"]
-    steps = [
-        _t(
-            "RandCropByPosNegLabeld",
-            keys=keys,
-            label_key="label",
-            spatial_size=r.patch,
-            pos=1.0,
-            neg=1.0,
-            num_samples=r.crops,
-        )
-    ]
+    steps = [_t(
+        "RandCropByPosNegLabeld",
+        keys=keys,
+        label_key="label",
+        spatial_size=r.patch,
+        pos=1.0,
+        neg=1.0,
+        num_samples=r.crops,
+    )]
     steps += [_t("RandFlipd", keys=keys, prob=0.5, spatial_axis=axis) for axis in r.flips]
     steps += [
         _t("RandScaleIntensityd", keys=["image"], factors=0.1, prob=0.5),
@@ -325,12 +321,10 @@ def recipe(name: str) -> dict[str, Any]:
             "check_val_every_n_epoch": max(1, epochs // 20),
             "gradient_clip_val": 12.0,
             "log_every_n_steps": 50,
-            "callbacks": [
-                {
-                    "class_path": "lightning.pytorch.callbacks.LearningRateMonitor",
-                    "init_args": {"logging_interval": "epoch"},
-                }
-            ],
+            "callbacks": [{
+                "class_path": "lightning.pytorch.callbacks.LearningRateMonitor",
+                "init_args": {"logging_interval": "epoch"},
+            }],
         },
         "model": {
             "class_path": "opendiagnostics.modules.SegmentationModule",

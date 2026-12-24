@@ -1,9 +1,9 @@
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { parse } from 'yaml';
-import { z } from 'zod';
-import type { ModelSummary } from '#lib/contract.ts';
-import type { Interval } from '#lib/format.ts';
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parse } from "yaml";
+import { z } from "zod";
+import type { ModelSummary } from "#lib/contract.ts";
+import type { Interval } from "#lib/format.ts";
 
 const citableUrl = /^https:\/\/(doi\.org\/10\.\d{4,9}\/\S+|arxiv\.org\/abs\/\d{4}\.\d{4,5})$/;
 
@@ -14,7 +14,7 @@ export const referenceSchema = z
     title: z.string().min(1),
     venue: z.string().min(1),
     year: z.number().int(),
-    url: z.string().regex(citableUrl, 'expected a https://doi.org/ or https://arxiv.org/abs/ URL'),
+    url: z.string().regex(citableUrl, "expected a https://doi.org/ or https://arxiv.org/abs/ URL"),
   })
   .transform(({ et_al, ...reference }) => ({ ...reference, etAl: et_al }));
 
@@ -22,20 +22,18 @@ export const referencesSchema = z.record(z.string(), referenceSchema);
 
 export const methodSchema = z.strictObject({
   follows: z
-    .array(
-      z.strictObject({
-        cite: z.string().min(1),
-        role: z.enum(['architecture', 'recipe', 'protocol', 'dataset']),
-        took: z.string().min(1),
-        result: z
-          .strictObject({
-            baseline: z.string().min(1),
-            metric: z.string().min(1),
-            difference: z.string().default(''),
-          })
-          .optional(),
-      }),
-    )
+    .array(z.strictObject({
+      cite: z.string().min(1),
+      role: z.enum(["architecture", "recipe", "protocol", "dataset"]),
+      took: z.string().min(1),
+      result: z
+        .strictObject({
+          baseline: z.string().min(1),
+          metric: z.string().min(1),
+          difference: z.string().default(""),
+        })
+        .optional(),
+    }))
     .min(1),
 });
 
@@ -43,15 +41,13 @@ export const baselinesSchema = z.strictObject({
   benchmark: z.string(),
   protocol: z.string(),
   baselines: z
-    .array(
-      z.strictObject({
-        method: z.string(),
-        metrics: z.record(z.string(), z.number()),
-        source: z.string(),
-        url: z.string(),
-        notes: z.string().optional(),
-      }),
-    )
+    .array(z.strictObject({
+      method: z.string(),
+      metrics: z.record(z.string(), z.number()),
+      source: z.string(),
+      url: z.string(),
+      notes: z.string().optional(),
+    }))
     .default([]),
 });
 
@@ -70,7 +66,7 @@ export type PublishedResult = {
 };
 
 export type Work = {
-  role: Method['follows'][number]['role'];
+  role: Method["follows"][number]["role"];
   took: string;
   reference: Reference;
   result: PublishedResult | null;
@@ -78,7 +74,7 @@ export type Work = {
 
 export type Replication = {
   category: string;
-  model: Pick<ModelSummary, 'id' | 'scanType' | 'question'>;
+  model: Pick<ModelSummary, "id" | "scanType" | "question">;
   benchmark: string;
   works: Work[];
 };
@@ -128,9 +124,9 @@ const NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 async function readYaml(path: string): Promise<unknown | null> {
   try {
-    return parse(await readFile(path, 'utf8'));
+    return parse(await readFile(path, "utf8"));
   } catch (cause) {
-    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    if ((cause as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw cause;
   }
 }
@@ -142,23 +138,21 @@ export async function listReplications(
   dir: string,
   models: ModelSummary[],
 ): Promise<Replication[]> {
-  const registry = await readYaml(join(dir, 'references.yaml'));
+  const registry = await readYaml(join(dir, "references.yaml"));
   if (registry === null) return [];
   const references = referencesSchema.parse(registry);
   const replications: Replication[] = [];
   for (const model of models) {
     if (!NAME.test(model.id)) continue;
-    const method = await readYaml(join(dir, model.id, 'method.yaml'));
+    const method = await readYaml(join(dir, model.id, "method.yaml"));
     if (method === null) continue;
-    const baselines = await readYaml(join(dir, model.id, 'baselines.yaml'));
-    replications.push(
-      resolve(
-        model,
-        methodSchema.parse(method),
-        references,
-        baselinesSchema.parse(baselines ?? { benchmark: '', protocol: '' }),
-      ),
-    );
+    const baselines = await readYaml(join(dir, model.id, "baselines.yaml"));
+    replications.push(resolve(
+      model,
+      methodSchema.parse(method),
+      references,
+      baselinesSchema.parse(baselines ?? { benchmark: "", protocol: "" }),
+    ));
   }
   return replications;
 }

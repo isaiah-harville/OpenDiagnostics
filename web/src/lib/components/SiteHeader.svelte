@@ -2,8 +2,8 @@
 
 <header class="sticky top-0 z-20">
   <p class="bg-foreground px-5 py-1.5 text-center text-[12px] text-background">
-    Research use only. These models are not medical devices and must not be used for diagnosis
-    or treatment.
+    Research use only. These models are not medical devices and must not be used for diagnosis or
+    treatment.
   </p>
   <div class="border-b border-border bg-card">
     <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-5">
@@ -19,8 +19,10 @@
         <a href="/privacy" class="text-foreground-muted hover:text-foreground">Privacy</a>
         <a
           href="https://github.com/isaiah-harville/opendiagnostics"
-          class="hidden text-foreground-muted hover:text-foreground sm:inline">Source</a
+          class="hidden text-foreground-muted hover:text-foreground sm:inline"
         >
+          Source
+        </a>
       </nav>
     </div>
   </div>

@@ -29,7 +29,6 @@ SIZE = 23_581_218_285
 MD5 = "fe250e5718e0a3b5df4c4ea9d58a62fe"
 COLUMNS = ("id", "image", "label", "patient_id", "split")
 
-# totalsegmentator/map_to_binary.py, class_map["total"], in label order 1..117.
 CLASSES = (
     "spleen kidney_right kidney_left gallbladder liver stomach pancreas adrenal_gland_right "
     "adrenal_gland_left lung_upper_lobe_left lung_lower_lobe_left lung_upper_lobe_right "
@@ -95,15 +94,13 @@ def main() -> None:
         overlap = merge(case)
         if overlap:
             print(f"{case.name}: {overlap} voxels in two masks", file=sys.stderr)
-        rows.append(
-            {
-                "id": case.name,
-                "image": f"{case.relative_to(root).as_posix()}/ct.nii.gz",
-                "label": f"{case.relative_to(root).as_posix()}/label.nii.gz",
-                "patient_id": case.name,
-                "split": entry["split"],
-            }
-        )
+        rows.append({
+            "id": case.name,
+            "image": f"{case.relative_to(root).as_posix()}/ct.nii.gz",
+            "label": f"{case.relative_to(root).as_posix()}/label.nii.gz",
+            "patient_id": case.name,
+            "split": entry["split"],
+        })
     write_manifest(root, rows, COLUMNS)
 
 

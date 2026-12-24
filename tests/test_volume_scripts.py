@@ -11,12 +11,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "datasets"))
 
-import _volumes  # noqa: E402
-import duke_breast_mri  # noqa: E402
-import lidc_idri  # noqa: E402
-import luna16  # noqa: E402
+import _volumes
+import duke_breast_mri
+import lidc_idri
+import luna16
 
-from opendiagnostics.data.volumes import VolumeManifest  # noqa: E402
+from opendiagnostics.data.volumes import VolumeManifest
 
 
 def axial(z: float, x0: float = -100.0, y0: float = -50.0, spacing: float = 0.5) -> dict:
@@ -91,7 +91,6 @@ def _reads(min_readers: int) -> tuple[list, list]:
 
 def test_lidc_outline_box_covers_whole_pixels_and_half_a_slice():
     box = _volumes.pixel_box([(axial(1.0), 10, 20), (axial(2.0), 12, 22)], gap=1.0)
-    # x = -100 + 0.5 * (10 - 0.5) to -100 + 0.5 * (12 + 0.5); z from 1 - 0.5 to 2 + 0.5.
     assert box == pytest.approx([-95.25, -40.25, 0.5, -93.75, -38.75, 2.5])
 
 
@@ -137,8 +136,6 @@ def test_duke_slices_count_from_1_in_ascending_height():
     geometry = {f"sop{n}": axial(10.0 - 2 * n, spacing=1.0) for n in range(5)}
     row = dict(zip(duke_breast_mri.BOX_COLUMNS, (21, 30, 11, 15, 2, 3), strict=True))
     box = duke_breast_mri.tumor_box(row, geometry)
-    # Heights ascend 2, 4, 6, ...: slices 2 and 3 sit at z = 4 and 6. Columns 11..15 are
-    # 0-based 10..14, rows 21..30 are 20..29, each widened by half a pixel.
     assert box == pytest.approx([-90.5, -30.5, 3.0, -85.5, -20.5, 7.0])
 
 

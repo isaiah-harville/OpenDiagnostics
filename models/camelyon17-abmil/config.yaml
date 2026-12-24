@@ -1,8 +1,3 @@
-# CAMELYON17 slide-level metastasis size (negative, ITC, micro, macro) with attention MIL.
-#   uv run opendiagnostics prepare -c models/camelyon17-abmil/config.yaml
-#     streams each slide from the public bucket (1.46 TB in all), caches its features,
-#     and deletes it; peak disk is two slides plus the features. Rerun to resume.
-#   uv run opendiagnostics fit -c models/camelyon17-abmil/config.yaml
 name: camelyon17-abmil
 notes: >-
   The 100 labelled training patients (500 slides), split by patient 60/20/20 and stratified by
@@ -16,9 +11,9 @@ trainer:
   max_epochs: 40
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args:
-      logging_interval: epoch
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: epoch
 model:
   class_path: opendiagnostics.modules.SlideClassifier
   init_args:

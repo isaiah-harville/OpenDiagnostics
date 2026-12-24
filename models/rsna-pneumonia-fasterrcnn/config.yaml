@@ -1,5 +1,3 @@
-# Prepare the data first: uv run python scripts/datasets/rsna_pneumonia.py
-#   uv run opendiagnostics fit -c models/rsna-pneumonia-fasterrcnn/config.yaml
 name: rsna-pneumonia-fasterrcnn
 notes: >-
   RSNA Pneumonia adjudicated release, one opacity class at 1024 px. Patient-level split by NIH
@@ -12,8 +10,8 @@ trainer:
   max_epochs: 12
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args: {logging_interval: epoch}
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args: {logging_interval: epoch}
 model:
   class_path: opendiagnostics.modules.ObjectDetector
   init_args:
@@ -40,8 +38,8 @@ data:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.RGB
-        - class_path: torchvision.transforms.v2.RandomHorizontalFlip
+          - class_path: torchvision.transforms.v2.RGB
+          - class_path: torchvision.transforms.v2.RandomHorizontalFlip
     eval_transforms:
       class_path: torchvision.transforms.v2.RGB
 optimizer:

@@ -40,16 +40,14 @@ def camelyon16_slides(root: Path) -> list[Slide]:
     slides = []
     for row in _rows(root / "evaluation" / "reference.csv"):
         name = Path(row["image"]).stem
-        slides.append(
-            Slide(
-                slide_id=name,
-                path=root / "images" / row["image"],
-                patient_id=name,
-                label=int(row["type"] == "tumor"),
-                split="test" if name.startswith("test_") else "train",
-                stratum=f"{row['class']}/{row['center']}",
-            )
-        )
+        slides.append(Slide(
+            slide_id=name,
+            path=root / "images" / row["image"],
+            patient_id=name,
+            label=int(row["type"] == "tumor"),
+            split="test" if name.startswith("test_") else "train",
+            stratum=f"{row['class']}/{row['center']}",
+        ))
     return slides
 
 
@@ -67,15 +65,13 @@ def camelyon17_slides(root: Path) -> list[Slide]:
             continue
         name = Path(row["patient"]).stem
         patient = name.split("_node_")[0]
-        slides.append(
-            Slide(
-                slide_id=name,
-                path=root / "images" / row["patient"],
-                patient_id=patient,
-                label=CAMELYON17_CLASSES.index(row["stage"]),
-                stratum=stages[patient],
-            )
-        )
+        slides.append(Slide(
+            slide_id=name,
+            path=root / "images" / row["patient"],
+            patient_id=patient,
+            label=CAMELYON17_CLASSES.index(row["stage"]),
+            stratum=stages[patient],
+        ))
     return slides
 
 

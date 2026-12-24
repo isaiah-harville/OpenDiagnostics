@@ -1,7 +1,7 @@
 <script lang="ts">
-import { untrack } from 'svelte';
-import type { Box } from '#lib/contract.ts';
-import ScanView from './ScanView.svelte';
+import { untrack } from "svelte";
+import type { Box } from "#lib/contract.ts";
+import ScanView from "./ScanView.svelte";
 
 let {
   input,
@@ -35,15 +35,19 @@ const boxSlices = $derived(
 </script>
 
 <ScanView
-  input={input[depth] ?? ''}
+  input={input[depth] ?? ""}
   overlay={overlay?.[depth] ?? null}
   {showOverlay}
   {width}
   {height}
   boxes={shown}
-  alt="Slice {depth + 1} of {input.length} of the scan as the model saw it{overlay || boxes.length ? `, with ${overlayLabel}` : ''}."
+  alt="Slice {depth + 1} of {input.length} of the scan as the model saw it{overlay || boxes.length
+    ? `, with ${overlayLabel}`
+    : ''}."
 />
-<label class="mt-3 flex items-center gap-3 font-mono text-[11px] text-[var(--color-viewer-foreground)]">
+<label
+  class="mt-3 flex items-center gap-3 font-mono text-[11px] text-[var(--color-viewer-foreground)]"
+>
   <span class="shrink-0 uppercase">Slice</span>
   <input
     type="range"
@@ -57,7 +61,9 @@ const boxSlices = $derived(
   <span class="w-14 shrink-0 text-right tabular-nums">{depth + 1} / {input.length}</span>
 </label>
 {#if boxSlices.length > 0}
-  <div class="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--color-viewer-foreground)]">
+  <div
+    class="mt-2 flex flex-wrap items-center gap-1.5 font-mono text-[11px] text-[var(--color-viewer-foreground)]"
+  >
     <span class="uppercase">Boxes on</span>
     {#each boxSlices.slice(0, 12) as slice (slice)}
       <button

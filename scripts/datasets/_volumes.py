@@ -46,11 +46,8 @@ def get_json(url: str) -> Any:
 
 
 def md5sum(path: Path) -> str:
-    digest = hashlib.md5()
     with path.open("rb") as handle:
-        while block := handle.read(CHUNK):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(handle, "md5").hexdigest()
 
 
 @retrying
@@ -141,7 +138,7 @@ def extract(archive: Path, folder: Path, members: Iterable[str] | None = None) -
 def write_nifti(source: Path | Sequence[Path], dest: Path, integer: bool) -> None:
     """Convert a MetaImage file or a DICOM series (a list of slice files) to NIfTI, keeping
     the geometry. ``integer`` stores 16-bit integers (CT in HU)."""
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     if isinstance(source, Path):
         image = sitk.ReadImage(str(source))
@@ -159,7 +156,7 @@ def write_nifti(source: Path | Sequence[Path], dest: Path, integer: bool) -> Non
 
 def sorted_series(folder: Path) -> list[Path]:
     """The slice files of one DICOM series in GDCM's order along the slice normal."""
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     return [Path(p) for p in sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(folder))]
 
@@ -215,14 +212,12 @@ def pixel_box(
         row_spacing, column_spacing = geometry["spacing"]
         for dc in (-0.5, 0.5):
             for dr in (-0.5, 0.5):
-                corners.append(
-                    [
-                        position[k]
-                        + (column + dc) * column_spacing * o[k]
-                        + (row + dr) * row_spacing * o[3 + k]
-                        for k in range(3)
-                    ]
-                )
+                corners.append([
+                    position[k]
+                    + (column + dc) * column_spacing * o[k]
+                    + (row + dr) * row_spacing * o[3 + k]
+                    for k in range(3)
+                ])
     normal = _normal(points[0][0]["orientation"])
     low = [min(c[k] for c in corners) - abs(normal[k]) * gap / 2 for k in range(3)]
     high = [max(c[k] for c in corners) + abs(normal[k]) * gap / 2 for k in range(3)]

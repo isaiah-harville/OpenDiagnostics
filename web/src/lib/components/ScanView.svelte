@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { Box } from '#lib/contract.ts';
-import { formatLabel } from '#lib/format.ts';
+import type { Box } from "#lib/contract.ts";
+import { formatLabel } from "#lib/format.ts";
 
 let {
   input,
@@ -31,8 +31,8 @@ let {
       {width}
       {height}
       class={[
-        'pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-150 [image-rendering:pixelated]',
-        showOverlay ? 'opacity-100' : 'opacity-0',
+        "pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-150 [image-rendering:pixelated]",
+        showOverlay ? "opacity-100" : "opacity-0",
       ]}
     />
   {/if}
@@ -58,8 +58,10 @@ let {
           y={Math.max(box.y1 - 3, 9)}
           fill="var(--color-box)"
           font-size={Math.max(9, width / 40)}
-          class="font-mono">{formatLabel(box.label)} {box.score.toFixed(2)}</text
+          class="font-mono"
         >
+          {formatLabel(box.label)} {box.score.toFixed(2)}
+        </text>
       {/each}
     </svg>
   {/if}

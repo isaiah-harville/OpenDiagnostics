@@ -1,11 +1,3 @@
-# MONAI 3D RetinaNet on LUNA16, one fold of the official ten-fold cross-validation.
-#   uv run scripts/datasets/luna16.py
-#   for k in 0 1 2 3 4 5 6 7 8 9; do
-#     uv run opendiagnostics fit -c models/luna16-retinanet/config.yaml --data.init_args.test_fold=$k
-#   done
-#   uv run opendiagnostics froc runs/luna16-retinanet/*/predictions_test.csv
-# Fold k tests on subset k and selects the checkpoint on subset k+1 (mod 10). The CPM to
-# compare with published results is the pooled one over all ten test folds.
 name: luna16-retinanet
 notes: ""
 seed_everything: 0
@@ -53,13 +45,42 @@ data:
       init_args:
         transforms:
           - class_path: monai.apps.detection.transforms.dictionary.RandFlipBoxd
-            init_args: {image_keys: image, box_keys: boxes, box_ref_image_keys: image, prob: 0.5, spatial_axis: 0}
+            init_args:
+              {
+                image_keys: image,
+                box_keys: boxes,
+                box_ref_image_keys: image,
+                prob: 0.5,
+                spatial_axis: 0,
+              }
           - class_path: monai.apps.detection.transforms.dictionary.RandFlipBoxd
-            init_args: {image_keys: image, box_keys: boxes, box_ref_image_keys: image, prob: 0.5, spatial_axis: 1}
+            init_args:
+              {
+                image_keys: image,
+                box_keys: boxes,
+                box_ref_image_keys: image,
+                prob: 0.5,
+                spatial_axis: 1,
+              }
           - class_path: monai.apps.detection.transforms.dictionary.RandFlipBoxd
-            init_args: {image_keys: image, box_keys: boxes, box_ref_image_keys: image, prob: 0.5, spatial_axis: 2}
+            init_args:
+              {
+                image_keys: image,
+                box_keys: boxes,
+                box_ref_image_keys: image,
+                prob: 0.5,
+                spatial_axis: 2,
+              }
           - class_path: monai.apps.detection.transforms.dictionary.RandRotateBox90d
-            init_args: {image_keys: image, box_keys: boxes, box_ref_image_keys: image, prob: 0.75, max_k: 3, spatial_axes: [0, 1]}
+            init_args:
+              {
+                image_keys: image,
+                box_keys: boxes,
+                box_ref_image_keys: image,
+                prob: 0.75,
+                max_k: 3,
+                spatial_axes: [0, 1],
+              }
           - class_path: monai.transforms.RandScaleIntensityd
             init_args: {keys: image, factors: 0.1, prob: 0.15}
           - class_path: monai.transforms.RandShiftIntensityd

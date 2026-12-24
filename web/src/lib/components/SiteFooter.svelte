@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { DatasetCredit } from '#lib/format.ts';
+import type { DatasetCredit } from "#lib/format.ts";
 
 let { credits }: { credits: DatasetCredit[] } = $props();
 </script>
@@ -26,11 +26,16 @@ let { credits }: { credits: DatasetCredit[] } = $props();
       <h2 id="footer-project" class="font-semibold text-foreground">OpenDiagnostics</h2>
       <p>Open research models. Not a medical device, and not for diagnosis or treatment.</p>
       <ul class="space-y-1.5">
-        <li><a class="text-foreground underline-offset-4 hover:underline" href="/privacy">Privacy</a></li>
         <li>
-          <a class="text-foreground underline-offset-4 hover:underline" href="https://github.com/isaiah-harville/opendiagnostics"
-            >Source code and published runs</a
+          <a class="text-foreground underline-offset-4 hover:underline" href="/privacy">Privacy</a>
+        </li>
+        <li>
+          <a
+            class="text-foreground underline-offset-4 hover:underline"
+            href="https://github.com/isaiah-harville/opendiagnostics"
           >
+            Source code and published runs
+          </a>
         </li>
       </ul>
     </section>

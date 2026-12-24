@@ -47,17 +47,15 @@ def rows() -> list[dict]:
         best = max(
             (b for b in baselines if monitor in b["metrics"]), key=lambda b: b["metrics"][monitor]
         )
-        out.append(
-            {
-                "subset": yaml.safe_load(config.read_text())["data"]["init_args"]["flag"],
-                "run": first.name,
-                "metric": monitor,
-                "value": test["value"],
-                "lower": test["lower"],
-                "upper": test["upper"],
-                "best": best["metrics"][monitor],
-            }
-        )
+        out.append({
+            "subset": yaml.safe_load(config.read_text())["data"]["init_args"]["flag"],
+            "run": first.name,
+            "metric": monitor,
+            "value": test["value"],
+            "lower": test["lower"],
+            "upper": test["upper"],
+            "best": best["metrics"][monitor],
+        })
     return out
 
 

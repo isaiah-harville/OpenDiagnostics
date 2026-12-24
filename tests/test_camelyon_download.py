@@ -29,15 +29,13 @@ class FakeBucket:
 
         class Pages:
             def paginate(self, Bucket, Prefix):
-                return [
-                    {
-                        "Contents": [
-                            {"Key": k, "Size": len(v)}
-                            for k, v in objects.items()
-                            if k.startswith(Prefix)
-                        ]
-                    }
-                ]
+                return [{
+                    "Contents": [
+                        {"Key": k, "Size": len(v)}
+                        for k, v in objects.items()
+                        if k.startswith(Prefix)
+                    ]
+                }]
 
         return Pages()
 

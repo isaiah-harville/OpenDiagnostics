@@ -24,7 +24,6 @@ def _pyplot() -> Any:
 
 
 def _save(fig: Any, path: Path) -> None:
-    # A fixed date and hash salt keep the SVG byte-identical across rebuilds.
     fig.savefig(path, format="svg", bbox_inches="tight", metadata={"Date": None, "Creator": None})
 
 

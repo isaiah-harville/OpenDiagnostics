@@ -5,6 +5,7 @@ import io
 import tarfile
 import urllib.error
 import zipfile
+from email.message import Message
 
 import pytest
 from PIL import Image
@@ -284,7 +285,7 @@ def test_download_does_not_retry_a_missing_file(scripts, tmp_path, monkeypatch):
     monkeypatch.setattr(download.time, "sleep", waits.append)
 
     def opener(request):
-        raise urllib.error.HTTPError(request.full_url, 404, "Not Found", None, None)  # ty: ignore[invalid-argument-type]
+        raise urllib.error.HTTPError(request.full_url, 404, "Not Found", Message(), None)
 
     with pytest.raises(urllib.error.HTTPError):
         download.download("https://x/blob", tmp_path / "blob.bin", opener=opener)

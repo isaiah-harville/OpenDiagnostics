@@ -1,5 +1,3 @@
-# The demo frontend (web/), on traefik-public. Demo images and uploads; uploads are
-# processed in memory and never stored (see web/src/routes/privacy).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,17 +38,12 @@ spec:
           env:
             - name: API_URL
               value: http://opendiagnostics-serve:8080
-            # The site answers on diagnostics.harville.dev and diagnostics.harville.ai, so
-            # its origin comes from each request as Traefik forwards it. SvelteKit rejects
-            # form posts whose Origin does not match.
             - name: PROTOCOL_HEADER
               value: x-forwarded-proto
             - name: HOST_HEADER
               value: host
             - name: ALLOW_UPLOADS
               value: "true"
-            # Uploads are capped at 95 MB (Cloudflare refuses bodies over 100 MB); leave room
-            # for the form encoding.
             - name: BODY_SIZE_LIMIT
               value: "96M"
           readinessProbe:
@@ -67,8 +60,6 @@ spec:
             requests:
               cpu: 25m
               memory: 128Mi
-            # An upload is held in memory while it is forwarded: the parsed form (up to 95 MB),
-            # the copy sent to the API, and a response of up to about 15 MB for a volume.
             limits:
               cpu: 500m
               memory: 768Mi
@@ -81,7 +72,6 @@ spec:
             - name: tmp
               mountPath: /tmp
       volumes:
-        # RAM-backed, so nothing a library spools can reach the node's disk.
         - name: tmp
           emptyDir:
             medium: Memory

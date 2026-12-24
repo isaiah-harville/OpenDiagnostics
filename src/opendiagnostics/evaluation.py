@@ -60,7 +60,7 @@ def predict(
     checkpoint: Path,
 ) -> list[Prediction]:
     batches = trainer.predict(module, dataloaders=data.loader(split), ckpt_path=str(checkpoint))
-    return [p for batch in batches or [] for p in batch]  # type: ignore[union-attr]
+    return [p for batch in batches or [] for p in batch]
 
 
 def evaluate(

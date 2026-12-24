@@ -1,8 +1,3 @@
-# CAMELYON16 slide-level metastasis detection with attention MIL on cached tile features.
-#   uv run opendiagnostics prepare -c models/camelyon16-abmil/config.yaml
-#     streams each slide from the public bucket (752 GB in all), caches its features,
-#     and deletes it; peak disk is two slides plus the features. Rerun to resume.
-#   uv run opendiagnostics fit -c models/camelyon16-abmil/config.yaml
 name: camelyon16-abmil
 notes: >-
   Official split: the 270 training slides (15% held out for validation) and the 129 official
@@ -16,9 +11,9 @@ trainer:
   max_epochs: 40
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args:
-      logging_interval: epoch
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: epoch
 model:
   class_path: opendiagnostics.modules.SlideClassifier
   init_args:

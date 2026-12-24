@@ -193,3 +193,14 @@ request is a 95 MB upload that unpacks to the voxel cap: the upload, its float32
 resampled volume (up to 800 MB), and the network's activations. The pod's memory limit
 covers the models plus about 4 GB for that request; see `k8s/serve.yaml`. A long 3D
 request delays requests queued behind it.
+
+- **Measured before 3D tasks:** 12 models use about 3 GB in the worker, a 2D prediction peaks
+  near 4.4 GB, and the API process adds about 0.6 GB.
+- **Estimated for 3D:** the largest upload is 0.8 GB as float32, each MONAI transform keeps a
+  copy of up to that size, and a DynUNet window of 128³ needs 2 to 3 GB of activations, so a
+  request adds up to about 6 GB.
+- **The memory request stays at 4 GiB.** The Deployment recreates its pod, so a request that
+  no node can fit would take the demo down.
+- **`MALLOC_ARENA_MAX=2`** keeps freed memory from staying resident in one arena per thread.
+- **`OMP_NUM_THREADS`** matches the CPU limit. `ATTRIBUTION_STEPS=8` keeps a 2D prediction
+  well under the 90 s limit.

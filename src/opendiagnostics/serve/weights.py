@@ -30,7 +30,6 @@ from opendiagnostics.publish import CATALOG, DEMO_BUNDLE, WEIGHTS_URL, Artifact,
 
 CHECKPOINT = "checkpoint.ckpt"
 COMPLETE = ".complete"
-# Cloudflare, in front of the public weights URL, refuses Python's default User-Agent.
 USER_AGENT = "opendiagnostics-serve"
 NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 

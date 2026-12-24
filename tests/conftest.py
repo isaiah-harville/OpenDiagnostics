@@ -87,11 +87,12 @@ class MemoryBucket:
     def open_url(self, url: str):
         import io
         import urllib.error
+        from email.message import Message
 
         self.served.append(url)
         key = url.split("/opendiagnostics-weights/", 1)[1]
         if key not in self.objects:
-            raise urllib.error.HTTPError(url, 403, "Access Denied", None, None)  # ty: ignore[invalid-argument-type]
+            raise urllib.error.HTTPError(url, 403, "Access Denied", Message(), None)
         return io.BytesIO(self.objects[key])
 
 

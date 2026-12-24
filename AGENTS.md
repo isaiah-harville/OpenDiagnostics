@@ -14,14 +14,17 @@ licenses and access terms, is in [docs/datasets.md](docs/datasets.md).
 ## Commands
 
 ```bash
-uv sync --locked --extra cpu --extra serve && uv run ruff format --check && uv run ruff check && uv run ty check && uv run pytest
+uv sync --locked --extra cpu --extra serve && xfmt --check . && uv run pytest
 ```
 
 That is the check command. CI runs it on Ubuntu with Python 3.12, then builds the docs. It
 trains nothing. On an NVIDIA machine, use `--extra cu132` instead of `--extra cpu`.
+[xfmt](https://github.com/Harville-Labs/xfmt) 0.5.1 formats and lints everything, and runs ty
+and `svelte-check` as checks in `xfmt.toml`.
 
 | Task | Command |
 |---|---|
+| Format and lint | `xfmt .` |
 | One test file | `uv run pytest tests/test_fit.py` |
 | Fill or update expectations | `uv run pytest --expect-create`, then `uv run xpt failures` and `uv run xpt accept <id>` |
 | Train | `uv run opendiagnostics fit -c models/<name>/config.yaml [--trainer.max_epochs=2 ...]` |

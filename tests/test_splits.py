@@ -16,7 +16,7 @@ def test_patients_never_span_splits():
 
 def test_stratification_balances_prevalence():
     patients = [f"p{i}" for i in range(1000)]
-    strata = [int(i % 10 == 0) for i in range(1000)]  # 10% prevalence
+    strata = [int(i % 10 == 0) for i in range(1000)]
     splits = patient_split(patients, strata=strata, seed=0)
     for idx in splits.values():
         prevalence = sum(strata[i] for i in idx) / len(idx)
