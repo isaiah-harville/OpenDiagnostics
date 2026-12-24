@@ -92,11 +92,10 @@ def _msd(task: str, classes: list[str], train: int, **kwargs: Any) -> Recipe:
 def _totalsegmentator_classes() -> list[str]:
     import importlib.util
 
-    spec = importlib.util.spec_from_file_location(
-        "totalsegmentator", ROOT / "scripts" / "datasets" / "totalsegmentator.py"
-    )
-    assert spec
-    assert spec.loader
+    path = ROOT / "scripts" / "datasets" / "totalsegmentator.py"
+    spec = importlib.util.spec_from_file_location("totalsegmentator", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"can't import {path}")
     module = importlib.util.module_from_spec(spec)
     sys.path.insert(0, str(ROOT / "scripts" / "datasets"))
     try:

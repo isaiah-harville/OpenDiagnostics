@@ -13,7 +13,6 @@ This module can't use ``from __future__ import annotations``: LitServe builds th
 from ``decode_request``'s type hint at runtime, and FastAPI cannot resolve a string.
 """
 
-import logging
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -28,35 +27,27 @@ from starlette.formparsers import MultiPartParser
 from opendiagnostics.serve.catalog import rank
 from opendiagnostics.serve.models import (
     DemoImage,
+    Figure,
     Listing,
-    NotServableError,
     ServedModel,
     load_listing,
     load_models,
+    servable,
 )
 from opendiagnostics.serve.predict import predict
 from opendiagnostics.serve.uploads import MAX_UPLOAD_BYTES, Raster, Upload, UploadError, read_upload
-
-log = logging.getLogger("opendiagnostics.serve")
 
 MAX_BODY_BYTES = MAX_UPLOAD_BYTES + 64 * 1024
 TIMEOUT_SECONDS = 90
 MultiPartParser.spool_max_size = MAX_BODY_BYTES
 
-Input = Upload | np.ndarray | DemoImage
+Input = Upload | np.ndarray | Figure
 
 
 def describe(folders: list[Path]) -> dict[str, Listing]:
     """Each model's listing, from its run files. The API process loads no weights: only the
     worker keeps models in memory."""
-    listings = []
-    for folder in folders:
-        try:
-            listings.append(load_listing(folder))
-        except NotServableError as reason:
-            log.info("not serving %s: %s", folder.parent.name, reason)
-        except Exception:
-            log.exception("could not list %s/%s", folder.parent.name, folder.name)
+    listings = servable(folders, load_listing)
     ids = sorted((listing.description["id"] for listing in listings), key=rank)
     by_id = {listing.description["id"]: listing for listing in listings}
     return {model_id: by_id[model_id] for model_id in ids}
@@ -73,7 +64,7 @@ def _demo(model: ServedModel, sample_id: str) -> tuple[Input, str]:
     if demo is None:
         raise HTTPException(404, f"no demo image {sample_id!r} for {model.id}")
     if demo.figure is not None:
-        return demo, demo.truth
+        return demo.figure, demo.truth
     if demo.volume is not None:
         return np.load(demo.volume, allow_pickle=False)[0], demo.truth
     with Image.open(demo.path) as image:

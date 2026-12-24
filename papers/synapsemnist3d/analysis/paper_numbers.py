@@ -97,6 +97,11 @@ def interval(draws: np.ndarray) -> tuple[float, float]:
     return float(lower), float(upper)
 
 
+def require(holds: bool, found: object) -> None:
+    if not holds:
+        sys.exit(f"a check failed: {found}")
+
+
 def check(name: str, ours: float, recorded: float) -> None:
     if not math.isclose(ours, recorded, abs_tol=1e-9):
         sys.exit(f"{name}: recomputed {ours}, recorded {recorded}")
@@ -110,7 +115,7 @@ def rescore(run: Run, split: str) -> dict[str, dict[str, float]]:
     target = np.array([int(r["target"]) for r in rows])
     prob = np.array([float(r[POSITIVE]) for r in rows])
     stored = run.metrics[split]
-    assert len(set(ids)) == len(ids) == stored["n_samples"], (run.path, split)
+    require(len(set(ids)) == len(ids) == stored["n_samples"], (run.path, split))
     statistic = statistic_for(target, prob, run.metrics["calibration"]["threshold"])
     boot = run.metrics["bootstrap"]
     point, draws = bootstrap_draws(statistic, len(ids), ids, boot["replicates"], boot["seed"])
@@ -190,29 +195,29 @@ def main() -> None:
     runs: dict[str, list[Run]] = {}
     for arm, project in ARMS.items():
         paths = sorted((ROOT / "models" / project / "runs").iterdir())
-        assert len(paths) == len(SEEDS), (project, paths)
+        require(len(paths) == len(SEEDS), (project, paths))
         runs[arm] = [load(arm, s, p) for s, p in zip(SEEDS, paths, strict=True)]
     every = [r for arm in runs.values() for r in arm]
 
     reference = every[0]
     split_ids = json.loads((reference.path / "splits.json").read_text())["ids"]
     sizes = {k: len(set(v)) for k, v in split_ids.items()}
-    assert sizes == {"train": 1230, "val": 177, "test": 352}, sizes
+    require(sizes == {"train": 1230, "val": 177, "test": 352}, sizes)
     for a, b in itertools.combinations(("train", "val", "test"), 2):
-        assert not set(split_ids[a]) & set(split_ids[b]), (a, b)
+        require(not set(split_ids[a]) & set(split_ids[b]), (a, b))
     base_config = network_free(yaml.safe_load((every[1].path / "config.yaml").read_text()))
     for run in every:
-        assert json.loads((run.path / "splits.json").read_text())["ids"] == split_ids, run.path
-        assert run.ids == reference.ids, run.path
-        assert np.array_equal(run.target, reference.target), run.path
+        require(json.loads((run.path / "splits.json").read_text())["ids"] == split_ids, run.path)
+        require(run.ids == reference.ids, run.path)
+        require(np.array_equal(run.target, reference.target), run.path)
         config = yaml.safe_load((run.path / "config.yaml").read_text())
-        assert config["seed_everything"] == SEEDS.index(run.seed), run.path
-        assert network_free(config) == base_config, f"{run.path} differs beyond the network"
-        assert run.info["git"]["dirty"] is False, run.path
+        require(config["seed_everything"] == SEEDS.index(run.seed), run.path)
+        require(network_free(config) == base_config, f"{run.path} differs beyond the network")
+        require(run.info["git"]["dirty"] is False, run.path)
     packages = {json.dumps(r.info["environment"]["packages"], sort_keys=True) for r in every}
     gpus = {r.info["environment"]["gpu"] for r in every}
-    assert len(packages) == 1, packages
-    assert len(gpus) == 1, gpus
+    require(len(packages) == 1, packages)
+    require(len(gpus) == 1, gpus)
 
     scored: dict[str, Any] = {}
     for run in every:
@@ -241,7 +246,7 @@ def main() -> None:
     macros: dict[str, str] = {}
 
     def put(name: str, value: float | int | str, fmt: str = "{:.4f}") -> None:
-        assert name.isalpha(), name
+        require(name.isalpha(), name)
         macros[name] = value if isinstance(value, str) else fmt.format(value)
 
     auroc = {
@@ -400,7 +405,7 @@ def main() -> None:
         )["baselines"]
     }
     lists = [(ROOT / "models" / p / "baselines.yaml").read_text() for p in ARMS.values()]
-    assert yaml.safe_load(lists[0]) == yaml.safe_load(lists[1]), "baselines.yaml lists differ"
+    require(yaml.safe_load(lists[0]) == yaml.safe_load(lists[1]), "baselines.yaml lists differ")
     for name, method in (
         ("Topo", TOPOCAM),
         ("Plane", PLANECYCLE),
@@ -445,7 +450,7 @@ def main() -> None:
     put("valStep", 1 / (len(val_target) - val_target.sum()), "{:.3f}")
     for name, (sens, spec, reported) in TOPOCAM_TABLE9.items():
         rebuilt = sens * target.mean() + spec * (1 - target.mean())
-        assert abs(rebuilt - reported) < 0.002, (name, rebuilt, reported)
+        require(abs(rebuilt - reported) < 0.002, (name, rebuilt, reported))
         put(f"topoRebuilt{name}", rebuilt, "{:.3f}")
     gflops = {arm: flops(arm) for arm in ARMS}
     for arm, value in gflops.items():

@@ -19,7 +19,7 @@ uv sync --locked --extra cpu --extra serve && xfmt --check . && uv run pytest
 
 That is the check command. CI runs it on Ubuntu with Python 3.12, then builds the docs. It
 trains nothing. On an NVIDIA machine, use `--extra cu132` instead of `--extra cpu`.
-[xfmt](https://github.com/Harville-Labs/xfmt) 0.5.1 formats and lints everything, and runs ty
+[xfmt](https://github.com/Harville-Labs/xfmt) 0.6.0 formats and lints everything, and runs ty
 and `svelte-check` as checks in `xfmt.toml`.
 
 | Task | Command |

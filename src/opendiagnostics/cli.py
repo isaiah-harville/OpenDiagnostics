@@ -32,11 +32,11 @@ import time
 import warnings
 from collections.abc import Hashable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 import torch
 import yaml
-from jsonargparse import ArgumentParser
+from jsonargparse import ArgumentError, ArgumentParser
 from jsonargparse.typing import register_type
 from lightning.pytorch import Trainer
 from lightning.pytorch.callbacks import ModelCheckpoint
@@ -134,7 +134,8 @@ class OpenDiagnosticsCLI(LightningCLI):
     @property
     def checkpoint(self) -> ModelCheckpoint:
         callback = self.trainer.checkpoint_callback
-        assert isinstance(callback, ModelCheckpoint)
+        if not isinstance(callback, ModelCheckpoint):
+            raise TypeError(f"fit needs a ModelCheckpoint callback, got {callback!r}")
         return callback
 
     def instantiate_trainer(self, **kwargs: Any) -> Any:
@@ -280,26 +281,44 @@ def without_downloads(config: dict[str, Any]) -> dict[str, Any]:
     return config
 
 
+T = TypeVar("T")
+
+
+class ConfigError(ValueError):
+    """A config that this version of the code can't build, such as one that names a class or
+    an argument it doesn't have."""
+
+
+def _component(base: type[T], key: str, value: dict[str, Any]) -> T:
+    parser = ArgumentParser(exit_on_error=False)
+    parser.add_subclass_arguments(base, key)
+    try:
+        return parser.instantiate_classes(parser.parse_object({key: value}))[key]
+    except (ArgumentError, TypeError, RuntimeError) as error:
+        raise ConfigError(f"can't build the config's {key}: {error}") from error
+
+
 def load_module(config: dict[str, Any], info: DatasetInfo) -> DiagnosticModule:
     """The config's Lightning module alone, given the dataset's ``info`` instead of a data
     module, so a run builds without its data."""
     model = copy.deepcopy(config["model"])
     model["init_args"] = (model.get("init_args") or {}) | {"info": dataclasses.asdict(info)}
-    parser = ArgumentParser()
-    parser.add_subclass_arguments(DiagnosticModule, "model")
-    return parser.instantiate_classes(parser.parse_object({"model": model})).model
+    return _component(DiagnosticModule, "model", model)
 
 
 def load_data_module(config: dict[str, Any]) -> MedicalDataModule:
     """The config's data module alone, without building the model or trainer."""
-    parser = ArgumentParser()
-    parser.add_subclass_arguments(MedicalDataModule, "data")
-    return parser.instantiate_classes(parser.parse_object({"data": config["data"]})).data
+    return _component(MedicalDataModule, "data", config["data"])
 
 
 def _prepare(args: argparse.Namespace) -> int:
     config = yaml.safe_load(Path(args.config).read_text())
-    load_data_module(config).prepare_data()
+    try:
+        data = load_data_module(config)
+    except ConfigError as error:
+        print(error, file=sys.stderr)
+        return 2
+    data.prepare_data()
     print(f"prepared the data for {config.get('name', args.config)}")
     return 0
 

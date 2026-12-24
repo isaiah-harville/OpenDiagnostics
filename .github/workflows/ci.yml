@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
-      - uses: Harville-Labs/xfmt@v0.5.1
+      - uses: Harville-Labs/xfmt@v0.6.0
         with:
           args: --skip types --skip web-types
 
@@ -35,7 +35,7 @@ jobs:
       - name: Install
         run: uv sync --locked --extra cpu --extra serve
       - name: Type check
-        uses: Harville-Labs/xfmt@v0.5.1
+        uses: Harville-Labs/xfmt@v0.6.0
         with:
           args: --only types
       - name: Test

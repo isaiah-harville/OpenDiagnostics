@@ -15,13 +15,23 @@ import torch
 from monai.data import PILReader
 from PIL import Image
 
-from opendiagnostics.data import BoxManifestDataModule, CSVImageDataModule
+from opendiagnostics.data import (
+    BoxManifestDataModule,
+    CSVImageDataModule,
+    SlideFeatureDataModule,
+)
 from opendiagnostics.data.base import prepare
 from opendiagnostics.data.manifest import unit_image
 from opendiagnostics.examples import attribution_steps, saliency
-from opendiagnostics.modules import ImageClassifier
+from opendiagnostics.modules import (
+    ImageClassifier,
+    ObjectDetector,
+    SegmentationModule,
+    SlideClassifier,
+    VolumeDetector,
+)
 from opendiagnostics.serve import render
-from opendiagnostics.serve.models import DISCLAIMER, DemoImage, ServedModel
+from opendiagnostics.serve.models import DISCLAIMER, Figure, ServedModel
 from opendiagnostics.serve.uploads import (
     MAX_VOXELS,
     Dicom,
@@ -45,11 +55,11 @@ def _channels(image: torch.Tensor, channels: int) -> torch.Tensor:
     return image[:3].mean(0, keepdim=True)
 
 
-def image_input(model: ServedModel, upload: Upload) -> torch.Tensor:
+def image_input(model: ServedModel, upload: Upload | np.ndarray) -> torch.Tensor:
     """A 2D upload as the ``[0, 1]`` ``(C, H, W)`` sample the run's data module serves before
     its transforms. Datasets read from files go through ``read_image``'s steps; datasets
     stored as fixed-size arrays are converted and resized to that size."""
-    if isinstance(upload, Volume):
+    if isinstance(upload, Volume | np.ndarray):
         raise UploadError(
             422,
             f"{model.id} reads 2D images; upload {', '.join(model.description['accepts']['formats'])}",
@@ -136,14 +146,13 @@ def _shown_size(height: int, width: int) -> tuple[int, int]:
     return height * factor, width * factor
 
 
-def classify(model: ServedModel, upload: Upload | np.ndarray, steps: int) -> dict[str, Any]:
-    module = model.module
-    assert isinstance(module, ImageClassifier)
+def classify(
+    model: ServedModel, module: ImageClassifier, upload: Upload | np.ndarray, steps: int
+) -> dict[str, Any]:
     if model.info.spatial_dims == 3:
         volume = upload if isinstance(upload, np.ndarray) else _classifier_volume(model, upload)
         raw = volume_input(volume, model.size)
     else:
-        assert not isinstance(upload, np.ndarray)
         raw = image_input(model, upload)
     model_input = raw if model.transform is None else model.transform(raw)
     with torch.no_grad():
@@ -179,34 +188,41 @@ def shown(input_png: str, overlay_png: str | None, size: Any) -> dict[str, Any]:
     return {"input_png": input_png, "overlay_png": overlay_png, "width": width, "height": height}
 
 
-def precomputed(demo: DemoImage) -> dict[str, Any]:
+def precomputed(figure: Figure) -> dict[str, Any]:
     """A published figure, for models whose demos are not rerun."""
-    assert demo.figure is not None
-    with Image.open(demo.figure) as figure:
-        pixels = np.asarray(figure.convert("RGB"))
+    with Image.open(figure.path) as image:
+        pixels = np.asarray(image.convert("RGB"))
     result: dict[str, Any] = {"image": shown(render.png(pixels), None, pixels.shape[:2])}
-    return result | {"precomputed": True, "notes": [f"Published result, not rerun. {demo.caption}"]}
+    return result | {
+        "precomputed": True,
+        "notes": [f"Published result, not rerun. {figure.caption}"],
+    }
 
 
 def predict(
-    model: ServedModel, upload: Upload | np.ndarray | DemoImage, truth: str | None, steps: int
+    model: ServedModel, upload: Upload | np.ndarray | Figure, truth: str | None, steps: int
 ) -> dict[str, Any]:
     """Run ``model`` on one upload or demo sample and describe the result."""
     from opendiagnostics.serve import detect, segment, slide
 
     started = time.perf_counter()
-    if isinstance(upload, DemoImage):
+    module, data = model.module, model.data
+    if isinstance(upload, Figure):
         result = precomputed(upload)
-    elif model.task == "classification":
-        result = classify(model, upload, steps)
+    elif isinstance(module, ImageClassifier) and not isinstance(module, SlideClassifier):
+        result = classify(model, module, upload, steps)
     elif isinstance(upload, np.ndarray):
         raise UploadError(422, f"{model.id} needs an image or volume")
-    elif model.task == "detection":
-        result = detect.detect(model, upload)
-    elif model.task == "segmentation":
-        result = segment.segment(model, upload)
+    elif isinstance(module, VolumeDetector):
+        result = detect.detect_in_volume(model, module, upload)
+    elif isinstance(module, ObjectDetector):
+        result = detect.detect_in_image(model, module, upload)
+    elif isinstance(module, SegmentationModule):
+        result = segment.segment(model, module, upload)
+    elif isinstance(module, SlideClassifier) and isinstance(data, SlideFeatureDataModule):
+        result = slide.region(model, module, data, upload)
     else:
-        result = slide.region(model, upload)
+        raise TypeError(f"the demo can't run a {type(module).__name__} on {type(data).__name__}")
     empty = {
         "classification": None,
         "boxes": None,
