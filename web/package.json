@@ -14,11 +14,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "start": "node build",
-    "format": "biome format --write .",
-    "lint": "biome check .",
     "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
-    "check": "biome check . && npm run typecheck && vitest run",
+    "check": "npm run typecheck && vitest run",
     "mock-api": "node tests/mock-api.ts"
   },
   "dependencies": {
@@ -27,7 +25,6 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
     "@sveltejs/adapter-node": "6.0.6",
     "@sveltejs/kit": "3.4.1",
     "@sveltejs/vite-plugin-svelte": "7.3.2",

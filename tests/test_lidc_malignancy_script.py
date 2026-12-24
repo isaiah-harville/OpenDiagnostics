@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "datasets"))
 
-import lidc_malignancy as lm  # noqa: E402
+import lidc_malignancy as lm
 
 AXIAL = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
 SCAN = lm.Geometry(origin=(-180.0, -170.0, -300.0), spacing=(0.7, 0.7, 1.25), direction=AXIAL)

@@ -11,12 +11,12 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts" / "datasets"))
 
-import _volumes  # noqa: E402
-import duke_breast_mri  # noqa: E402
-import lidc_idri  # noqa: E402
-import luna16  # noqa: E402
+import _volumes
+import duke_breast_mri
+import lidc_idri
+import luna16
 
-from opendiagnostics.data.volumes import VolumeManifest  # noqa: E402
+from opendiagnostics.data.volumes import VolumeManifest
 
 
 def axial(z: float, x0: float = -100.0, y0: float = -50.0, spacing: float = 0.5) -> dict:

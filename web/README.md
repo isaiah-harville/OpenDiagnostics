@@ -85,7 +85,7 @@ API_URL=http://localhost:8787 npm run dev
 npm ci && npm run check
 ```
 
-`check` runs Biome, `svelte-check`, and the Vitest tests. Production build:
+`check` runs `svelte-check` and the Vitest tests. `xfmt .` formats and lints the code. Production build:
 
 ```bash
 API_URL=http://build.invalid npm run build

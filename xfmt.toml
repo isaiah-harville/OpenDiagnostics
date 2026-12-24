@@ -23,3 +23,22 @@ reason = "torchvision's BoundingBoxes takes its format and canvas in __new__, an
 rule = "suppression"
 paths = ["/src/opendiagnostics/modules/base.py"]
 reason = "Lightning sets Trainer.callbacks from a connector, so ty can't see the attribute."
+
+[[check]]
+name = "types"
+paths = ["*.py", "/pyproject.toml", "/uv.lock"]
+timeout = 300
+run = "uv run --no-sync ty check"
+
+[[check]]
+name = "web-types"
+directory = "web"
+paths = [
+  "/web/src/",
+  "/web/tests/",
+  "/web/package-lock.json",
+  "/web/tsconfig.json",
+  "/web/vite.config.ts",
+]
+timeout = 300
+run = "{ [ node_modules/.package-lock.json -nt package-lock.json ] || npm ci; } && npm run typecheck"
