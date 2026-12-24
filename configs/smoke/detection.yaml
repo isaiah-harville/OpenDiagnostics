@@ -1,4 +1,3 @@
-# A short CPU run of a small torchvision Faster R-CNN on generated blobs.
 name: smoke-detection
 seed_everything: 0
 trainer:

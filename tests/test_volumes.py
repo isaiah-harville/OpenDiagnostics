@@ -14,12 +14,7 @@ from opendiagnostics.modules import VolumeDetector
 
 SHAPE = (20, 24, 16)
 CUBE = (slice(5, 9), slice(6, 12), slice(3, 7))
-# Stored the way SimpleITK writes an LPS-aligned scan: x and y run right-to-left and
-# anterior-to-posterior, so the RAS affine negates them.
 AFFINE = np.array([[-1.5, 0, 0, 30], [0, -1.5, 0, 40], [0, 0, 2, 10], [0, 0, 0, 1]])
-# World LPS of the cube's outer voxel faces, worked by hand: x_lps = -x_ras = 1.5 i - 30,
-# y_lps = 1.5 j - 40 and z = 2 k + 10 at voxel centers, so the faces of voxels 5..8, 6..11
-# and 3..6 sit at i = 4.5 and 8.5, j = 5.5 and 11.5, k = 2.5 and 6.5.
 WORLD_BOX = [-23.25, -31.75, 15.0, -17.25, -22.75, 23.0]
 
 

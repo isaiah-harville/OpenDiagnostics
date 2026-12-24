@@ -85,33 +85,29 @@ def leaderboard(project: Project) -> str:
         if head is None:
             continue
         acc = run.metrics["test"].get(extra)
-        rows.append(
-            (
-                head["value"],
-                [
-                    f"**[{run.run_id}]({run.run_id}/index.md)** (ours)",
-                    fmt(head),
-                    fmt(acc) if acc else "",
-                    "",
-                ],
-            )
-        )
+        rows.append((
+            head["value"],
+            [
+                f"**[{run.run_id}]({run.run_id}/index.md)** (ours)",
+                fmt(head),
+                fmt(acc) if acc else "",
+                "",
+            ],
+        ))
     heads = [head for run in project.runs if (head := run.headline()) is not None]
     best = max(heads, key=lambda head: head["value"], default=None)
     for baseline in project.baselines.baselines if project.baselines else []:
         if metric not in baseline.metrics:
             continue
-        rows.append(
-            (
-                baseline.metrics[metric],
-                [
-                    f"[{baseline.method}]({baseline.url})",
-                    fmt(baseline.metrics[metric]),
-                    fmt(baseline.metrics[extra]) if extra in baseline.metrics else "",
-                    versus(baseline, metric, best),
-                ],
-            )
-        )
+        rows.append((
+            baseline.metrics[metric],
+            [
+                f"[{baseline.method}]({baseline.url})",
+                fmt(baseline.metrics[metric]),
+                fmt(baseline.metrics[extra]) if extra in baseline.metrics else "",
+                versus(baseline, metric, best),
+            ],
+        ))
     rows.sort(key=lambda r: -r[0])
     text = table(
         ["Method", f"Test {metric} [95% CI]", f"Test {extra}", "Published value vs our best"],
@@ -157,15 +153,13 @@ def index_page(projects: Sequence[Project]) -> str:
     for project in projects:
         latest = project.runs[0] if project.runs else None
         head = latest.headline() if latest else None
-        rows.append(
-            [
-                f"[{project.name}]({project.name}/index.md)",
-                dataset_label(project.config),
-                project.config["model"]["class_path"].rsplit(".", 1)[-1],
-                str(len(project.runs)),
-                f"{latest.monitor} {fmt(head)}" if latest and head else "no runs",
-            ]
-        )
+        rows.append([
+            f"[{project.name}]({project.name}/index.md)",
+            dataset_label(project.config),
+            project.config["model"]["class_path"].rsplit(".", 1)[-1],
+            str(len(project.runs)),
+            f"{latest.monitor} {fmt(head)}" if latest and head else "no runs",
+        ])
     return (
         GENERATED + "# Models\n\n"
         "Every trained model has a project, and every published run has a page with its config, "
@@ -339,15 +333,13 @@ def examples_section(examples: Sequence[dict[str, Any]]) -> str:
     rows = []
     for example in examples:
         verdict = {True: "correct", False: "**wrong**", None: ""}[example.get("correct")]
-        rows.append(
-            [
-                f'![{example["id"]}](files/examples/{example["input"]}){{ width="200" loading=lazy }}',
-                f'![{example["id"]} {kind}](files/examples/{example["overlay"]}){{ width="200" loading=lazy }}',
-                f"`{example['id']}`<br>truth: {example['truth']}<br>"
-                f"predicted: {example['prediction']} ({example['confidence']:.2f})"
-                + (f"<br>{verdict}" if verdict else ""),
-            ]
-        )
+        rows.append([
+            f'![{example["id"]}](files/examples/{example["input"]}){{ width="200" loading=lazy }}',
+            f'![{example["id"]} {kind}](files/examples/{example["overlay"]}){{ width="200" loading=lazy }}',
+            f"`{example['id']}`<br>truth: {example['truth']}<br>"
+            f"predicted: {example['prediction']} ({example['confidence']:.2f})"
+            + (f"<br>{verdict}" if verdict else ""),
+        ])
     view = "Attribution" if kind == "attribution" else "Boxes"
     return intro + "\n\n" + table(["Input", view, "Sample"], rows)
 

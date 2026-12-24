@@ -29,9 +29,6 @@ CITATION = (
     "https://doi.org/10.1038/s41597-022-01721-8"
 )
 
-# Subsets whose source is stricter than the CC BY 4.0 the medmnist package declares:
-# RibFrac's Zenodo record (3893508) is CC BY-NC 4.0, and the LiTS paper (arXiv 1901.04056,
-# section 3.2) licenses its data "as CC BY-NC-SA" without a version.
 SOURCE_LICENSES = {"fracturemnist3d": "CC BY-NC 4.0", "organmnist3d": "CC BY-NC-SA"}
 
 

@@ -1,7 +1,5 @@
 @import "@sivir-ui/svelte/ui.css";
 
-/* A clinical palette on Sivir's theme contract: cool neutral canvas, white panels, one teal
-   accent, and tighter radii. */
 :root {
   --color-background: hsl(210 20% 96.5%);
   --color-secondary: hsl(210 16% 93%);
@@ -13,7 +11,6 @@
   --color-accent-tint: hsl(188 45% 94%);
   --color-viewer: hsl(214 24% 8%);
   --color-viewer-foreground: hsl(210 16% 82%);
-  /* Detection boxes, drawn over grayscale scans in the viewer. */
   --color-box: hsl(42 96% 58%);
   --radius-sm: 4px;
   --radius-md: 5px;

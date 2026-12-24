@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { Box } from '#lib/contract.ts';
-import { formatLabel } from '#lib/format.ts';
+import type { Box } from "#lib/contract.ts";
+import { formatLabel } from "#lib/format.ts";
 
 let { boxes, threshold }: { boxes: Box[]; threshold: number } = $props();
 
@@ -9,7 +9,8 @@ const shown = $derived(boxes.filter((b) => b.score >= threshold).slice(0, 20));
 
 {#if shown.length === 0}
   <p class="text-[13px] text-foreground-muted">
-    The detector returned {boxes.length} {boxes.length === 1 ? 'box' : 'boxes'}, none scoring {threshold.toFixed(1)} or more.
+    The detector returned {boxes.length} {boxes.length === 1 ? "box" : "boxes"}, none scoring
+    {threshold.toFixed(1)} or more.
   </p>
 {:else}
   <table class="w-full text-[13px]">

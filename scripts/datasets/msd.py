@@ -43,15 +43,13 @@ def prepare(task: str, root: Path, delete: bool) -> None:
     rows = []
     for entry in listing["training"]:
         case = entry["label"].rsplit("/", 1)[-1].removesuffix(".nii.gz")
-        rows.append(
-            {
-                "id": case,
-                "image": entry["image"].removeprefix("./"),
-                "label": entry["label"].removeprefix("./"),
-                "patient_id": case,
-                "split": "",
-            }
-        )
+        rows.append({
+            "id": case,
+            "image": entry["image"].removeprefix("./"),
+            "label": entry["label"].removeprefix("./"),
+            "patient_id": case,
+            "split": "",
+        })
     splits = assign_splits([r["id"] for r in rows], ["all"] * len(rows), (0.7, 0.1, 0.2))
     for row, split in zip(rows, splits, strict=True):
         row["split"] = split

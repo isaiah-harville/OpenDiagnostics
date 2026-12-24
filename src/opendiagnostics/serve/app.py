@@ -10,8 +10,6 @@ upload from memory (``uploads.read_upload``), and nothing writes, stores or logs
 response carries ``Cache-Control: no-store``.
 """
 
-# No `from __future__ import annotations` here: LitServe builds the /predict endpoint from
-# decode_request's type hint at runtime, and FastAPI cannot resolve a string annotation.
 import logging
 from collections.abc import Mapping
 from pathlib import Path
@@ -38,9 +36,7 @@ from opendiagnostics.serve.uploads import MAX_UPLOAD_BYTES, Raster, Upload, Uplo
 
 log = logging.getLogger("opendiagnostics.serve")
 
-# The multipart boundary and the model field add a few hundred bytes to the file.
 MAX_BODY_BYTES = MAX_UPLOAD_BYTES + 64 * 1024
-# Cloudflare drops a request after 100 s, and the frontend gives up after 90 s.
 TIMEOUT_SECONDS = 90
 MultiPartParser.spool_max_size = MAX_BODY_BYTES
 

@@ -1,6 +1,3 @@
-# A seconds-long CPU run of a small MONAI U-Net on generated 3D label maps. Training crops
-# patches; evaluation resamples the image to 2 mm, infers by sliding window, and scores on
-# the label's original 1 mm grid.
 name: smoke-segmentation
 seed_everything: 0
 trainer:

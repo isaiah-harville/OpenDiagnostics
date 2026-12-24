@@ -35,7 +35,6 @@ BATCH = 64
 IMAGENET = ([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 GRAY = ([0.449], [0.226])
 
-# subset: (epochs, flips are label-preserving)
 RECIPES: dict[str, tuple[int, bool]] = {
     "pathmnist": (10, True),
     "retinamnist": (60, True),
@@ -49,7 +48,6 @@ RECIPES: dict[str, tuple[int, bool]] = {
 
 NETWORK_3D = "resnet18"
 BATCH_3D = 16
-# subset: (epochs, flips are label-preserving, affine padding)
 RECIPES_3D: dict[str, tuple[int, bool, str]] = {
     "organmnist3d": (100, False, "border"),
     "nodulemnist3d": (100, True, "border"),
@@ -82,7 +80,6 @@ def _task(flag: str, batch: int, epochs: int) -> tuple[int, bool, float]:
     multilabel = meta["task"].startswith("multi-label")
     outputs = 1 if classes == 2 and not multilabel else classes
     steps = epochs * -(-meta["n_samples"]["train"] // batch)
-    # An EMA horizon of about a tenth of training, capped at the usual 0.9999.
     decay = round(min(0.9999, 1 - 10 / steps), 5)
     return outputs, not multilabel and classes > 2, decay
 
@@ -179,16 +176,14 @@ def recipe_3d(flag: str) -> dict[str, Any]:
     epochs, flips, padding = RECIPES_3D[flag]
     meta: dict[str, Any] = INFO[flag]
     outputs, multiclass, decay = _task(flag, BATCH_3D, epochs)
-    augment = [
-        _monai(
-            "RandAffine",
-            prob=0.8,
-            rotate_range=[0.17, 0.17, 0.17],
-            scale_range=[0.1, 0.1, 0.1],
-            translate_range=[4, 4, 4],
-            padding_mode=padding,
-        )
-    ]
+    augment = [_monai(
+        "RandAffine",
+        prob=0.8,
+        rotate_range=[0.17, 0.17, 0.17],
+        scale_range=[0.1, 0.1, 0.1],
+        translate_range=[4, 4, 4],
+        padding_mode=padding,
+    )]
     if flips:
         augment += [_monai("RandFlip", prob=0.5, spatial_axis=axis) for axis in range(3)]
     model_args: dict[str, Any] = {

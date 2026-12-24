@@ -67,17 +67,15 @@ def main() -> None:
             details = info((root / folder / name / "Info.cfg").read_text())
             for phase in ("ED", "ES"):
                 frame = f"{name}_frame{int(details[phase]):02d}"
-                rows.append(
-                    {
-                        "id": frame,
-                        "image": f"{folder}/{name}/{frame}.nii.gz",
-                        "label": f"{folder}/{name}/{frame}_gt.nii.gz",
-                        "patient_id": name,
-                        "phase": phase,
-                        "group": details["Group"],
-                        "split": official,
-                    }
-                )
+                rows.append({
+                    "id": frame,
+                    "image": f"{folder}/{name}/{frame}.nii.gz",
+                    "label": f"{folder}/{name}/{frame}_gt.nii.gz",
+                    "patient_id": name,
+                    "phase": phase,
+                    "group": details["Group"],
+                    "split": official,
+                })
     training = [r for r in rows if not r["split"]]
     splits = assign_splits(
         [r["patient_id"] for r in training], [r["group"] for r in training], (0.8, 0.2, 0.0)

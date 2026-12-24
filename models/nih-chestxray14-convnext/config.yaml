@@ -1,6 +1,3 @@
-# NIH ChestX-ray14, 14 findings, at 448 px. Download the data first:
-#   uv run python scripts/datasets/nih_chestxray14.py data/nih_chestxray14
-#   uv run opendiagnostics fit -c models/nih-chestxray14-convnext/config.yaml
 name: nih-chestxray14-convnext
 notes: >-
   ConvNeXt-S at 448 px on the official NIH test list. Validation is fold 0 of 8 patient-grouped
@@ -14,12 +11,12 @@ trainer:
   accumulate_grad_batches: 4
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
-    init_args:
-      decay: 0.99915
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args:
-      logging_interval: epoch
+    - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
+      init_args:
+        decay: 0.99915
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: epoch
 model:
   class_path: opendiagnostics.modules.ImageClassifier
   init_args:
@@ -38,8 +35,23 @@ data:
   init_args:
     manifest: data/nih_chestxray14/manifest.csv
     split_column: split
-    class_names: [Atelectasis, Cardiomegaly, Effusion, Infiltration, Mass, Nodule, Pneumonia,
-      Pneumothorax, Consolidation, Edema, Emphysema, Fibrosis, Pleural_Thickening, Hernia]
+    class_names:
+      [
+        Atelectasis,
+        Cardiomegaly,
+        Effusion,
+        Infiltration,
+        Mass,
+        Nodule,
+        Pneumonia,
+        Pneumothorax,
+        Consolidation,
+        Edema,
+        Emphysema,
+        Fibrosis,
+        Pleural_Thickening,
+        Hernia,
+      ]
     label_separator: "|"
     image_mode: L
     in_channels: 1
@@ -60,31 +72,31 @@ data:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.RandomResizedCrop
-          init_args:
-            size: [448, 448]
-            scale: [0.7, 1.0]
-            antialias: true
-        - class_path: torchvision.transforms.v2.RandomAffine
-          init_args:
-            degrees: 10
-            translate: [0.05, 0.05]
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean: [0.449]
-            std: [0.226]
+          - class_path: torchvision.transforms.v2.RandomResizedCrop
+            init_args:
+              size: [448, 448]
+              scale: [0.7, 1.0]
+              antialias: true
+          - class_path: torchvision.transforms.v2.RandomAffine
+            init_args:
+              degrees: 10
+              translate: [0.05, 0.05]
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean: [0.449]
+              std: [0.226]
     eval_transforms:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args:
-            size: [448, 448]
-            antialias: true
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean: [0.449]
-            std: [0.226]
+          - class_path: torchvision.transforms.v2.Resize
+            init_args:
+              size: [448, 448]
+              antialias: true
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean: [0.449]
+              std: [0.226]
 optimizer:
   class_path: torch.optim.AdamW
   init_args:

@@ -1,8 +1,8 @@
 <script lang="ts">
-import type { Prediction } from '#lib/contract.ts';
-import { formatLabel } from '#lib/format.ts';
+import type { Prediction } from "#lib/contract.ts";
+import { formatLabel } from "#lib/format.ts";
 
-let { segments }: { segments: NonNullable<Prediction['segments']> } = $props();
+let { segments }: { segments: NonNullable<Prediction["segments"]> } = $props();
 </script>
 
 {#if segments.length === 0}
@@ -20,7 +20,11 @@ let { segments }: { segments: NonNullable<Prediction['segments']> } = $props();
       {#each segments as segment (segment.label)}
         <tr>
           <th scope="row" class="flex items-center gap-2 py-2 text-left font-normal">
-            <span class="size-2.5 shrink-0 rounded-full" style:background-color={segment.color} aria-hidden="true"></span>
+            <span
+              class="size-2.5 shrink-0 rounded-full"
+              style:background-color={segment.color}
+              aria-hidden="true"
+            ></span>
             {formatLabel(segment.label)}
           </th>
           <td class="py-2 text-right font-mono tabular-nums">{segment.volumeMl.toFixed(1)} mL</td>

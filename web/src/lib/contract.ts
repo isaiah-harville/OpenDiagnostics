@@ -1,24 +1,24 @@
-import { z } from 'zod';
+import { z } from "zod";
 
-const labelMode = z.enum(['binary', 'multiclass', 'multilabel', 'detection', 'segmentation']);
-const classLabelMode = z.enum(['binary', 'multiclass', 'multilabel']);
-const task = z.enum(['classification', 'detection', 'segmentation', 'slide']);
+const labelMode = z.enum(["binary", "multiclass", "multilabel", "detection", "segmentation"]);
+const classLabelMode = z.enum(["binary", "multiclass", "multilabel"]);
+const task = z.enum(["classification", "detection", "segmentation", "slide"]);
 
 const pngDataUrl = z
   .string()
-  .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/, 'expected a base64 PNG data URL');
+  .regex(/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/, "expected a base64 PNG data URL");
 
 const interval = z.object({ value: z.number(), lower: z.number(), upper: z.number() });
 
 export const UPLOAD_FORMATS = [
-  'PNG',
-  'JPEG',
-  'TIFF',
-  'DICOM',
-  'NIfTI',
-  'DICOM series (.zip)',
-  'MetaImage (.zip)',
-  '.npy',
+  "PNG",
+  "JPEG",
+  "TIFF",
+  "DICOM",
+  "NIfTI",
+  "DICOM series (.zip)",
+  "MetaImage (.zip)",
+  ".npy",
 ] as const;
 
 export const modelSummarySchema = z
@@ -119,7 +119,7 @@ export const predictionSchema = z
       })
       .refine(
         (s) => s.overlay === null || s.overlay.length === s.input.length,
-        'slice counts must match',
+        "slice counts must match",
       )
       .nullable(),
     classification: z
@@ -134,14 +134,12 @@ export const predictionSchema = z
       .nullable(),
     boxes: z.array(box).nullable(),
     segments: z
-      .array(
-        z.object({
-          class: z.string(),
-          color: z.string().regex(/^#[0-9a-f]{6}$/),
-          voxels: z.number().int().positive(),
-          volume_ml: z.number().nonnegative(),
-        }),
-      )
+      .array(z.object({
+        class: z.string(),
+        color: z.string().regex(/^#[0-9a-f]{6}$/),
+        voxels: z.number().int().positive(),
+        volume_ml: z.number().nonnegative(),
+      }))
       .nullable(),
     precomputed: z.boolean(),
     notes: z.array(z.string()),
@@ -202,5 +200,5 @@ export const predictionSchema = z
 export type ModelSummary = z.output<typeof modelSummarySchema>;
 export type DemoSample = z.output<typeof demoSampleSchema>;
 export type Prediction = z.output<typeof predictionSchema>;
-export type Box = NonNullable<Prediction['boxes']>[number];
+export type Box = NonNullable<Prediction["boxes"]>[number];
 export type UploadFormat = (typeof UPLOAD_FORMATS)[number];

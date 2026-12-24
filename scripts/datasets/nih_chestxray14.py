@@ -78,14 +78,12 @@ def manifest_rows(
         split = "test" if image in test else "train" if image in train_val else None
         if split is None:
             raise RuntimeError(f"{image} is in neither train_val_list.txt nor test_list.txt")
-        rows.append(
-            {
-                "path": f"images/{image}",
-                "patient_id": entry["Patient ID"],
-                "label": "|".join(findings),
-                "split": split,
-            }
-        )
+        rows.append({
+            "path": f"images/{image}",
+            "patient_id": entry["Patient ID"],
+            "label": "|".join(findings),
+            "split": split,
+        })
     if len(rows) != len(train_val) + len(test):
         raise RuntimeError(
             f"Data_Entry has {len(rows)} images, the NIH lists {len(train_val) + len(test)}"

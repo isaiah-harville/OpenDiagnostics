@@ -1,8 +1,8 @@
 <script lang="ts">
-import type { Prediction } from '#lib/contract.ts';
-import { formatLabel, formatPercent } from '#lib/format.ts';
+import type { Prediction } from "#lib/contract.ts";
+import { formatLabel, formatPercent } from "#lib/format.ts";
 
-let { classification }: { classification: NonNullable<Prediction['classification']> } = $props();
+let { classification }: { classification: NonNullable<Prediction["classification"]> } = $props();
 </script>
 
 <table class="w-full text-[13px]">
@@ -18,14 +18,17 @@ let { classification }: { classification: NonNullable<Prediction['classification
     {#each classification.probabilities as item (item.label)}
       {@const chosen = classification.predicted.includes(item.label)}
       <tr>
-        <th scope="row" class={['py-2 text-left', chosen ? 'font-semibold' : 'font-normal text-foreground-muted']}>
+        <th
+          scope="row"
+          class={["py-2 text-left", chosen ? "font-semibold" : "font-normal text-foreground-muted"]}
+        >
           {formatLabel(item.label)}
           {#if chosen}<span class="sr-only">(predicted)</span>{/if}
         </th>
         <td class="px-3 py-2" aria-hidden="true">
           <div class="h-1.5 overflow-hidden rounded-full bg-secondary">
             <div
-              class={['h-full rounded-full', chosen ? 'bg-primary' : 'bg-foreground-muted/40']}
+              class={["h-full rounded-full", chosen ? "bg-primary" : "bg-foreground-muted/40"]}
               style:width={formatPercent(item.probability)}
             ></div>
           </div>

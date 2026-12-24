@@ -249,8 +249,6 @@ class SplitDataset(Dataset):
 
     def __getitem__(self, index: int) -> dict[str, Any]:
         if self._seeded_in != os.getpid():
-            # MONAI's random transforms keep their own NumPy state, which neither
-            # seed_everything nor DataLoader worker seeding reaches.
             set_rnd(self.transform, seed=torch.initial_seed() % 2**32)
             self._seeded_in = os.getpid()
         i = self.indices[index]

@@ -1,6 +1,6 @@
 <script lang="ts">
-import ReplicatedWork from '#lib/components/ReplicatedWork.svelte';
-import type { PageData } from './$types';
+import ReplicatedWork from "#lib/components/ReplicatedWork.svelte";
+import type { PageData } from "./$types";
 
 let { data }: { data: PageData } = $props();
 </script>
@@ -31,8 +31,7 @@ let { data }: { data: PageData } = $props();
 
   {#if data.papers.length === 0}
     <p class="mt-6 rounded-[var(--radius-lg)] bg-secondary px-4 py-6 text-foreground-muted">
-      No papers yet. A paper appears here once its draft is added to the repository's papers
-      folder.
+      No papers yet. A paper appears here once its draft is added to the repository's papers folder.
     </p>
   {:else}
     <ul class="divide-y divide-border">
@@ -42,18 +41,25 @@ let { data }: { data: PageData } = $props();
             <h3 class="text-[18px] leading-snug font-semibold tracking-[-0.01em] text-balance">
               {paper.title}
             </h3>
-            <p class="mt-2 text-[14px] leading-relaxed text-foreground-muted">{paper.description}</p>
+            <p class="mt-2 text-[14px] leading-relaxed text-foreground-muted">
+              {paper.description}
+            </p>
             <p class="mt-3 text-[13px]">
-              <a href="/models/{paper.project}" class="text-primary underline-offset-4 hover:underline"
-                >Try the model</a
+              <a
+                href="/models/{paper.project}"
+                class="text-primary underline-offset-4 hover:underline"
               >
+                Try the model
+              </a>
               <span class="mx-2 text-border-strong" aria-hidden="true">|</span>
               <a
                 href="/papers/{paper.name}/paper.pdf"
                 target="_blank"
                 rel="noopener"
-                class="text-primary underline-offset-4 hover:underline">Read the PDF</a
+                class="text-primary underline-offset-4 hover:underline"
               >
+                Read the PDF
+              </a>
             </p>
           </article>
           <a
@@ -71,7 +77,9 @@ let { data }: { data: PageData } = $props();
               loading="lazy"
               class="w-full rounded-[var(--radius-md)] bg-white shadow-[var(--elevation-control)] transition-[box-shadow,translate] duration-200 ease-[var(--ease-out)] group-hover:-translate-y-0.5 group-hover:shadow-[var(--elevation-float)]"
             />
-            <span class="mt-2 block text-center text-[12px] text-foreground-muted group-hover:text-foreground">
+            <span
+              class="mt-2 block text-center text-[12px] text-foreground-muted group-hover:text-foreground"
+            >
               Open PDF
             </span>
           </a>

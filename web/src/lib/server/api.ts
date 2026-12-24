@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 import {
   type DemoSample,
   demoSampleSchema,
@@ -6,15 +6,12 @@ import {
   modelSummarySchema,
   type Prediction,
   predictionSchema,
-} from '#lib/contract.ts';
+} from "#lib/contract.ts";
 
-// Cloudflare drops a request after 100 s, so give up before; the service stops at 90 s too.
 const API_TIMEOUT_MS = 95_000;
 
 const errorBody = z.object({ detail: z.string().max(500) });
 
-// The service's error detail is its own text about the request (never upload contents), so
-// it can be shown to the person who sent the file.
 async function detailOf(response: Response): Promise<string | null> {
   try {
     const parsed = errorBody.safeParse(await response.json());
@@ -25,7 +22,7 @@ async function detailOf(response: Response): Promise<string | null> {
 }
 
 export class ApiError extends Error {
-  override name = 'ApiError';
+  override name = "ApiError";
   constructor(
     message: string,
     readonly status: number | null,
@@ -85,7 +82,7 @@ export function createApiClient({
     `${model(id)}/demo/${encodeURIComponent(sampleId)}`;
 
   return {
-    listModels: (): Promise<ModelSummary[]> => json(z.array(modelSummarySchema), '/models'),
+    listModels: (): Promise<ModelSummary[]> => json(z.array(modelSummarySchema), "/models"),
 
     listDemos: (id: string): Promise<DemoSample[]> =>
       json(z.array(demoSampleSchema), `${model(id)}/demo`),
@@ -94,17 +91,17 @@ export function createApiClient({
       request(`${sample(id, sampleId)}.png`),
 
     predictDemo: (id: string, sampleId: string): Promise<Prediction> =>
-      json(predictionSchema, '/predict', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
+      json(predictionSchema, "/predict", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
         body: JSON.stringify({ model: id, sample_id: sampleId }),
       }),
 
     predictUpload: (id: string, file: File): Promise<Prediction> => {
       const body = new FormData();
-      body.set('model', id);
-      body.set('file', file, 'upload');
-      return json(predictionSchema, '/predict', { method: 'POST', body });
+      body.set("model", id);
+      body.set("file", file, "upload");
+      return json(predictionSchema, "/predict", { method: "POST", body });
     },
   };
 }

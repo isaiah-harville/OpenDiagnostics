@@ -64,14 +64,12 @@ def test_every_reference_is_cited_by_a_project():
 def test_a_result_resolves_to_a_baseline_row_with_that_metric(tmp_path):
     path = _project(
         tmp_path,
-        [
-            {
-                "cite": "paper",
-                "role": "protocol",
-                "took": "The split.",
-                "result": {"baseline": "ResNet-18", "metric": "auroc"},
-            }
-        ],
+        [{
+            "cite": "paper",
+            "role": "protocol",
+            "took": "The split.",
+            "result": {"baseline": "ResNet-18", "metric": "auroc"},
+        }],
     )
     [method] = load_methods(path, {"paper": Reference.model_validate(REFERENCE)}, BASELINES)
     assert method.reference.title == "A study"

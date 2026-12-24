@@ -1,4 +1,3 @@
-# A short CPU run of MONAI's 3D RetinaNet on generated volumes, scored by FROC and CPM.
 name: smoke-detection-3d
 seed_everything: 0
 trainer:

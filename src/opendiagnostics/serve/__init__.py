@@ -87,7 +87,6 @@ def main() -> None:
     from opendiagnostics.serve.weights import prune
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    # LitServe stops its workers cleanly on KeyboardInterrupt; Kubernetes and watch() send TERM.
     signal.signal(signal.SIGTERM, signal.default_int_handler)
     settings = settings_from(dict(os.environ))
     cache, base_url = settings.weights_cache, str(settings.weights_base_url)

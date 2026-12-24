@@ -61,15 +61,13 @@ def main() -> None:
         if not label.exists():
             label.parent.mkdir(exist_ok=True)
             shutil.copyfile(labels / case / "segmentation.nii.gz", label)
-        rows.append(
-            {
-                "id": case,
-                "image": f"images/{case}.nii.gz",
-                "label": f"labels/{case}.nii.gz",
-                "patient_id": case,
-                "split": "",
-            }
-        )
+        rows.append({
+            "id": case,
+            "image": f"images/{case}.nii.gz",
+            "label": f"labels/{case}.nii.gz",
+            "patient_id": case,
+            "split": "",
+        })
     splits = assign_splits([r["id"] for r in rows], ["all"] * len(rows), (0.7, 0.1, 0.2))
     for row, split in zip(rows, splits, strict=True):
         row["split"] = split

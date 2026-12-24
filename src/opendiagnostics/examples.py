@@ -90,19 +90,15 @@ def choose_classification(
         picks = []
         for row in _round_robin(groups, limit):
             values = [float(row[c]) for c in probs]
-            picks.append(
-                {
-                    "id": row["id"],
-                    "truth": ", ".join(n for n in names if float(row[f"target/{n}"]) == 1),
-                    "prediction": ", ".join(
-                        n for n, p in zip(names, values, strict=True) if p >= 0.5
-                    )
-                    or "none",
-                    "confidence": max(values),
-                    "correct": None,
-                    "label": int(np.argmax(values)),
-                }
-            )
+            picks.append({
+                "id": row["id"],
+                "truth": ", ".join(n for n in names if float(row[f"target/{n}"]) == 1),
+                "prediction": ", ".join(n for n, p in zip(names, values, strict=True) if p >= 0.5)
+                or "none",
+                "confidence": max(values),
+                "correct": None,
+                "label": int(np.argmax(values)),
+            })
         return picks
     binary = len(probs) == 1
     classes = sorted({int(r["target"]) for r in rows})
@@ -118,16 +114,14 @@ def choose_classification(
             values = [float(row[c]) for c in probs]
             predicted = int(np.argmax(values))
             confidence = values[predicted]
-        picks.append(
-            {
-                "id": row["id"],
-                "truth": class_names[truth],
-                "prediction": class_names[predicted],
-                "confidence": confidence,
-                "correct": predicted == truth,
-                "label": 0 if binary else predicted,
-            }
-        )
+        picks.append({
+            "id": row["id"],
+            "truth": class_names[truth],
+            "prediction": class_names[predicted],
+            "confidence": confidence,
+            "correct": predicted == truth,
+            "label": 0 if binary else predicted,
+        })
     return picks
 
 
@@ -164,9 +158,6 @@ def _heat(rgb: torch.Tensor, attribution: torch.Tensor) -> torch.Tensor:
     return (rgb.float() * (1 - alpha) + color * alpha).round().clamp(0, 255).to(torch.uint8)
 
 
-# Integrated Gradients backpropagates every step in a batch at once. Eight 224 px images fit
-# the demo pod comfortably. A 1024 x 832 mammogram takes 2.7 GB and about 18 s of CPU per
-# step, so the demo gives it one step and a batch of one, to fit the pod and its 90 s limit.
 ATTRIBUTION_PIXELS_PER_BATCH = 8 * 224 * 224
 ATTRIBUTION_PIXEL_STEPS = 8 * 448 * 448
 

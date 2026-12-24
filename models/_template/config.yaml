@@ -1,5 +1,3 @@
-# Copy this directory to models/<dataset>-<model>/ and edit.
-#   uv run opendiagnostics fit -c models/<name>/config.yaml
 name: CHANGE-ME
 notes: ""
 seed_everything: 0

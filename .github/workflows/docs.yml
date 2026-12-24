@@ -13,8 +13,6 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Build and deploy are separate jobs, as GitHub documents: deploying from the job that
-  # uploaded the artifact intermittently failed with "No artifacts named github-pages".
   build:
     runs-on: ubuntu-latest
     steps:

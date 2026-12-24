@@ -178,13 +178,11 @@ def test_the_watcher_restarts_only_when_the_catalog_changes(tmp_path, monkeypatc
     from opendiagnostics.serve.weights import Catalog
 
     served = Catalog(models={"a": "r1"}, bundles={"a": "x"})
-    answers = iter(
-        [
-            served,
-            RuntimeError("bucket unreachable"),
-            Catalog(models={"a": "r1"}, bundles={"a": "y"}),
-        ]
-    )
+    answers = iter([
+        served,
+        RuntimeError("bucket unreachable"),
+        Catalog(models={"a": "r1"}, bundles={"a": "y"}),
+    ])
 
     def read(base_url, open_url):
         answer = next(answers)

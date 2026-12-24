@@ -1,6 +1,3 @@
-# Kermany pediatric chest X-ray (normal vs pneumonia) at 448 px. Download the data first:
-#   uv run python scripts/datasets/kermany_cxr.py data/kermany_cxr
-#   uv run opendiagnostics fit -c models/kermany-cxr-convnext/config.yaml
 name: kermany-cxr-convnext
 notes: >-
   ConvNeXt-S at 448 px on the official 624-image test folder. Validation is fold 0 of 10
@@ -15,12 +12,12 @@ trainer:
   accumulate_grad_batches: 4
   log_every_n_steps: 10
   callbacks:
-  - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
-    init_args:
-      decay: 0.9955
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args:
-      logging_interval: epoch
+    - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
+      init_args:
+        decay: 0.9955
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: epoch
 model:
   class_path: opendiagnostics.modules.ImageClassifier
   init_args:
@@ -58,31 +55,31 @@ data:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.RandomResizedCrop
-          init_args:
-            size: [448, 448]
-            scale: [0.7, 1.0]
-            antialias: true
-        - class_path: torchvision.transforms.v2.RandomAffine
-          init_args:
-            degrees: 10
-            translate: [0.05, 0.05]
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean: [0.449]
-            std: [0.226]
+          - class_path: torchvision.transforms.v2.RandomResizedCrop
+            init_args:
+              size: [448, 448]
+              scale: [0.7, 1.0]
+              antialias: true
+          - class_path: torchvision.transforms.v2.RandomAffine
+            init_args:
+              degrees: 10
+              translate: [0.05, 0.05]
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean: [0.449]
+              std: [0.226]
     eval_transforms:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args:
-            size: [448, 448]
-            antialias: true
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean: [0.449]
-            std: [0.226]
+          - class_path: torchvision.transforms.v2.Resize
+            init_args:
+              size: [448, 448]
+              antialias: true
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean: [0.449]
+              std: [0.226]
 optimizer:
   class_path: torch.optim.AdamW
   init_args:

@@ -40,27 +40,19 @@ EXAMPLES = "examples"
 EXAMPLES_MANIFEST = "examples.json"
 WEIGHTS_BUCKET = "opendiagnostics-weights"
 WEIGHTS_URL = f"https://diagnostics.harville.dev/{WEIGHTS_BUCKET}"
-# Cloudflare, in front of the weights host, refuses Python's default User-Agent.
 USER_AGENT = "opendiagnostics"
-# The homelab's S3 gateway has 256 MiB of memory and restarts under sustained uploads, which
-# takes about 30 s. Upload one 16 MiB part at a time, and retry with backoff long enough to
-# ride out a restart; retrying a part is safe.
 UPLOAD_CONFIG = TransferConfig(max_concurrency=1, multipart_chunksize=16 * 1024 * 1024)
 RETRIES = {"max_attempts": 10, "mode": "standard"}
-# Licenses that allow redistributing a dataset's images, so example figures may be published.
-# Anything else, including credentialed data and unknown licenses, keeps its images private.
-OPEN_LICENSES = frozenset(
-    {
-        "CC0 1.0",
-        "CC BY 3.0",
-        "CC BY 4.0",
-        "CC BY-SA 4.0",
-        "CC BY-NC 4.0",
-        "CC BY-NC-SA",
-        "CC BY-NC-SA 4.0",
-        "generated",
-    }
-)
+OPEN_LICENSES = frozenset({
+    "CC0 1.0",
+    "CC BY 3.0",
+    "CC BY 4.0",
+    "CC BY-SA 4.0",
+    "CC BY-NC 4.0",
+    "CC BY-NC-SA",
+    "CC BY-NC-SA 4.0",
+    "generated",
+})
 CATALOG = "catalog.json"
 DEMO_BUNDLE = "demo.tar"
 DEMO_FILES = ("config.yaml", "run.json", "metrics.json", "artifacts.yaml")

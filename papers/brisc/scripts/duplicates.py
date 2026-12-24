@@ -137,17 +137,15 @@ def main() -> None:
     for level, threshold in LOOSE.items():
         loose |= passes(level, scores[level], threshold)
     i, j = np.nonzero(cross & loose)
-    pairs = pd.DataFrame(
-        {
-            "train": table["id"].to_numpy()[i],
-            "test": table["id"].to_numpy()[j],
-            "train_label": table["label"].to_numpy()[i],
-            "test_label": table["label"].to_numpy()[j],
-            "train_plane": table["plane"].to_numpy()[i],
-            "test_plane": table["plane"].to_numpy()[j],
-            **{level: scores[level][i, j] for level in THRESHOLDS},
-        }
-    )
+    pairs = pd.DataFrame({
+        "train": table["id"].to_numpy()[i],
+        "test": table["id"].to_numpy()[j],
+        "train_label": table["label"].to_numpy()[i],
+        "test_label": table["label"].to_numpy()[j],
+        "train_plane": table["plane"].to_numpy()[i],
+        "test_plane": table["plane"].to_numpy()[j],
+        **{level: scores[level][i, j] for level in THRESHOLDS},
+    })
     pairs.to_csv(FEATURES / "cross_pairs.csv", index=False)
     summary["cross_pairs_at_loosest_thresholds"] = len(pairs)
     text = json.dumps(summary, indent=2)

@@ -61,16 +61,14 @@ def load_papers(papers_dir: Path, projects: Sequence[Project]) -> list[Paper]:
                 f"{path} names {source}, which does not exist; build it with "
                 f"`tectonic -X compile main.tex` in {path.parent}"
             )
-        papers.append(
-            Paper(
-                path.parent.name,
-                record.title,
-                record.description,
-                record.project,
-                record.run,
-                source,
-            )
-        )
+        papers.append(Paper(
+            path.parent.name,
+            record.title,
+            record.description,
+            record.project,
+            record.run,
+            source,
+        ))
     return papers
 
 
@@ -102,14 +100,12 @@ def published_table(projects: Sequence[Project], papers: Sequence[Paper]) -> str
             continue
         run = project.runs[0]
         paper = by_run.get((project.name, run.run_id))
-        rows.append(
-            [
-                f"[{dataset_label(project.config)}](notebook/{project.name}/index.md)",
-                f"{run.monitor} {fmt(run.headline())}",
-                f"[results](notebook/{project.name}/{run.run_id}/index.md)",
-                f"[PDF](notebook/{paper.href})" if paper else "",
-            ]
-        )
+        rows.append([
+            f"[{dataset_label(project.config)}](notebook/{project.name}/index.md)",
+            f"{run.monitor} {fmt(run.headline())}",
+            f"[results](notebook/{project.name}/{run.run_id}/index.md)",
+            f"[PDF](notebook/{paper.href})" if paper else "",
+        ])
     if not rows:
         return GENERATED + "No dataset has a published model yet.\n"
     return GENERATED + table(["Dataset", "Test result [95% CI]", "Latest run", "Paper"], rows)

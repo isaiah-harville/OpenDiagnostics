@@ -44,8 +44,6 @@ CHUNK = 16 * 1024 * 1024
 OFFICIAL = {"train": "train", "val": "valid", "test": "test"}
 META_COLUMNS = ["", "coord_y", "coord_x", "tumor_patch", "center_tumor_patch", "wsi"]
 
-# The checksums Zenodo lists for record 2546921. The table in the PCam README swaps the
-# valid and test checksums.
 MD5 = {
     "camelyonpatch_level_2_split_train_x.h5.gz": "1571f514728f59376b705fc836ff4b63",
     "camelyonpatch_level_2_split_train_y.h5.gz": "35c2d7259d906cfc8143347bb8e05be7",

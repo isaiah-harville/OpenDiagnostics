@@ -215,14 +215,12 @@ def pixel_box(
         row_spacing, column_spacing = geometry["spacing"]
         for dc in (-0.5, 0.5):
             for dr in (-0.5, 0.5):
-                corners.append(
-                    [
-                        position[k]
-                        + (column + dc) * column_spacing * o[k]
-                        + (row + dr) * row_spacing * o[3 + k]
-                        for k in range(3)
-                    ]
-                )
+                corners.append([
+                    position[k]
+                    + (column + dc) * column_spacing * o[k]
+                    + (row + dr) * row_spacing * o[3 + k]
+                    for k in range(3)
+                ])
     normal = _normal(points[0][0]["orientation"])
     low = [min(c[k] for c in corners) - abs(normal[k]) * gap / 2 for k in range(3)]
     high = [max(c[k] for c in corners) + abs(normal[k]) * gap / 2 for k in range(3)]

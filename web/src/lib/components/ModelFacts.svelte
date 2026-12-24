@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { ModelSummary } from '#lib/contract.ts';
-import { formatLabel, formatMetric } from '#lib/format.ts';
+import type { ModelSummary } from "#lib/contract.ts";
+import { formatLabel, formatMetric } from "#lib/format.ts";
 
 let { model }: { model: ModelSummary } = $props();
 
@@ -33,6 +33,6 @@ const metric = $derived(formatMetric(model.testMetric));
   </div>
   <div class="col-span-2 md:col-span-1">
     <dt class="text-[12px] text-foreground-muted">Output classes</dt>
-    <dd class="mt-0.5">{model.classes.map(formatLabel).join(', ')}</dd>
+    <dd class="mt-0.5">{model.classes.map(formatLabel).join(", ")}</dd>
   </div>
 </dl>

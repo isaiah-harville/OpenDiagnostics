@@ -39,7 +39,6 @@ def _write_run(run: Run, out_dir: Path, paper: Paper | None) -> None:
     files.mkdir(parents=True)
     downloads = []
     for source in sorted(run.path.iterdir()):
-        # Checkpoints are in the weights bucket, linked by the URL in artifacts.yaml.
         if source.is_file() and source.name not in LARGE_FILES:
             shutil.copyfile(source, files / source.name)
             downloads.append(

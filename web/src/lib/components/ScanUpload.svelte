@@ -1,17 +1,17 @@
 <script lang="ts">
-import { Button } from '@sivir-ui/svelte/components/button';
+import { Button } from "@sivir-ui/svelte/components/button";
 import {
   type Accepts,
   acceptAttribute,
   checkUpload,
   formatList,
   formatMegabytes,
-} from '#lib/upload.ts';
+} from "#lib/upload.ts";
 
 export type QueuedScan = {
   id: number;
   name: string;
-  status: 'waiting' | 'running' | 'done' | 'failed';
+  status: "waiting" | "running" | "done" | "failed";
   message?: string;
 };
 
@@ -35,12 +35,10 @@ let consented = $state(false);
 let dragging = $state(false);
 let input = $state<HTMLInputElement>();
 
-const problems = $derived(
-  files.flatMap((file) => {
-    const check = checkUpload(file, accepts);
-    return check.ok ? [] : [`${file.name}: ${check.message}`];
-  }),
-);
+const problems = $derived(files.flatMap((file) => {
+  const check = checkUpload(file, accepts);
+  return check.ok ? [] : [`${file.name}: ${check.message}`];
+}));
 const tooMany = $derived(files.length > MAX_FILES);
 
 function choose(list: FileList | null | undefined) {
@@ -52,14 +50,14 @@ function submit(event: SubmitEvent) {
   if (files.length === 0 || problems.length > 0 || tooMany || !consented) return;
   onrun(files);
   files = [];
-  if (input) input.value = '';
+  if (input) input.value = "";
 }
 
-const STATUS: Record<QueuedScan['status'], string> = {
-  waiting: 'Waiting',
-  running: 'Running',
-  done: 'Done',
-  failed: 'Failed',
+const STATUS: Record<QueuedScan["status"], string> = {
+  waiting: "Waiting",
+  running: "Running",
+  done: "Done",
+  failed: "Failed",
 };
 </script>
 
@@ -72,10 +70,13 @@ const STATUS: Record<QueuedScan['status'], string> = {
 >
   <h2 id="upload-heading" class="text-[14px] font-semibold">Run your scans</h2>
   <p class="mt-0.5 text-[12px] text-foreground-muted">
-    {scanType}: {formatList(accepts)}, up to {MAX_FILES} at a time and {formatMegabytes(accepts.maxBytes)}
-    each. Zip a DICOM series, or a MetaImage .mhd with its .raw. Files run one after another, in server
-    memory only, and are never stored.
-    <a href="/privacy" class="text-primary underline-offset-4 hover:underline">How we handle images</a>
+    {scanType}: {formatList(accepts)}, up to {MAX_FILES} at a time and
+    {formatMegabytes(accepts.maxBytes)}
+    each. Zip a DICOM series, or a MetaImage .mhd with its .raw. Files run one after another, in
+    server memory only, and are never stored.
+    <a href="/privacy" class="text-primary underline-offset-4 hover:underline">
+      How we handle images
+    </a>
   </p>
 
   <label
@@ -91,19 +92,19 @@ const STATUS: Record<QueuedScan['status'], string> = {
       choose(event.dataTransfer?.files);
     }}
     class={[
-      'mt-4 flex cursor-pointer flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed px-6 py-8 text-center transition-colors',
-      dragging ? 'border-primary bg-accent-tint' : 'border-border-strong hover:bg-secondary/60',
+      "mt-4 flex cursor-pointer flex-col items-center justify-center rounded-[var(--radius-lg)] border border-dashed px-6 py-8 text-center transition-colors",
+      dragging ? "border-primary bg-accent-tint" : "border-border-strong hover:bg-secondary/60",
     ]}
   >
     <span class="text-[13px] font-medium">
       {files.length === 0
-        ? 'Drop scans here or choose files'
-        : `${files.length} ${files.length === 1 ? 'scan' : 'scans'} selected`}
+        ? "Drop scans here or choose files"
+        : `${files.length} ${files.length === 1 ? "scan" : "scans"} selected`}
     </span>
     <span class="mt-1 text-[12px] text-foreground-muted">
       {files.length > 0
-        ? files.map((f) => f.name).join(', ')
-        : 'No names, dates, or record numbers in the pixels. DICOM and NIfTI headers are read for geometry only and never kept.'}
+        ? files.map((f) => f.name).join(", ")
+        : "No names, dates, or record numbers in the pixels. DICOM and NIfTI headers are read for geometry only and never kept."}
     </span>
     <input
       bind:this={input}
@@ -148,25 +149,28 @@ const STATUS: Record<QueuedScan['status'], string> = {
       variant="primary"
       disabled={busy || files.length === 0 || problems.length > 0 || tooMany || !consented}
     >
-      {files.length > 1 ? `Run ${files.length} scans` : 'Run the model'}
+      {files.length > 1 ? `Run ${files.length} scans` : "Run the model"}
     </Button>
   </div>
 
   {#if queue.length > 0}
-    <ol class="mt-4 divide-y divide-border border-t border-border text-[12px]" aria-label="Scan queue">
+    <ol
+      class="mt-4 divide-y divide-border border-t border-border text-[12px]"
+      aria-label="Scan queue"
+    >
       {#each queue as item (item.id)}
         <li class="flex items-center justify-between gap-4 py-2">
           <span class="min-w-0 truncate">{item.name}</span>
           <span
             class={[
-              'shrink-0 font-medium',
-              item.status === 'failed' && 'text-error',
-              item.status === 'running' && 'text-primary',
-              item.status === 'done' && 'text-foreground-muted',
-              item.status === 'waiting' && 'text-foreground-muted',
+              "shrink-0 font-medium",
+              item.status === "failed" && "text-error",
+              item.status === "running" && "text-primary",
+              item.status === "done" && "text-foreground-muted",
+              item.status === "waiting" && "text-foreground-muted",
             ]}
           >
-            {item.status === 'failed' && item.message ? item.message : STATUS[item.status]}
+            {item.status === "failed" && item.message ? item.message : STATUS[item.status]}
           </span>
         </li>
       {/each}

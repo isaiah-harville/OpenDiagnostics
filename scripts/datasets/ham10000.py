@@ -30,7 +30,6 @@ from _download import (
 )
 
 ACCESS = "https://dataverse.harvard.edu/api/access/datafile"
-# name: (Dataverse file id, size in bytes, MD5 or None)
 ARCHIVES = {
     "HAM10000_images_part_1.zip": (3172585, 1_366_522_108, "4639bfa73ab251610530a97c898e6e46"),
     "HAM10000_images_part_2.zip": (3172584, 1_403_566_547, "da43d6cc50f6613013be07e8986b384b"),
@@ -50,8 +49,6 @@ def manifest_rows(
 ) -> list[dict[str, str]]:
     names = [r["image_id"] for r in [*metadata, *test_truth]]
     missing = [n for n in names if n not in images]
-    # The Dataverse archives omit one labelled ISIC 2018 test image (ISIC_0035068). A few
-    # missing images are left out and reported; many mean a broken download.
     if len(missing) > MAX_MISSING:
         raise RuntimeError(f"{len(missing)} labelled images are not on disk: {missing[:5]}")
     if missing:
@@ -96,8 +93,6 @@ def main() -> None:
     for name, file_id, size in (METADATA, TEST_TRUTH):
         tables[name] = download(f"{ACCESS}/{file_id}?format=original", root / name, size)
     metadata = read_csv(tables[METADATA[0]], ["lesion_id", "image_id", "dx"])
-    # Dataverse serves the ISIC 2018 test labels in the metadata layout, one row per image
-    # with its diagnosis in dx and a HAMTEST_ lesion ID, not as the challenge's one-hot CSV.
     test_truth = read_csv(tables[TEST_TRUTH[0]], ["lesion_id", "image_id", "dx"])
     images = find_files(root / "images", [".jpg"])
     write_manifest(root, manifest_rows(metadata, test_truth, images, root))

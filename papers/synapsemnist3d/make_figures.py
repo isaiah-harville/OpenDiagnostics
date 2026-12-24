@@ -28,18 +28,16 @@ PUBLISHED = (
     ("DINOv3 ViT-L/16, fully fine-tuned, 3D baseline (mean of 5 runs)", "PlaneCycle 3D ViT-L", ":"),
 )
 
-plt.rcParams.update(
-    {
-        "font.size": 8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": "#dddddd",
-        "grid.linewidth": 0.5,
-        "pdf.fonttype": 42,
-        "legend.frameon": False,
-    }
-)
+plt.rcParams.update({
+    "font.size": 8,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.color": "#dddddd",
+    "grid.linewidth": 0.5,
+    "pdf.fonttype": 42,
+    "legend.frameon": False,
+})
 
 
 def seeds(data: dict) -> None:

@@ -87,14 +87,12 @@ class SegmentationDataModule(MedicalDataModule):
         records = []
         for i in self.splits[split]:
             image, label = source.dataset[i]
-            records.append(
-                {
-                    "image": image,
-                    "label": label,
-                    "id": source.sample_ids[i],
-                    "patient_id": source.patient_ids[i],
-                }
-            )
+            records.append({
+                "image": image,
+                "label": label,
+                "id": source.sample_ids[i],
+                "patient_id": source.patient_ids[i],
+            })
         steps: list[Any] = []
         if records and isinstance(records[0]["label"], str | Path):
             steps.append(LoadImaged(KEYS, image_only=True, ensure_channel_first=True))

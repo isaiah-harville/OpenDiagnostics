@@ -1,7 +1,6 @@
-# Prepare the data once: uv run python scripts/datasets/ham10000.py data/ham10000
-#   uv run opendiagnostics fit -c models/ham10000-convnext/config.yaml
 name: ham10000-convnext
-notes: HAM10000 7-class diagnosis at 384x512 px. Lesion-level 85/15 train/val split; the test split is
+notes:
+  HAM10000 7-class diagnosis at 384x512 px. Lesion-level 85/15 train/val split; the test split is
   the ISIC 2018 Task 3 test set.
 seed_everything: 0
 trainer:
@@ -11,12 +10,12 @@ trainer:
   max_epochs: 30
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
-    init_args:
-      decay: 0.999
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args:
-      logging_interval: epoch
+    - class_path: lightning.pytorch.callbacks.EMAWeightAveraging
+      init_args:
+        decay: 0.999
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args:
+        logging_interval: epoch
 model:
   class_path: opendiagnostics.modules.ImageClassifier
   init_args:
@@ -31,16 +30,14 @@ model:
         drop_path_rate: 0.2
     tta: true
     label_smoothing: 0.1
-    # Inverse class frequency over the 10,015 HAM10000 training images, so the loss
-    # targets balanced accuracy, the ISIC 2018 Task 3 metric.
     class_weight:
-    - 4.375
-    - 2.783
-    - 1.302
-    - 12.441
-    - 1.285
-    - 0.213
-    - 10.075
+      - 4.375
+      - 2.783
+      - 1.302
+      - 12.441
+      - 1.285
+      - 0.213
+      - 10.075
 data:
   class_path: opendiagnostics.data.CSVImageDataModule
   init_args:
@@ -48,16 +45,17 @@ data:
     split: predefined
     split_column: split
     class_names:
-    - akiec
-    - bcc
-    - bkl
-    - df
-    - mel
-    - nv
-    - vasc
+      - akiec
+      - bcc
+      - bkl
+      - df
+      - mel
+      - nv
+      - vasc
     in_channels: 3
     license: CC BY-NC 4.0
-    citation: Tschandl P, Rosendahl C, Kittler H. The HAM10000 dataset, a large collection of multi-source
+    citation:
+      Tschandl P, Rosendahl C, Kittler H. The HAM10000 dataset, a large collection of multi-source
       dermatoscopic images of common pigmented skin lesions. Sci Data 5:180161 (2018). doi:10.1038/sdata.2018.161
     batch_size: 16
     eval_batch_size: 64
@@ -66,55 +64,55 @@ data:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args:
-            size:
-            - 384
-            - 512
-            antialias: true
-        - class_path: torchvision.transforms.v2.RandomHorizontalFlip
-        - class_path: torchvision.transforms.v2.RandomVerticalFlip
-        - class_path: torchvision.transforms.v2.RandomAffine
-          init_args:
-            degrees: 180
-            scale:
-            - 0.9
-            - 1.1
-        - class_path: torchvision.transforms.v2.ColorJitter
-          init_args:
-            brightness: 0.1
-            contrast: 0.1
-            saturation: 0.1
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean:
-            - 0.485
-            - 0.456
-            - 0.406
-            std:
-            - 0.229
-            - 0.224
-            - 0.225
+          - class_path: torchvision.transforms.v2.Resize
+            init_args:
+              size:
+                - 384
+                - 512
+              antialias: true
+          - class_path: torchvision.transforms.v2.RandomHorizontalFlip
+          - class_path: torchvision.transforms.v2.RandomVerticalFlip
+          - class_path: torchvision.transforms.v2.RandomAffine
+            init_args:
+              degrees: 180
+              scale:
+                - 0.9
+                - 1.1
+          - class_path: torchvision.transforms.v2.ColorJitter
+            init_args:
+              brightness: 0.1
+              contrast: 0.1
+              saturation: 0.1
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean:
+                - 0.485
+                - 0.456
+                - 0.406
+              std:
+                - 0.229
+                - 0.224
+                - 0.225
     eval_transforms:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args:
-            size:
-            - 384
-            - 512
-            antialias: true
-        - class_path: torchvision.transforms.v2.Normalize
-          init_args:
-            mean:
-            - 0.485
-            - 0.456
-            - 0.406
-            std:
-            - 0.229
-            - 0.224
-            - 0.225
+          - class_path: torchvision.transforms.v2.Resize
+            init_args:
+              size:
+                - 384
+                - 512
+              antialias: true
+          - class_path: torchvision.transforms.v2.Normalize
+            init_args:
+              mean:
+                - 0.485
+                - 0.456
+                - 0.406
+              std:
+                - 0.229
+                - 0.224
+                - 0.225
 optimizer:
   class_path: torch.optim.AdamW
   init_args:

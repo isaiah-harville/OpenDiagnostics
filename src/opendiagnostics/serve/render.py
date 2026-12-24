@@ -20,7 +20,6 @@ HEAT_ALPHA = 0.65
 MASK_ALPHA = 0.45
 DISPLAY_SIDE = 256
 MAX_SLICES = 160
-# One colour per class after the background, repeated when there are more classes.
 PALETTE = (
     (230, 25, 75),
     (60, 180, 75),

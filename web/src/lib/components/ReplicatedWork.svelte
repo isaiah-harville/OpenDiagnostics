@@ -1,5 +1,5 @@
 <script lang="ts">
-import { groupByCategory } from '#lib/catalog.ts';
+import { groupByCategory } from "#lib/catalog.ts";
 import {
   asSentence,
   formatAuthors,
@@ -7,24 +7,24 @@ import {
   formatInterval,
   metricName,
   placement,
-} from '#lib/format.ts';
-import type { Replication, Work } from '#lib/server/methods.ts';
+} from "#lib/format.ts";
+import type { Replication, Work } from "#lib/server/methods.ts";
 
 let { replications }: { replications: Replication[] } = $props();
 
 const groups = $derived(groupByCategory(replications));
 
-const ROLES: Record<Work['role'], string> = {
-  architecture: 'Architecture',
-  recipe: 'Training recipe',
-  protocol: 'Protocol',
-  dataset: 'Dataset',
+const ROLES: Record<Work["role"], string> = {
+  architecture: "Architecture",
+  recipe: "Training recipe",
+  protocol: "Protocol",
+  dataset: "Dataset",
 };
 
 const PLACEMENT = {
-  above: 'above our 95% interval',
-  inside: 'inside our 95% interval',
-  below: 'below our 95% interval',
+  above: "above our 95% interval",
+  inside: "inside our 95% interval",
+  below: "below our 95% interval",
 };
 </script>
 
@@ -33,19 +33,22 @@ const PLACEMENT = {
     <section aria-labelledby="replicated-{i}">
       <h3 id="replicated-{i}" class="mb-3 text-[15px] font-semibold tracking-[-0.01em]">
         {group.category}
-        <span class="ml-1.5 font-mono text-[12px] font-normal text-foreground-muted tabular-nums"
-          >{group.models.length}</span
-        >
+        <span class="ml-1.5 font-mono text-[12px] font-normal text-foreground-muted tabular-nums">
+          {group.models.length}
+        </span>
       </h3>
-      <ul class="divide-y divide-border overflow-hidden rounded-[var(--radius-xl)] bg-card shadow-[var(--elevation-control)]">
+      <ul
+        class="divide-y divide-border overflow-hidden rounded-[var(--radius-xl)] bg-card shadow-[var(--elevation-control)]"
+      >
         {#each group.models as { model, benchmark, works } (model.id)}
           <li class="grid gap-x-8 gap-y-4 px-5 py-5 md:grid-cols-[15rem_minmax(0,1fr)]">
             <div>
               <a
                 href="/models/{model.id}"
                 class="text-[14px] font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
-                >{model.scanType}</a
               >
+                {model.scanType}
+              </a>
               <p class="mt-0.5 text-[12px] text-foreground-muted">{model.question}</p>
               <p class="mt-2 font-mono text-[11px] text-foreground-muted [overflow-wrap:anywhere]">
                 {model.id}
@@ -59,15 +62,16 @@ const PLACEMENT = {
                     <p class="leading-relaxed">
                       {formatAuthors(work.reference)}
                       <span class="font-medium">{asSentence(work.reference.title)}</span>
-                      <span class="text-foreground-muted"
-                        >{work.reference.venue} ({work.reference.year}).</span
-                      >
+                      <span class="text-foreground-muted">
+                        {work.reference.venue} ({work.reference.year}).
+                      </span>
                       <a
                         href={work.reference.url}
                         rel="noopener"
                         class="font-mono text-[12px] text-primary underline-offset-4 [overflow-wrap:anywhere] hover:underline"
-                        >{formatIdentifier(work.reference.url)}</a
                       >
+                        {formatIdentifier(work.reference.url)}
+                      </a>
                     </p>
                     <p class="mt-1 text-foreground-muted">
                       <span class="text-foreground">We took:</span>
@@ -76,17 +80,19 @@ const PLACEMENT = {
                     {#if work.result}
                       {@const result = work.result}
                       <div class="mt-3 rounded-[var(--radius-lg)] bg-secondary px-4 py-3">
-                        <dl class="grid grid-cols-2 gap-x-6 gap-y-1 sm:flex sm:flex-wrap sm:items-baseline">
+                        <dl
+                          class="grid grid-cols-2 gap-x-6 gap-y-1 sm:flex sm:flex-wrap sm:items-baseline"
+                        >
                           <div>
                             <dt class="text-[12px] text-foreground-muted">
                               Ours, test {metricName(result.metric)}
                             </dt>
                             <dd class="font-mono font-medium tabular-nums">
-                              {result.ours ? result.ours.value.toFixed(3) : 'Not measured'}
+                              {result.ours ? result.ours.value.toFixed(3) : "Not measured"}
                               {#if result.ours}
-                                <span class="block text-[11px] font-normal text-foreground-muted"
-                                  >95% CI {formatInterval(result.ours)}</span
-                                >
+                                <span class="block text-[11px] font-normal text-foreground-muted">
+                                  95% CI {formatInterval(result.ours)}
+                                </span>
                               {/if}
                             </dd>
                           </div>
@@ -97,9 +103,9 @@ const PLACEMENT = {
                             <dd class="font-mono font-medium tabular-nums">
                               {result.theirs.toFixed(3)}
                               {#if result.ours}
-                                <span class="block text-[11px] font-normal text-foreground-muted"
-                                  >{PLACEMENT[placement(result.theirs, result.ours)]}</span
-                                >
+                                <span class="block text-[11px] font-normal text-foreground-muted">
+                                  {PLACEMENT[placement(result.theirs, result.ours)]}
+                                </span>
                               {/if}
                             </dd>
                           </div>
@@ -109,8 +115,10 @@ const PLACEMENT = {
                           <a
                             href={result.url}
                             rel="noopener"
-                            class="text-primary underline-offset-4 hover:underline">{result.source}</a
-                          >.
+                            class="text-primary underline-offset-4 hover:underline"
+                          >
+                            {result.source}
+                          </a>.
                           {#if result.difference}
                             <span class="text-foreground">Protocol difference:</span>
                             {result.difference}

@@ -88,20 +88,18 @@ def _nodule(uid, number, ratings, center=(0.0, 0.0, 0.0)):
 
 def test_the_manifest_lists_kept_nodules_with_patient_and_rating():
     rows = lm.manifest_rows([_nodule("s1", 0, (4, 5, 4)), _nodule("s1", 1, (3, 3, 3))])
-    assert rows == [
-        {
-            "path": "crops/s1_00.npy",
-            "patient_id": "LIDC-IDRI-0001",
-            "label": "malignant",
-            "series_uid": "s1",
-            "readers": "3",
-            "malignancy_median": "4",
-            "diameter_mm": "7.2",
-            "center_x": "0.00",
-            "center_y": "0.00",
-            "center_z": "0.00",
-        }
-    ]
+    assert rows == [{
+        "path": "crops/s1_00.npy",
+        "patient_id": "LIDC-IDRI-0001",
+        "label": "malignant",
+        "series_uid": "s1",
+        "readers": "3",
+        "malignancy_median": "4",
+        "diameter_mm": "7.2",
+        "center_x": "0.00",
+        "center_y": "0.00",
+        "center_z": "0.00",
+    }]
     assert list(rows[0]) == list(lm.COLUMNS)
 
 

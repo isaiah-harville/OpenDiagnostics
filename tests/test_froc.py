@@ -24,14 +24,12 @@ def scans():
         froc.Scan(
             id="a",
             patient_id="p1",
-            boxes=np.array(
-                [
-                    detection((1, 1, 1)),
-                    detection((2, 0, 0)),
-                    detection((50, 1, 0)),
-                    detection((5, 0, 0)),
-                ]
-            ),
+            boxes=np.array([
+                detection((1, 1, 1)),
+                detection((2, 0, 0)),
+                detection((50, 1, 0)),
+                detection((5, 0, 0)),
+            ]),
             scores=np.array([0.9, 0.6, 0.8, 0.3]),
             truth=np.array([nodule((0, 0, 0), 10)]),
             ignore=np.array([nodule((50, 0, 0), 10)]),
@@ -77,17 +75,12 @@ def _hits(scans):
 
 def test_matching_follows_the_luna16_rules(scans):
     first = froc.match_scan(scans[0].boxes, scans[0].scores, scans[0].truth, scans[0].ignore)
-    # 0.9 and 0.6 hit the nodule: it counts once, at 0.9, and 0.6 is dropped.
     assert first.lesion_scores.tolist() == [0.9]
-    # 0.8 hits the ignored finding; 0.3 sits exactly on the sphere's edge, which is a miss.
     assert first.false_positive_scores.tolist() == [0.3]
     assert first.lesions == 1
 
 
 def test_cpm_matches_a_hand_worked_froc_curve(scans):
-    # Detected lesions score 0.9 and 0.4 out of 3 lesions; false positives score 0.95, 0.7,
-    # 0.5 and 0.3 over 5 scans. Descending thresholds give (FPs per scan, sensitivity):
-    # (0.2, 0), (0.2, 1/3), (0.4, 1/3), (0.6, 1/3), (0.6, 2/3), (0.8, 2/3).
     metrics = froc.froc_metrics(_hits(scans))
     third = 1 / 3
     expected = [0.0, third, third, 2 * third, 2 * third, 2 * third, 2 * third]

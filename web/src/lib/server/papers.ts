@@ -1,7 +1,7 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
-import { parse } from 'yaml';
-import { z } from 'zod';
+import { readdir, readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { parse } from "yaml";
+import { z } from "zod";
 
 const paperRecordSchema = z.object({
   title: z.string().min(1),
@@ -30,14 +30,14 @@ export async function listPapers(dir: string): Promise<Paper[]> {
       .map((entry) => entry.name)
       .sort();
   } catch (cause) {
-    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    if ((cause as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw cause;
   }
   const papers: Paper[] = [];
   for (const name of names) {
     let text: string;
     try {
-      text = await readFile(join(dir, name, 'paper.yaml'), 'utf8');
+      text = await readFile(join(dir, name, "paper.yaml"), "utf8");
     } catch {
       continue;
     }
@@ -47,7 +47,7 @@ export async function listPapers(dir: string): Promise<Paper[]> {
   return papers;
 }
 
-export type PaperFile = 'pdf' | 'preview';
+export type PaperFile = "pdf" | "preview";
 
 /** The bytes of a paper's PDF or first-page preview, or null when there is no such paper. */
 export async function readPaperFile(
@@ -58,13 +58,13 @@ export async function readPaperFile(
   if (!NAME.test(name)) return null;
   try {
     const record = paperRecordSchema.parse(
-      parse(await readFile(join(dir, name, 'paper.yaml'), 'utf8')),
+      parse(await readFile(join(dir, name, "paper.yaml"), "utf8")),
     );
     return new Uint8Array(
-      await readFile(join(dir, name, file === 'pdf' ? record.pdf : 'preview.png')),
+      await readFile(join(dir, name, file === "pdf" ? record.pdf : "preview.png")),
     );
   } catch (cause) {
-    if ((cause as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    if ((cause as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw cause;
   }
 }

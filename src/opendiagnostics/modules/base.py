@@ -64,9 +64,6 @@ class DiagnosticModule(LightningModule):
         self.log_dict({f"val/{k}": float(v) for k, v in metrics.items() if isinstance(v, float)})
 
     def on_save_checkpoint(self, checkpoint: dict[str, Any]) -> None:
-        # Lightning skips callback save hooks for weights-only checkpoints, so WeightAveraging
-        # would leave the raw weights in the checkpoint instead of the averaged ones that
-        # validation scored and selection chose.
         if "current_model_state" in checkpoint:
             return
         for callback in self.trainer.callbacks:  # ty: ignore[missing-attribute]

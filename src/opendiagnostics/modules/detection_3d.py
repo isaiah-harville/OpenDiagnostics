@@ -112,16 +112,14 @@ class VolumeDetector(DiagnosticModule):
         ):
             voxel = out[self.network.target_box_key].detach().double().cpu()
             world = voxel_boxes_to_world(voxel, affine.cpu())
-            predictions.append(
-                {
-                    "id": sample_id,
-                    "patient_id": patient,
-                    "boxes": world.numpy(),
-                    "scores": out[self.network.pred_score_key].detach().float().cpu().numpy(),
-                    "truth": target["world_boxes"].cpu().numpy(),
-                    "ignore": target["world_ignore"].cpu().numpy(),
-                }
-            )
+            predictions.append({
+                "id": sample_id,
+                "patient_id": patient,
+                "boxes": world.numpy(),
+                "scores": out[self.network.pred_score_key].detach().float().cpu().numpy(),
+                "truth": target["world_boxes"].cpu().numpy(),
+                "ignore": target["world_ignore"].cpu().numpy(),
+            })
         return predictions
 
     def score(

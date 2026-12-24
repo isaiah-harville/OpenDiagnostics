@@ -1,5 +1,3 @@
-# Prepare the data first: uv run python scripts/datasets/cbis_ddsm.py
-#   uv run opendiagnostics fit -c models/cbis-ddsm-fasterrcnn/config.yaml
 name: cbis-ddsm-fasterrcnn
 notes: >-
   CBIS-DDSM masses and calcifications on full mammograms. Official test split; validation is
@@ -12,8 +10,8 @@ trainer:
   max_epochs: 30
   log_every_n_steps: 50
   callbacks:
-  - class_path: lightning.pytorch.callbacks.LearningRateMonitor
-    init_args: {logging_interval: epoch}
+    - class_path: lightning.pytorch.callbacks.LearningRateMonitor
+      init_args: {logging_interval: epoch}
 model:
   class_path: opendiagnostics.modules.ObjectDetector
   init_args:
@@ -42,18 +40,18 @@ data:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args: {size: 1333, max_size: 2048}
-        - class_path: torchvision.transforms.v2.RGB
-        - class_path: torchvision.transforms.v2.RandomHorizontalFlip
-        - class_path: torchvision.transforms.v2.RandomVerticalFlip
+          - class_path: torchvision.transforms.v2.Resize
+            init_args: {size: 1333, max_size: 2048}
+          - class_path: torchvision.transforms.v2.RGB
+          - class_path: torchvision.transforms.v2.RandomHorizontalFlip
+          - class_path: torchvision.transforms.v2.RandomVerticalFlip
     eval_transforms:
       class_path: torchvision.transforms.v2.Compose
       init_args:
         transforms:
-        - class_path: torchvision.transforms.v2.Resize
-          init_args: {size: 1333, max_size: 2048}
-        - class_path: torchvision.transforms.v2.RGB
+          - class_path: torchvision.transforms.v2.Resize
+            init_args: {size: 1333, max_size: 2048}
+          - class_path: torchvision.transforms.v2.RGB
 optimizer:
   class_path: torch.optim.SGD
   init_args: {lr: 0.0025, momentum: 0.9, weight_decay: 1.0e-4}

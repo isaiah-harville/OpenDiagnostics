@@ -1,6 +1,8 @@
-benchmark: Medical Segmentation Decathlon Task10_Colon, labelled training cases split 70/10/20 (seed 0;
+benchmark:
+  Medical Segmentation Decathlon Task10_Colon, labelled training cases split 70/10/20 (seed 0;
   case IDs stand in for patients)
-protocol: Dice per class, per case in the original image grid, averaged over cases, then over classes.
+protocol:
+  Dice per class, per case in the original image grid, averaged over cases, then over classes.
   A class absent from both reference and prediction scores 1. No published number is listed, because none
   matches this protocol. The challenge scores its hidden test set, whose labels are not public, so our
   test split is a held-out part of the public training cases instead. Published cross-validation results

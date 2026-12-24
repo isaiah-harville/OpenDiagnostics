@@ -23,7 +23,6 @@ jobs:
         with:
           python-version: "3.12"
           enable-cache: true
-      # CPU-only torch keeps CI fast.
       - name: Install
         run: uv sync --locked --extra cpu --extra serve
       - name: Format

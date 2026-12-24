@@ -1,5 +1,5 @@
 <script lang="ts">
-import PolicySection from '#lib/components/PolicySection.svelte';
+import PolicySection from "#lib/components/PolicySection.svelte";
 </script>
 
 <svelte:head>
@@ -9,7 +9,9 @@ import PolicySection from '#lib/components/PolicySection.svelte';
 
 <article class="max-w-2xl">
   <h1 class="text-3xl font-semibold tracking-tight">Privacy</h1>
-  <p class="mt-2 text-sm text-foreground-muted">Last updated <time datetime="2026-11-28">2026-11-28</time></p>
+  <p class="mt-2 text-sm text-foreground-muted">
+    Last updated <time datetime="2026-11-28">2026-11-28</time>
+  </p>
   <p class="mt-4 text-lg">
     This site runs research models on medical images. Here is what happens to an image you upload
     and what we keep.
@@ -18,8 +20,9 @@ import PolicySection from '#lib/components/PolicySection.svelte';
   <PolicySection title="Images you upload">
     <p>
       Uploaded images are processed only in server memory for the length of the request, to compute
-      the prediction. They are <strong>never written to disk, stored, logged, or used to train
-      models</strong>, and they are gone when the response is sent.
+      the prediction. They are <strong>
+        never written to disk, stored, logged, or used to train models</strong
+      >, and they are gone when the response is sent.
     </p>
     <p>
       The result (the probabilities, boxes or outlines, and the images shown with them) goes back to
@@ -30,9 +33,9 @@ import PolicySection from '#lib/components/PolicySection.svelte';
 
   <PolicySection title="What you may upload">
     <p>
-      We accept PNG, JPEG and TIFF images, single DICOM files, DICOM series as a .zip, NIfTI
-      (.nii, .nii.gz) volumes, MetaImage (.mhd with its .raw) as a .zip, and NumPy (.npy) arrays,
-      up to 95 MB each. Each model page lists what that model reads.
+      We accept PNG, JPEG and TIFF images, single DICOM files, DICOM series as a .zip, NIfTI (.nii,
+      .nii.gz) volumes, MetaImage (.mhd with its .raw) as a .zip, and NumPy (.npy) arrays, up to 95
+      MB each. Each model page lists what that model reads.
     </p>
     <p>
       Do not upload images with names, dates of birth, record numbers, or other identifiers, or
@@ -70,7 +73,9 @@ import PolicySection from '#lib/components/PolicySection.svelte';
       servers. Cloudflare sees each request, including your IP address, and handles it under the
       <a
         class="font-medium text-primary underline underline-offset-2 hover:opacity-80"
-        href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a
+        href="https://www.cloudflare.com/privacypolicy/"
+      >
+        Cloudflare privacy policy</a
       >.
     </p>
   </PolicySection>
@@ -91,8 +96,8 @@ import PolicySection from '#lib/components/PolicySection.svelte';
 
   <PolicySection title="Not medical advice">
     <p>
-      The models are research software, not a medical device. Do not use the results for any
-      medical decision.
+      The models are research software, not a medical device. Do not use the results for any medical
+      decision.
     </p>
   </PolicySection>
 
@@ -102,7 +107,8 @@ import PolicySection from '#lib/components/PolicySection.svelte';
       <a
         class="font-medium text-primary underline underline-offset-2 hover:opacity-80"
         href="https://github.com/isaiah-harville/opendiagnostics/issues"
-        >github.com/isaiah-harville/opendiagnostics/issues</a
+      >
+        github.com/isaiah-harville/opendiagnostics/issues</a
       >.
     </p>
   </PolicySection>

@@ -254,11 +254,9 @@ class VolumeDetectionDataModule(MedicalDataModule):
             low, high = self.intensity_range
             steps.append(ScaleIntensityRanged("image", low, high, 0.0, 1.0, clip=True))
         else:
-            steps.append(
-                ScaleIntensityRangePercentilesd(
-                    "image", 0.5, 99.5, 0.0, 1.0, True, channel_wise=True
-                )
-            )
+            steps.append(ScaleIntensityRangePercentilesd(
+                "image", 0.5, 99.5, 0.0, 1.0, True, channel_wise=True
+            ))
         return steps
 
     def transform(self, train: bool) -> Compose:

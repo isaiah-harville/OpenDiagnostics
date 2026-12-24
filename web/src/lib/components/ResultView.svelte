@@ -1,13 +1,13 @@
 <script lang="ts">
-import { Switch } from '@sivir-ui/svelte/components/switch';
-import type { Prediction } from '#lib/contract.ts';
-import { formatLabel, formatLatency, OVERLAY, verdict } from '#lib/format.ts';
-import BoxList from './BoxList.svelte';
-import ProbabilityBars from './ProbabilityBars.svelte';
-import ScanView from './ScanView.svelte';
-import SegmentLegend from './SegmentLegend.svelte';
-import SliceViewer from './SliceViewer.svelte';
-import VerdictBadge from './VerdictBadge.svelte';
+import { Switch } from "@sivir-ui/svelte/components/switch";
+import type { Prediction } from "#lib/contract.ts";
+import { formatLabel, formatLatency, OVERLAY, verdict } from "#lib/format.ts";
+import BoxList from "./BoxList.svelte";
+import ProbabilityBars from "./ProbabilityBars.svelte";
+import ScanView from "./ScanView.svelte";
+import SegmentLegend from "./SegmentLegend.svelte";
+import SliceViewer from "./SliceViewer.svelte";
+import VerdictBadge from "./VerdictBadge.svelte";
 
 let { id, prediction, sourceLabel }: { id: string; prediction: Prediction; sourceLabel: string } =
   $props();
@@ -17,7 +17,7 @@ let showOverlay = $state(true);
 let showAllBoxes = $state(false);
 
 const classification = $derived(prediction.classification);
-const outcome = $derived(classification ? verdict(classification, prediction.truth) : 'unknown');
+const outcome = $derived(classification ? verdict(classification, prediction.truth) : "unknown");
 const overlay = $derived(OVERLAY[prediction.task]);
 const hasLayer = $derived(
   !prediction.precomputed && (prediction.image.overlayPng !== null || prediction.boxes !== null),
@@ -26,22 +26,22 @@ const boxes = $derived(
   (prediction.boxes ?? []).filter((b) => showAllBoxes || b.score >= DEFAULT_SCORE),
 );
 const headline = $derived.by(() => {
-  if (prediction.precomputed) return 'Published result';
+  if (prediction.precomputed) return "Published result";
   if (classification) {
     return classification.predicted.length === 0
-      ? 'No finding above the threshold'
-      : classification.predicted.map(formatLabel).join(', ');
+      ? "No finding above the threshold"
+      : classification.predicted.map(formatLabel).join(", ");
   }
   if (prediction.boxes) {
     const count = prediction.boxes.filter((b) => b.score >= DEFAULT_SCORE).length;
     return count === 0
-      ? 'No box scored 0.5 or more'
-      : `${count} ${count === 1 ? 'finding' : 'findings'} scored 0.5 or more`;
+      ? "No box scored 0.5 or more"
+      : `${count} ${count === 1 ? "finding" : "findings"} scored 0.5 or more`;
   }
   const segments = prediction.segments ?? [];
   return segments.length === 0
-    ? 'No structure found'
-    : segments.map((s) => formatLabel(s.label)).join(', ');
+    ? "No structure found"
+    : segments.map((s) => formatLabel(s.label)).join(", ");
 });
 </script>
 
@@ -73,7 +73,7 @@ const headline = $derived.by(() => {
           height={prediction.image.height}
           {boxes}
           alt={prediction.precomputed
-            ? 'The published figure for this test case.'
+            ? "The published figure for this test case."
             : `The scan as the model saw it, with ${overlay.alt}.`}
         />
       {/if}
@@ -86,7 +86,7 @@ const headline = $derived.by(() => {
         <p class="text-[12px] text-foreground-muted">Model output</p>
         <p class="mt-0.5 text-[20px] leading-tight font-semibold tracking-[-0.015em]">{headline}</p>
       </div>
-      {#if outcome !== 'unknown' && prediction.truth !== null}
+      {#if outcome !== "unknown" && prediction.truth !== null}
         <VerdictBadge verdict={outcome} truth={formatLabel(prediction.truth)} />
       {:else if prediction.truth !== null}
         <p class="text-[12px] text-foreground-muted">Reference: {prediction.truth}</p>
@@ -112,13 +112,16 @@ const headline = $derived.by(() => {
       </div>
       {#if classification.threshold !== null}
         <p class="mt-3 text-[12px] text-foreground-muted">
-          Decision threshold <span class="font-mono tabular-nums">{classification.threshold.toFixed(2)}</span>,
-          chosen on validation data.
+          Decision threshold <span class="font-mono tabular-nums">
+            {classification.threshold.toFixed(2)}
+          </span>, chosen on validation data.
         </p>
       {/if}
     {/if}
     {#if prediction.boxes && !prediction.precomputed}
-      <div class="mt-5"><BoxList boxes={prediction.boxes} threshold={showAllBoxes ? 0 : DEFAULT_SCORE} /></div>
+      <div class="mt-5">
+        <BoxList boxes={prediction.boxes} threshold={showAllBoxes ? 0 : DEFAULT_SCORE} />
+      </div>
     {/if}
     {#if prediction.segments}
       <div class="mt-5"><SegmentLegend segments={prediction.segments} /></div>

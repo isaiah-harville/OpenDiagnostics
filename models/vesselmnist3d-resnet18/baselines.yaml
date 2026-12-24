@@ -1,78 +1,80 @@
 benchmark: VesselMNIST3D (MedMNIST v2), official test split of 382 volumes at 64³
-protocol: 'Test AUROC and ACC on the official split, with the official medmnist evaluator''s definitions:
+protocol:
+  "Test AUROC and ACC on the official split, with the official medmnist evaluator's definitions:
   AUROC is plain binary AUROC and ACC uses a 0.5 threshold (compare our accuracy_at_0.5). Our runs train
   and test on the 64³ volumes. The MedMNIST v2 rows use the 28³ volumes, so they are a weaker, lower-resolution
   reference, not a like-for-like comparison; they are means of at least 3 trials. The BSDA and cross-plane
   attention rows use 64³ and the official split. BSDA values are means of 3 seeds; the cross-plane attention
   paper does not say. Its Table 1 also lists other methods, copied from their papers without a stated
   resolution, so they are left out. No source publishes intervals or predictions, so a claim to beat one
-  needs its value outside our 95% interval.'
+  needs its value outside our 95% interval."
 baselines:
-- method: Axial-centric cross-plane attention (64³)
-  metrics:
-    auroc: 0.933
-    accuracy: 0.95
-  source: Park et al., arXiv 2602.21636v1 (2026), Table 1
-  url: https://arxiv.org/html/2602.21636v1
-  notes: Frozen MedDINOv3 slice features, pretrained on 3.87M axial CT slices whose overlap with this
-    subset's source is not stated. Seeds not stated.
-- method: ResNet-18 + ACS (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.93
-    accuracy: 0.928
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: ResNet-18 + BSDA (64³), mean of 3 seeds
-  metrics:
-    auroc: 0.917
-    accuracy: 0.932
-  source: Zhu et al., arXiv 2403.06138v2 (2024), Table IV
-  url: https://arxiv.org/html/2403.06138v2
-- method: ResNet-50 + ACS (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.912
-    accuracy: 0.858
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: auto-sklearn (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.91
-    accuracy: 0.915
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: ResNet-50 + 3D (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.907
-    accuracy: 0.918
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: ResNet-18 (64³, BSDA authors' run), mean of 3 seeds
-  metrics:
-    auroc: 0.902
-    accuracy: 0.921
-  source: Zhu et al., arXiv 2403.06138v2 (2024), Table IV
-  url: https://arxiv.org/html/2403.06138v2
-- method: ResNet-18 + 3D (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.874
-    accuracy: 0.877
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: AutoKeras (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.773
-    accuracy: 0.894
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: ResNet-50 + 2.5D (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.751
-    accuracy: 0.877
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
-- method: ResNet-18 + 2.5D (28³), mean of at least 3 trials
-  metrics:
-    auroc: 0.748
-    accuracy: 0.846
-  source: Yang et al., Scientific Data 10:41 (2023), Table 4
-  url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: Axial-centric cross-plane attention (64³)
+    metrics:
+      auroc: 0.933
+      accuracy: 0.95
+    source: Park et al., arXiv 2602.21636v1 (2026), Table 1
+    url: https://arxiv.org/html/2602.21636v1
+    notes:
+      Frozen MedDINOv3 slice features, pretrained on 3.87M axial CT slices whose overlap with this
+      subset's source is not stated. Seeds not stated.
+  - method: ResNet-18 + ACS (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.93
+      accuracy: 0.928
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: ResNet-18 + BSDA (64³), mean of 3 seeds
+    metrics:
+      auroc: 0.917
+      accuracy: 0.932
+    source: Zhu et al., arXiv 2403.06138v2 (2024), Table IV
+    url: https://arxiv.org/html/2403.06138v2
+  - method: ResNet-50 + ACS (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.912
+      accuracy: 0.858
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: auto-sklearn (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.91
+      accuracy: 0.915
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: ResNet-50 + 3D (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.907
+      accuracy: 0.918
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: ResNet-18 (64³, BSDA authors' run), mean of 3 seeds
+    metrics:
+      auroc: 0.902
+      accuracy: 0.921
+    source: Zhu et al., arXiv 2403.06138v2 (2024), Table IV
+    url: https://arxiv.org/html/2403.06138v2
+  - method: ResNet-18 + 3D (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.874
+      accuracy: 0.877
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: AutoKeras (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.773
+      accuracy: 0.894
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: ResNet-50 + 2.5D (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.751
+      accuracy: 0.877
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4
+  - method: ResNet-18 + 2.5D (28³), mean of at least 3 trials
+    metrics:
+      auroc: 0.748
+      accuracy: 0.846
+    source: Yang et al., Scientific Data 10:41 (2023), Table 4
+    url: https://www.nature.com/articles/s41597-022-01721-8/tables/4

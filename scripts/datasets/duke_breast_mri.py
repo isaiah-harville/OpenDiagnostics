@@ -161,15 +161,13 @@ def main(argv: list[str] | None = None) -> int:
         if not same_grid(*grids):
             skipped[patient] = "pre- and post-contrast series are on different voxel grids"
             continue
-        volumes.append(
-            {
-                "id": patient,
-                "patient_id": patient,
-                "images": [f"images/{s['SeriesInstanceUID']}.nii.gz" for s in (pre, post)],
-                "boxes": [tumor_box(boxes[patient], grids[1])],
-                "labels": [0],
-            }
-        )
+        volumes.append({
+            "id": patient,
+            "patient_id": patient,
+            "images": [f"images/{s['SeriesInstanceUID']}.nii.gz" for s in (pre, post)],
+            "boxes": [tumor_box(boxes[patient], grids[1])],
+            "labels": [0],
+        })
     for patient, reason in skipped.items():
         log(f"skipped {patient}: {reason}")
     write_manifest(

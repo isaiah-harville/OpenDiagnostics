@@ -47,16 +47,14 @@ def _image(model: ServedModel, upload: Upload) -> dict[str, Any]:
     boxes = []
     for k in _ranked(output["scores"]):
         x1, y1, x2, y2 = output["boxes"][k].float().tolist()
-        boxes.append(
-            {
-                "label": names[int(output["labels"][k]) - 1],
-                "score": float(output["scores"][k]),
-                "x1": x1 * sx,
-                "y1": y1 * sy,
-                "x2": x2 * sx,
-                "y2": y2 * sy,
-            }
-        )
+        boxes.append({
+            "label": names[int(output["labels"][k]) - 1],
+            "score": float(output["scores"][k]),
+            "x1": x1 * sx,
+            "y1": y1 * sy,
+            "x2": x2 * sx,
+            "y2": y2 * sy,
+        })
     picture = render.png(render.gray(render.resize(raw, size)))
     return {"image": shown(picture, None, size), "boxes": boxes}
 

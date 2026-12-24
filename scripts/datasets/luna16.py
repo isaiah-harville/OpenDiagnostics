@@ -93,17 +93,15 @@ def manifest(
     volumes = []
     for uid in sorted(folds, key=lambda u: (folds[u], u)):
         found = nodules.get(uid, [])
-        volumes.append(
-            {
-                "id": uid,
-                "patient_id": patients.get(uid, uid),
-                "images": [f"images/{uid}.nii.gz"],
-                "fold": folds[uid],
-                "boxes": found,
-                "labels": [0] * len(found),
-                "ignore": ignore.get(uid, []),
-            }
-        )
+        volumes.append({
+            "id": uid,
+            "patient_id": patients.get(uid, uid),
+            "images": [f"images/{uid}.nii.gz"],
+            "fold": folds[uid],
+            "boxes": found,
+            "labels": [0] * len(found),
+            "ignore": ignore.get(uid, []),
+        })
     return {
         "dataset": "LUNA16",
         "license": "CC BY 4.0",

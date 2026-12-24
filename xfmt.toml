@@ -1,0 +1,9 @@
+required-version = "0.5.1"
+exclude = [
+  "/models/**/runs/",
+  "/models/_archive/",
+  "/models/*mnist-convnext/config.yaml",
+  "/models/*mnist3d-resnet18/config.yaml",
+  "/models/*-dynunet/config.yaml",
+  "/papers/*/generated/",
+]
