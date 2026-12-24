@@ -292,7 +292,8 @@ def write_examples(
     if isinstance(module, SegmentationModule):
         from opendiagnostics.segmentation_examples import write_segmentation_examples
 
-        assert isinstance(data, SegmentationDataModule)
+        if not isinstance(data, SegmentationDataModule):
+            raise TypeError(f"SegmentationModule can't read a {type(data).__name__}")
         manifest = write_segmentation_examples(module, data, run_dir, out, limit)
         (out / EXAMPLES_MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
         module.cpu()
@@ -317,11 +318,12 @@ def write_examples(
         if isinstance(module, ObjectDetector):
             shown, overlay, caption = _detector_pair(module, raw, raw_target, model_input)
             kind = "boxes"
-        else:
-            assert isinstance(module, ImageClassifier)
+        elif isinstance(module, ImageClassifier):
             shown, overlay = explain(module, raw, model_input, pick["label"])
             caption = {k: pick[k] for k in ("truth", "prediction", "confidence", "correct")}
             kind = "attribution"
+        else:
+            raise TypeError(f"there are no example figures for a {type(module).__name__}")
         names = (f"{n:02d}-input.png", f"{n:02d}-{kind}.png")
         _save(shown, out / names[0])
         _save(overlay, out / names[1])

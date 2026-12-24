@@ -15,9 +15,11 @@ from __future__ import annotations
 import json
 import logging
 import math
+import pickle
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Literal, TypeVar
 
 import torch
 import yaml
@@ -47,6 +49,7 @@ REGION_NOTE = (
     "regions, and a negative region says nothing about the rest of the slide."
 )
 
+T = TypeVar("T")
 Task = Literal["classification", "detection", "segmentation", "slide"]
 SERVABLE: dict[str, Task] = {
     "opendiagnostics.modules.ImageClassifier": "classification",
@@ -63,18 +66,25 @@ class NotServableError(ValueError):
     """A published run the demo cannot run; the message says why."""
 
 
+@dataclass(frozen=True)
+class Figure:
+    """The published result of a model whose demos are not rerun (3D detection and
+    segmentation)."""
+
+    path: Path
+    caption: str
+
+
 @dataclass
 class DemoImage:
-    """A test sample the demo can run. ``path`` is its picture (a volume's middle slice),
-    ``volume`` the ``.npy`` file a 3D classifier reads, and ``figure`` the published result
-    of a model whose demos are not rerun (3D detection and segmentation)."""
+    """A test sample the demo can run. ``path`` is its picture (a volume's middle slice), and
+    ``volume`` the ``.npy`` file a 3D classifier reads."""
 
     sample_id: str
     truth: str
     path: Path
     volume: Path | None = None
-    figure: Path | None = None
-    caption: str | None = None
+    figure: Figure | None = None
 
 
 @dataclass(frozen=True)
@@ -97,7 +107,6 @@ class ServedModel:
     threshold: float
     description: dict[str, Any]
     demos: dict[str, DemoImage] = field(default_factory=dict)
-    encoder: nn.Module | None = None
 
 
 def input_size(config: dict[str, Any]) -> int:
@@ -170,8 +179,9 @@ def _demos(folder: Path, task: Task, info: DatasetInfo) -> dict[str, DemoImage]:
             example["truth"],
             folder / EXAMPLES / example["input"],
             folder / EXAMPLES / volume if volume else None,
-            folder / EXAMPLES / example["overlay"] if precomputed else None,
-            f"Predicted: {example['prediction']}" if precomputed else None,
+            Figure(folder / EXAMPLES / example["overlay"], f"Predicted: {example['prediction']}")
+            if precomputed
+            else None,
         )
     return demos
 
@@ -271,7 +281,8 @@ def build(
         transform = data.transform(train=False)
     elif isinstance(data, SegmentationDataModule):
         transform = labels_optional(transform)
-    encoder = data.encoder if isinstance(data, SlideFeatureDataModule) else None
+    if isinstance(data, SlideFeatureDataModule):
+        data.encoder.eval()
     return ServedModel(
         id=model_id,
         task=task,
@@ -282,7 +293,6 @@ def build(
         size=input_size(config),
         threshold=0.5,
         description={},
-        encoder=encoder.eval() if encoder is not None else None,
     )
 
 
@@ -300,19 +310,25 @@ def labels_optional(transform: Transform | None) -> Transform | None:
     return transform
 
 
-def _load_encoder(folder: Path, cache: Path, model: ServedModel) -> None:
-    data = model.data
-    assert isinstance(data, SlideFeatureDataModule)
-    assert model.encoder is not None
+def _load_weights(module: nn.Module, path: Path, key: str | None = None) -> None:
+    try:
+        state = torch.load(path, map_location="cpu", weights_only=True)
+        module.load_state_dict(state if key is None else state[key])
+    except (RuntimeError, pickle.UnpicklingError) as error:
+        raise ValueError(f"{path} doesn't hold weights for {type(module).__name__}") from error
+
+
+def _load_encoder(folder: Path, cache: Path, data: SlideFeatureDataModule) -> None:
+    model_id = folder.parent.name
     artifact = artifact_named(folder, ENCODER)
     if artifact is None:
-        raise NotServableError(f"{model.id} has no published {ENCODER}")
-    model.encoder.load_state_dict(torch.load(cached(cache, artifact), weights_only=True))
+        raise NotServableError(f"{model_id} has no published {ENCODER}")
+    _load_weights(data.encoder, cached(cache, artifact))
     run = json.loads((folder / "run.json").read_text())
     recorded = run["dataset"]["fingerprint"]["features"]["encoder_sha256"]
-    actual = data.extraction.record(model.encoder, data.encoder_transform)["encoder_sha256"]
+    actual = data.extraction.record(data.encoder, data.encoder_transform)["encoder_sha256"]
     if actual != recorded:
-        raise ValueError(f"{model.id}: {ENCODER} is not the encoder its features were made with")
+        raise ValueError(f"{model_id}: {ENCODER} is not the encoder its features were made with")
 
 
 def load_model(folder: Path, cache: Path) -> ServedModel:
@@ -323,11 +339,10 @@ def load_model(folder: Path, cache: Path) -> ServedModel:
         raise FileNotFoundError(f"{model_id}: {checkpoint} is missing; sync the cache first")
     config, data, info = _parts(folder)
     model = build(model_id, config, data, info)
-    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    model.module.load_state_dict(state["state_dict"])
+    _load_weights(model.module, checkpoint, "state_dict")
     model.module.eval()
-    if model.task == "slide":
-        _load_encoder(folder, cache, model)
+    if isinstance(data, SlideFeatureDataModule):
+        _load_encoder(folder, cache, data)
     listing = _listing(folder, config, data, info, artifact)
     metrics = json.loads((folder / "metrics.json").read_text())
     model.threshold = float(metrics.get("calibration", {}).get("threshold", 0.5))
@@ -335,14 +350,21 @@ def load_model(folder: Path, cache: Path) -> ServedModel:
     return model
 
 
-def load_models(folders: list[Path], cache: Path) -> dict[str, ServedModel]:
-    """Load each model folder. A model that fails to load is logged and left out."""
-    models = []
+def servable(folders: list[Path], load: Callable[[Path], T]) -> list[T]:
+    """What ``load`` returns for each run. A run whose files are missing, broken or don't fit
+    this version of the code is logged and left out, so the others are still served."""
+    loaded = []
     for folder in folders:
         try:
-            models.append(load_model(folder, cache))
+            loaded.append(load(folder))
         except NotServableError as reason:
             log.info("not serving %s: %s", folder.parent.name, reason)
-        except Exception:
+        except (OSError, ValueError, KeyError, yaml.YAMLError):
             log.exception("could not load %s/%s", folder.parent.name, folder.name)
+    return loaded
+
+
+def load_models(folders: list[Path], cache: Path) -> dict[str, ServedModel]:
+    """Load each model folder. A model that fails to load is logged and left out."""
+    models = servable(folders, lambda folder: load_model(folder, cache))
     return {m.id: m for m in sorted(models, key=lambda m: rank(m.id))}

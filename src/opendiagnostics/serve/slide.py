@@ -41,11 +41,9 @@ def tissue_tiles(image: Image.Image, data: SlideFeatureDataModule) -> np.ndarray
 
 
 @torch.no_grad()
-def region(model: ServedModel, upload: Upload) -> dict[str, Any]:
-    module, data, encoder = model.module, model.data, model.encoder
-    assert isinstance(module, SlideClassifier)
-    assert isinstance(data, SlideFeatureDataModule)
-    assert encoder is not None
+def region(
+    model: ServedModel, module: SlideClassifier, data: SlideFeatureDataModule, upload: Upload
+) -> dict[str, Any]:
     if not isinstance(upload, Raster):
         raise UploadError(422, f"{model.id} reads a slide region as PNG, JPEG or TIFF")
     image = upload.image.convert("RGB")
@@ -67,7 +65,7 @@ def region(model: ServedModel, upload: Upload) -> dict[str, Any]:
         tiles = batch.float() / 255
         if data.encoder_transform is not None:
             tiles = data.encoder_transform(tiles)
-        features.append(pool(encoder(tiles)).half())
+        features.append(pool(data.encoder(tiles)).half())
     bag = torch.cat(features).float()[None]
     attention: list[torch.Tensor] = []
     hook = None

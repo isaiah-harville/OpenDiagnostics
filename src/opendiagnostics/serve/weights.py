@@ -12,6 +12,7 @@ again. ``prune`` deletes what the catalog no longer names.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import logging
 import os
 import re
@@ -24,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import BinaryIO
 
+import yaml
 from pydantic import BaseModel, ConfigDict
 
 from opendiagnostics.publish import CATALOG, DEMO_BUNDLE, WEIGHTS_URL, Artifact, load_artifacts
@@ -43,6 +45,10 @@ class Catalog(BaseModel):
 
     models: dict[str, str]
     bundles: dict[str, str] = {}
+
+
+class CatalogError(Exception):
+    """The bucket can't be reached, or its catalog can't be read."""
 
 
 def http_open(url: str) -> BinaryIO:
@@ -95,10 +101,12 @@ def read_catalog(base_url: str, open_url: Open) -> Catalog:
         if error.code in (403, 404):
             log.warning("no %s in the bucket (HTTP %d); serving no models", CATALOG, error.code)
             return Catalog(models={})
-        raise
+        raise CatalogError(f"reading {CATALOG} failed: {error}") from error
+    except (OSError, http.client.HTTPException, ValueError) as error:
+        raise CatalogError(f"reading {CATALOG} failed: {error}") from error
     for project, run in catalog.models.items():
         if not (NAME.match(project) and NAME.match(run)):
-            raise ValueError(f"{CATALOG} names {project!r}: {run!r}, not a safe folder name")
+            raise CatalogError(f"{CATALOG} names {project!r}: {run!r}, not a safe folder name")
     return catalog
 
 
@@ -176,7 +184,13 @@ def sync(
                 if not target.is_file():
                     log.info("downloading %s", url)
                     _download_checkpoint(url, target, artifact, opened)
-        except (OSError, ValueError, tarfile.TarError) as error:
+        except (
+            OSError,
+            ValueError,
+            http.client.HTTPException,
+            tarfile.TarError,
+            yaml.YAMLError,
+        ) as error:
             log.error("skipping %s/%s: %s", project, run, error)
             continue
         folders.append(folder)

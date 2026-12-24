@@ -1,3 +1,4 @@
+import http.client
 import json
 import urllib.error
 from email.message import Message
@@ -6,7 +7,7 @@ import pytest
 from conftest import MemoryBucket, smoke_project
 
 from opendiagnostics.publish import WEIGHTS_URL
-from opendiagnostics.serve.weights import COMPLETE, prune, sync
+from opendiagnostics.serve.weights import COMPLETE, CatalogError, prune, read_catalog, sync
 
 IN_CLUSTER = "http://seaweedfs-s3.seaweedfs.svc:8333/opendiagnostics-weights"
 
@@ -80,8 +81,26 @@ def test_an_empty_bucket_serves_no_models(tmp_path):
 
 def test_a_catalog_naming_an_unsafe_folder_is_refused(bucket, tmp_path):
     bucket.objects["catalog.json"] = json.dumps({"models": {"../escape": "r1"}}).encode()
-    with pytest.raises(ValueError, match="not a safe folder name"):
+    with pytest.raises(CatalogError, match="not a safe folder name"):
         sync(tmp_path / "cache", WEIGHTS_URL, bucket.open_url)
+
+
+@pytest.mark.parametrize(
+    "error", [urllib.error.URLError("no route"), http.client.IncompleteRead(b"{")]
+)
+def test_a_bucket_that_does_not_answer_is_a_catalog_error(error):
+    def open_url(url):
+        raise error
+
+    with pytest.raises(CatalogError, match="reading catalog.json failed"):
+        read_catalog(WEIGHTS_URL, open_url)
+
+
+def test_a_catalog_that_is_not_json_is_a_catalog_error():
+    bucket = MemoryBucket()
+    bucket.objects["catalog.json"] = b"<html>"
+    with pytest.raises(CatalogError, match="reading catalog.json failed"):
+        read_catalog(WEIGHTS_URL, bucket.open_url)
 
 
 def test_sync_waits_and_retries_when_rate_limited(bucket, tmp_path):

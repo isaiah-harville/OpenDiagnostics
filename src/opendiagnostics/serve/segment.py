@@ -15,9 +15,7 @@ from opendiagnostics.serve.uploads import Upload
 
 
 @torch.no_grad()
-def segment(model: ServedModel, upload: Upload) -> dict[str, Any]:
-    module = model.module
-    assert isinstance(module, SegmentationModule)
+def segment(model: ServedModel, module: SegmentationModule, upload: Upload) -> dict[str, Any]:
     image = preprocessed(model, upload)
     case = {"image": image, "label": image[:1], "id": "upload", "patient_id": "upload"}
     batch = collate_cases([case])

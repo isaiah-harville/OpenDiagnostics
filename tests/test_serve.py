@@ -13,7 +13,7 @@ from serving import fake_run, published
 
 from opendiagnostics.publish import WEIGHTS_URL
 from opendiagnostics.serve.app import MAX_BODY_BYTES, InferenceAPI, create_server, describe
-from opendiagnostics.serve.models import DISCLAIMER
+from opendiagnostics.serve.models import DISCLAIMER, load_models
 from opendiagnostics.serve.settings import settings_from
 
 
@@ -226,3 +226,24 @@ def test_runs_the_demo_cannot_run_are_left_out_of_the_listing(tmp_path):
     config["model"]["class_path"] = "opendiagnostics.modules.DiagnosticModule"
     (folder / "config.yaml").write_text(yaml.safe_dump(config))
     assert describe([folder]) == {}
+
+
+@pytest.mark.parametrize("part", ["model", "data"])
+def test_a_run_whose_config_does_not_fit_the_code_is_left_out(tmp_path, part):
+    import yaml
+
+    folders, cache = published(tmp_path, {"smoke-project": fake_run(tmp_path, "classification")})
+    [folder] = folders
+    config = yaml.safe_load((folder / "config.yaml").read_text())
+    config[part]["init_args"]["from_a_newer_version"] = 1
+    (folder / "config.yaml").write_text(yaml.safe_dump(config))
+    assert load_models(folders, cache) == {}
+
+
+def test_a_run_whose_checkpoint_does_not_fit_its_network_is_left_out(tmp_path):
+    import torch
+
+    folders, cache = published(tmp_path, {"smoke-project": fake_run(tmp_path, "classification")})
+    [checkpoint] = (cache / "checkpoints").iterdir()
+    torch.save({"state_dict": {}}, checkpoint)
+    assert load_models(folders, cache) == {}

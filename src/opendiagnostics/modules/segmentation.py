@@ -98,7 +98,10 @@ class SegmentationModule(DiagnosticModule):
     ) -> torch.Tensor:
         """Class indices for one ``(C, *spatial)`` image, on the target's voxel grid."""
         logits = self.inferer(image[None], self)
-        assert isinstance(logits, torch.Tensor)
+        if not isinstance(logits, torch.Tensor):
+            raise TypeError(
+                f"the network returned a {type(logits).__name__}; it needs one tensor of logits"
+            )
         logits = logits[0].float()
         if tuple(logits.shape[1:]) == tuple(target_shape) and torch.allclose(
             image_affine.double(), target_affine.double()
@@ -108,17 +111,18 @@ class SegmentationModule(DiagnosticModule):
         grid = MetaTensor(
             torch.zeros((1, *target_shape), device=logits.device), affine=target_affine
         )
-        best = labels = None
-        for k in range(logits.shape[0]):
+
+        def resampled(k: int) -> torch.Tensor:
             channel = MetaTensor(logits[k : k + 1], affine=image_affine)
-            values = torch.as_tensor(resample(channel, grid))[0]
-            if best is None or labels is None:
-                best, labels = values, torch.zeros_like(values, dtype=torch.long)
-            else:
-                better = values > best
-                best = torch.where(better, values, best)
-                labels[better] = k
-        assert labels is not None
+            return torch.as_tensor(resample(channel, grid))[0]
+
+        best = resampled(0)
+        labels = torch.zeros_like(best, dtype=torch.long)
+        for k in range(1, logits.shape[0]):
+            values = resampled(k)
+            better = values > best
+            best = torch.where(better, values, best)
+            labels[better] = k
         return labels
 
     def predict_batch(self, batch: dict, distances: bool = True) -> list[Prediction]:

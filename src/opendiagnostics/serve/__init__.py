@@ -17,7 +17,7 @@ import threading
 from pathlib import Path
 
 from opendiagnostics.serve.settings import Settings, load_settings
-from opendiagnostics.serve.weights import Catalog, http_open, read_catalog
+from opendiagnostics.serve.weights import Catalog, CatalogError, http_open, read_catalog
 
 log = logging.getLogger("opendiagnostics.serve")
 
@@ -27,7 +27,7 @@ def _synced(cache: Path, base_url: str) -> list[Path] | None:
 
     try:
         return sync(cache, base_url)
-    except Exception:
+    except CatalogError:
         log.exception("reading the weights bucket failed")
         return None
 
@@ -38,10 +38,11 @@ def watch(settings: Settings, served: Catalog, stop: threading.Event) -> None:
     while not stop.wait(settings.refresh_seconds):
         try:
             catalog = read_catalog(base_url.rstrip("/"), http_open)
+            ready = catalog != served and _synced(cache, base_url) is not None
         except Exception:
-            log.exception("reading the weights bucket failed")
+            log.exception("checking the weights bucket failed")
             continue
-        if catalog != served and _synced(cache, base_url) is not None:
+        if ready:
             log.info("the catalog changed; restarting to serve %d models", len(catalog.models))
             os.kill(os.getpid(), signal.SIGTERM)
             return
@@ -57,7 +58,7 @@ def main() -> None:
     cache, base_url = settings.weights_cache, str(settings.weights_base_url)
     try:
         served = read_catalog(base_url.rstrip("/"), http_open)
-    except Exception:
+    except CatalogError:
         log.exception("reading the weights bucket failed")
         served = Catalog(models={})
     folders = _synced(cache, base_url) or []

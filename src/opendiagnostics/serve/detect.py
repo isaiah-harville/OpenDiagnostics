@@ -21,20 +21,12 @@ SHOWN_SIDE = 1024
 NO_BOXES = {"boxes": np.zeros((0, 4), np.float32), "labels": np.zeros(0, np.int64)}
 
 
-def detect(model: ServedModel, upload: Upload) -> dict[str, Any]:
-    if model.info.spatial_dims == 3:
-        return _volume(model, upload)
-    return _image(model, upload)
-
-
 def _ranked(scores: torch.Tensor) -> list[int]:
     return torch.argsort(scores, descending=True)[:MAX_BOXES].tolist()
 
 
 @torch.no_grad()
-def _image(model: ServedModel, upload: Upload) -> dict[str, Any]:
-    module = model.module
-    assert isinstance(module, ObjectDetector)
+def detect_in_image(model: ServedModel, module: ObjectDetector, upload: Upload) -> dict[str, Any]:
     raw = image_input(model, upload)
     model_input, _ = prepare(raw, NO_BOXES, model.transform, "detection")
     output = module.network([model_input])[0]
@@ -60,9 +52,7 @@ def _image(model: ServedModel, upload: Upload) -> dict[str, Any]:
 
 
 @torch.no_grad()
-def _volume(model: ServedModel, upload: Upload) -> dict[str, Any]:
-    module = model.module
-    assert isinstance(module, VolumeDetector)
+def detect_in_volume(model: ServedModel, module: VolumeDetector, upload: Upload) -> dict[str, Any]:
     image = preprocessed(model, upload)
     volume = convert_to_tensor(image, track_meta=False).float()
     output = module.network([volume], use_inferer=module.use_inferer)[0]
