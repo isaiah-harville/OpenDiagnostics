@@ -56,9 +56,8 @@ def runs() -> list[dict]:
             for row in csv.DictReader(handle):
                 if row["epoch"]:
                     values = history.setdefault(int(row["epoch"]), {})
-                    for key in ("train/loss", "val/auroc"):
-                        if row[key]:
-                            values[key] = float(row[key])
+                    logged = [key for key in ("train/loss", "val/auroc") if row[key]]
+                    values.update({key: float(row[key]) for key in logged})
         out.append({
             "seed": json.loads((path / "run.json").read_text())["seed"],
             "metrics": json.loads((path / "metrics.json").read_text()),

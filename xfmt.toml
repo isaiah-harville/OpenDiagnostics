@@ -7,3 +7,19 @@ exclude = [
   "/models/*-dynunet/config.yaml",
   "/papers/*/generated/",
 ]
+provided-packages = ["SimpleITK", "imagehash"]
+
+[[allow]]
+rule = "function-length"
+paths = ["/papers/*/analysis/paper_numbers.py"]
+reason = "Each script recomputes the numbers of a finished paper from top to bottom, and stays as it was when the paper was built."
+
+[[allow]]
+rule = "suppression"
+paths = ["/src/opendiagnostics/data/base.py"]
+reason = "torchvision's BoundingBoxes takes its format and canvas in __new__, and ty checks the call against Tensor.__init__."
+
+[[allow]]
+rule = "suppression"
+paths = ["/src/opendiagnostics/modules/base.py"]
+reason = "Lightning sets Trainer.callbacks from a connector, so ty can't see the attribute."

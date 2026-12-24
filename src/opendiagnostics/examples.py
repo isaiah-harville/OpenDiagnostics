@@ -163,7 +163,11 @@ ATTRIBUTION_PIXEL_STEPS = 8 * 448 * 448
 
 
 def attribution_steps(steps: int, pixels: int) -> int:
-    """How many Integrated Gradients steps the demo can afford for an input of ``pixels``."""
+    """How many Integrated Gradients steps the demo can afford for an input of ``pixels``.
+
+    A 1024 x 832 mammogram takes 2.7 GB and about 18 s of CPU per step, so it gets one step
+    and a batch of one, to fit the pod and its 90 s limit.
+    """
     return max(1, min(steps, ATTRIBUTION_PIXEL_STEPS // max(pixels, 1)))
 
 

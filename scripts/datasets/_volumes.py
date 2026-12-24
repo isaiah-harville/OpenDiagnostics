@@ -46,11 +46,8 @@ def get_json(url: str) -> Any:
 
 
 def md5sum(path: Path) -> str:
-    digest = hashlib.md5()
     with path.open("rb") as handle:
-        while block := handle.read(CHUNK):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(handle, "md5").hexdigest()
 
 
 @retrying
@@ -141,7 +138,7 @@ def extract(archive: Path, folder: Path, members: Iterable[str] | None = None) -
 def write_nifti(source: Path | Sequence[Path], dest: Path, integer: bool) -> None:
     """Convert a MetaImage file or a DICOM series (a list of slice files) to NIfTI, keeping
     the geometry. ``integer`` stores 16-bit integers (CT in HU)."""
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     if isinstance(source, Path):
         image = sitk.ReadImage(str(source))
@@ -159,7 +156,7 @@ def write_nifti(source: Path | Sequence[Path], dest: Path, integer: bool) -> Non
 
 def sorted_series(folder: Path) -> list[Path]:
     """The slice files of one DICOM series in GDCM's order along the slice normal."""
-    import SimpleITK as sitk  # ty: ignore[import-not-found]
+    import SimpleITK as sitk
 
     return [Path(p) for p in sitk.ImageSeriesReader.GetGDCMSeriesFileNames(str(folder))]
 

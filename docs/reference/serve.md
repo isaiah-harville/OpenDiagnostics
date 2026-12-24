@@ -2,6 +2,8 @@
 
 ::: opendiagnostics.serve
 
+::: opendiagnostics.serve.settings
+
 ::: opendiagnostics.serve.app
 
 ::: opendiagnostics.serve.uploads

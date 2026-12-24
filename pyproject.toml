@@ -121,3 +121,6 @@ filterwarnings = ["error::UserWarning:opendiagnostics.*"]
 
 [tool.ty.environment]
 extra-paths = ["scripts/datasets"]
+
+[tool.ty.analysis]
+allowed-unresolved-imports = ["SimpleITK", "imagehash", "pylidc"]

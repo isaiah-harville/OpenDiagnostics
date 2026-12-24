@@ -56,6 +56,8 @@ warnings.filterwarnings("ignore", message=r".*directory .* exists and is not emp
 
 
 def _number(value: object) -> int | float:
+    """Torchvision annotates arguments such as RandomAffine's ``degrees`` as ``numbers.Number``,
+    which jsonargparse parses but cannot write back, so a saved config.yaml would not load."""
     if isinstance(value, str):
         for kind in (int, float):
             try:
@@ -71,6 +73,7 @@ register_type(numbers.Number, serializer=lambda value: value, deserializer=_numb
 
 
 def _key(value: object) -> str | int:
+    """MONAI annotates ``keys`` as ``Hashable``, which jsonargparse cannot write back either."""
     if isinstance(value, bool) or not isinstance(value, str | int):
         raise ValueError(f"expected a key name, got {value!r}")
     return value

@@ -40,6 +40,7 @@ let demoError = $state<string | null>(
 let status = $state("");
 
 type Outcome = { prediction: Prediction } | { message: string };
+const NO_ANSWER = { message: "The model service did not answer. Try again in a minute." };
 
 async function call(action: "demo" | "upload", body: FormData): Promise<Outcome> {
   try {
@@ -55,8 +56,10 @@ async function call(action: "demo" | "upload", body: FormData): Promise<Outcome>
     if (result.type === "failure" && typeof result.data?.message === "string") {
       return { message: result.data.message };
     }
-  } catch {}
-  return { message: "The model service did not answer. Try again in a minute." };
+    return NO_ANSWER;
+  } catch {
+    return NO_ANSWER;
+  }
 }
 
 async function show(entry: Omit<Entry, "key">) {

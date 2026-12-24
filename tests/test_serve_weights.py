@@ -1,5 +1,6 @@
 import json
 import urllib.error
+from email.message import Message
 
 import pytest
 from conftest import MemoryBucket, smoke_project
@@ -89,7 +90,7 @@ def test_sync_waits_and_retries_when_rate_limited(bucket, tmp_path):
     def open_url(url):
         if not limited:
             limited.append(url)
-            raise urllib.error.HTTPError(url, 429, "Too Many Requests", None, None)  # ty: ignore[invalid-argument-type]
+            raise urllib.error.HTTPError(url, 429, "Too Many Requests", Message(), None)
         return bucket.open_url(url)
 
     assert len(sync(tmp_path / "cache", WEIGHTS_URL, open_url, sleep=waits.append)) == 1

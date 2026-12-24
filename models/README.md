@@ -55,6 +55,44 @@ project and run from these files.
    example) may forbid sharing derived weights or per-image predictions. See
    [docs/datasets.md](../docs/datasets.md).
 
+## Preparing the data
+
+Run a project's script once before its first `fit`:
+
+| Project | Command |
+|---|---|
+| `cbis-ddsm-fasterrcnn` | `uv run python scripts/datasets/cbis_ddsm.py` |
+| `cmmd-convnext` | `uv run python scripts/datasets/cmmd.py data/cmmd` |
+| `duke-breast-mri-retinanet` | `uv run scripts/datasets/duke_breast_mri.py` |
+| `ham10000-convnext` | `uv run python scripts/datasets/ham10000.py data/ham10000` |
+| `isic2019-convnext` | `uv run python scripts/datasets/isic2019.py data/isic2019` |
+| `isic2020-convnext` | `uv run python scripts/datasets/isic2020.py data/isic2020` |
+| `kermany-cxr-convnext` | `uv run python scripts/datasets/kermany_cxr.py data/kermany_cxr` |
+| `kermany-oct-convnext` | `uv run python scripts/datasets/kermany_oct.py data/kermany_oct` |
+| `lidc-idri-retinanet` | `uv run scripts/datasets/lidc_idri.py` |
+| `lidc-malignancy-r3d18` | `uv run scripts/datasets/luna16.py`, then `uv run scripts/datasets/lidc_malignancy.py build` |
+| `luna16-retinanet` | `uv run scripts/datasets/luna16.py` |
+| `nih-chestxray14-convnext` | `uv run python scripts/datasets/nih_chestxray14.py data/nih_chestxray14` |
+| `pu2756-convnext` | `uv run python scripts/datasets/pu2756.py data/pu2756` |
+| `rsna-pneumonia-fasterrcnn` | `uv run python scripts/datasets/rsna_pneumonia.py` |
+
+- **`camelyon16-abmil` and `camelyon17-abmil`:** `uv run opendiagnostics prepare -c <config>`
+  streams each slide from the public bucket (752 GB and 1.46 TB in all), caches its features,
+  and deletes it. Peak disk is two slides plus the features. Rerun it to resume.
+- **`pcam-convnext`:** the first `fit` downloads 8.0 GB and unpacks 9.1 GB.
+
+Two projects train one fold per run:
+
+- **`luna16-retinanet`:** `--data.init_args.test_fold=<k>` for k from 0 to 9 tests on subset k
+  and selects the checkpoint on subset k+1 (mod 10). Published results compare with the CPM
+  pooled over all ten: `uv run opendiagnostics froc runs/luna16-retinanet/*/predictions_test.csv`.
+- **`pu2756-convnext`:** `--name=pu2756-convnext-fold<k> --data.init_args.split_column=fold<k>`
+  for k from 0 to 4 tests on official fold k+1 and selects the checkpoint on 20% of that
+  fold's training patients. The published numbers are means over the five test folds.
+
+The class weights of `ham10000-convnext` and `isic2019-convnext` are inverse class frequencies
+over their 10,015 and 25,331 training images, because both challenges rank balanced accuracy.
+
 ## Publishing a run
 
 1. Commit your changes, then train. A run on a dirty tree cannot be reproduced from its
@@ -74,8 +112,8 @@ The `*mnist-convnext` projects cover eight MedMNIST 2D subsets at 224 px, and th
 ChestMNIST, DermaMNIST, OCTMNIST and PneumoniaMNIST are archived in `_archive/`: we use their
 full-resolution sources instead.
 `nih-chestxray14-convnext`, `kermany-oct-convnext` and `kermany-cxr-convnext` train on the
-full-resolution source images at 448 px; download each dataset first with the script named
-at the top of its config. None of the three has a published run yet.
+full-resolution source images at 448 px; download each dataset first, as
+[below](#preparing-the-data). None of the three has a published run yet.
 `pu2756-convnext` trains on PU2756 lung ultrasound under its official five-fold
 cross-validation, one fold per run (`--data.init_args.split_column=foldN`); it has no
 published run yet.

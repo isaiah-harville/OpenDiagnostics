@@ -112,6 +112,11 @@ class MedMNISTDataModule(MedicalDataModule):
     3D subsets have ``size`` 28 or 64. ``root`` defaults to the package's ``~/.medmnist``.
     ``variant`` names a corrected release in ``VARIANTS`` to read instead of the original, for
     example ``dermamnist_corrected`` (DermaMNIST-C, with no lesion in both train and test).
+
+    Two subsets have a stricter license than the CC BY 4.0 that the package declares.
+    FractureMNIST3D comes from RibFrac, whose Zenodo record (3893508) is CC BY-NC 4.0.
+    OrganMNIST3D comes from LiTS, whose paper (arXiv 1901.04056, section 3.2) licenses its
+    data "as CC BY-NC-SA" without a version.
     """
 
     def __init__(

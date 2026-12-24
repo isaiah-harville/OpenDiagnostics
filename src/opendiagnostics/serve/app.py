@@ -8,6 +8,9 @@ cap while it streams in, and Starlette keeps file parts in memory up to ``spool_
 which is raised to the cap so no part rolls over to a temporary file. The worker reads the
 upload from memory (``uploads.read_upload``), and nothing writes, stores or logs it. Every
 response carries ``Cache-Control: no-store``.
+
+This module can't use ``from __future__ import annotations``: LitServe builds the endpoint
+from ``decode_request``'s type hint at runtime, and FastAPI cannot resolve a string.
 """
 
 import logging

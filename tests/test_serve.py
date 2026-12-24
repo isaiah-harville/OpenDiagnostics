@@ -12,9 +12,9 @@ from litserve.utils import wrap_litserve_start
 from serving import fake_run, published
 
 from opendiagnostics.publish import WEIGHTS_URL
-from opendiagnostics.serve import settings_from
 from opendiagnostics.serve.app import MAX_BODY_BYTES, InferenceAPI, create_server, describe
 from opendiagnostics.serve.models import DISCLAIMER
+from opendiagnostics.serve.settings import settings_from
 
 
 def _ready(client):

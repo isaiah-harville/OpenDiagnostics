@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { Readable } from "node:stream";
 import { demosJson, modelsJson, predictionJson } from "./fixtures.ts";
 import { syntheticPng } from "./png.ts";
 
@@ -72,7 +73,7 @@ const server = createServer((req, res) => {
     const request = new Request("http://mock/predict", {
       method: "POST",
       headers: req.headers as Record<string, string>,
-      body: req as unknown as ReadableStream,
+      body: Readable.toWeb(req),
       duplex: "half",
     } as RequestInit);
     const multipart = (req.headers["content-type"] ?? "").startsWith("multipart/");
@@ -102,5 +103,5 @@ const server = createServer((req, res) => {
 });
 
 server.listen(port, () => {
-  console.log(`mock inference API on http://localhost:${port}`);
+  process.stdout.write(`mock inference API on http://localhost:${port}\n`);
 });

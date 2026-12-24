@@ -135,7 +135,11 @@ class S3Bucket:
 
     def put(self, path: Path, key: str) -> None:
         """Upload ``path`` to ``key``. A checkpoint is then checked at its public URL, which
-        is the one people download from."""
+        is the one people download from.
+
+        The S3 gateway has 256 MiB of memory and restarts under sustained uploads, which takes
+        about 30 s. So this sends one 16 MiB part at a time, and retries for longer than that.
+        """
         try:
             self._s3().upload_file(
                 str(path),

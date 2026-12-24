@@ -7,6 +7,9 @@ and that slide is the patient ID, so the leakage check and the bootstrap work on
 The IDs are slides, not patients: the Camelyon16 paper reports 399 slides from 399 patients,
 which implies one slide per patient, but it does not say so outright. The data is CC0 1.0.
 
+The MD5 checksums are the ones Zenodo lists for record 2546921. The table in the PCam README
+swaps the valid and test checksums.
+
 Citation: Veeling, B. S. et al. "Rotation Equivariant CNNs for Digital Pathology." MICCAI
 2018, arXiv:1806.03962.
 """
