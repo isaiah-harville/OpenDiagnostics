@@ -35,6 +35,7 @@ ROOT = Path(__file__).resolve().parents[3]
 PAPER = Path(__file__).resolve().parents[1]
 ARMS = {"Scratch": "synapsemnist3d-resnet18", "Kinetics": "synapsemnist3d-r3d18"}
 SEEDS = ("Zero", "One", "Two", "Three", "Four")
+TRAINED_AFTER_THE_PAPER = "20261128-015218-274e9852"
 POSITIVE = "prob/excitatory synapse"
 REPLICATES = 2000
 TOPOCAM = "R3D-18, Kinetics-400 pretrained, fine-tuned (64³)"
@@ -194,7 +195,8 @@ def permutation_p(a: np.ndarray, b: np.ndarray) -> float:
 def main() -> None:
     runs: dict[str, list[Run]] = {}
     for arm, project in ARMS.items():
-        paths = sorted((ROOT / "models" / project / "runs").iterdir())
+        found = sorted((ROOT / "models" / project / "runs").iterdir())
+        paths = [p for p in found if p.name != TRAINED_AFTER_THE_PAPER]
         require(len(paths) == len(SEEDS), (project, paths))
         runs[arm] = [load(arm, s, p) for s, p in zip(SEEDS, paths, strict=True)]
     every = [r for arm in runs.values() for r in arm]
